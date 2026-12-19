@@ -573,7 +573,7 @@ Preserve and reuse:
 - Shared favourites and custom order, including existing accessible reorder controls.
 - Lifecycle-scoped package-change receiver.
 - Existing app actions and Android App info/uninstall flows.
-- Existing four-mode architecture.
+- Existing three-mode architecture.
 - Existing adaptive app grid/list and alphabet navigation.
 - Existing accessibility and responsive-layout improvements.
 - Existing CI and debug APK workflow.
