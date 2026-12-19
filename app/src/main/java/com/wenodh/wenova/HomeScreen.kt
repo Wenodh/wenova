@@ -683,7 +683,8 @@ fun HomeScreen() {
                                 onUninstall = { requestUninstall(app) },
                                 onShortcut = ::launchShortcut,
                                 iconSize = if (mode == LauncherMode.MINIMAL) minimalIconSize.dp else 40.dp,
-                                showLabel = mode != LauncherMode.MINIMAL || minimalShowLabels
+                                showLabel = true,
+                                textOnly = mode == LauncherMode.MINIMAL
                             )
                         }
                     }
@@ -1935,7 +1936,8 @@ private fun AppRow(
     onUninstall: () -> Unit,
     onShortcut: (ShortcutInfo) -> Unit,
     iconSize: androidx.compose.ui.unit.Dp = 40.dp,
-    showLabel: Boolean = true
+    showLabel: Boolean = true,
+    textOnly: Boolean = false
 ) {
     val context = LocalContext.current
     val icon = remember(app.packageName) {
@@ -1945,8 +1947,10 @@ private fun AppRow(
     Box {
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            shape = if (textOnly) RoundedCornerShape(0.dp) else RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = if (textOnly) Color.Transparent else MaterialTheme.colorScheme.surface
+            )
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth()
@@ -1956,11 +1960,20 @@ private fun AppRow(
                         role = Role.Button
                     }
                     .combinedClickable(onClick = onClick, onLongClick = { menuExpanded = true })
-                    .padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
+                    .padding(
+                        start = if (textOnly) 4.dp else 14.dp,
+                        end = 6.dp,
+                        top = if (textOnly) 12.dp else 10.dp,
+                        bottom = if (textOnly) 12.dp else 10.dp
+                    ),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AppIcon(icon, app.label, Modifier.size(iconSize))
-                if (showLabel) Text(app.label, Modifier.weight(1f).padding(horizontal = 14.dp), style = MaterialTheme.typography.bodyLarge)
+                if (!textOnly) AppIcon(icon, app.label, Modifier.size(iconSize))
+                if (showLabel) Text(
+                    app.label,
+                    Modifier.weight(1f).padding(horizontal = if (textOnly) 4.dp else 14.dp),
+                    style = MaterialTheme.typography.bodyLarge
+                )
                 IconButton(onClick = onFavoriteClick) {
                     FavoriteIcon(isFavorite, app.label)
                 }
