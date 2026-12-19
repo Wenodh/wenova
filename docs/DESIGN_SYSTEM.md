@@ -145,3 +145,13 @@ The Minimal clock uses a width- and font-scale-aware base size so its time strin
 - **Smart:** information-led dashboard; optional cards must remain user-controlled.
 
 These are four presentations within one launcher. A redesign or theme direction does not create another mode. All four have initial implementations; device validation and full accessibility sign-off remain open.
+
+
+## Retro control-deck refinement
+
+- D-pad order: Up / Left / OK / Right / Down, with OK centred.
+- Upper-display MENU / OPEN-or-SELECT / BACK hints are actionable; do not repeat them in a bottom soft-key row.
+- CALL opens the dedicated in-app dialler; the dialler keypad and number readout reuse the Retro key, type and contrast tokens. Its CONTACTS action uses Android's phone-contact picker, and its CALL action hands the number to ACTION_DIAL for user confirmation.
+- The dialler does not access call history or SMS and adds no READ_CONTACTS, CALL_PHONE or READ_CALL_LOG permission. END exits the current Retro flow to Home and is not a cellular hang-up action.
+- Numeric keys use a uniform fixed height, including digit 1 without a letter caption.
+- Use reclaimed vertical space for useful phone actions while preserving minimum touch-target dimensions.

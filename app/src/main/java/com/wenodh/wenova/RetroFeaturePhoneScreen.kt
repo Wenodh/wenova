@@ -1,7 +1,14 @@
 package com.wenodh.wenova
 
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.provider.ContactsContract
+import android.widget.Toast
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.clickable
@@ -25,6 +32,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -41,7 +49,7 @@ import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
-private enum class RetroPage { HOME, MENU, ALL_APPS, FAVOURITES, RECENTS, SEARCH, SETTINGS }
+private enum class RetroPage { HOME, MENU, ALL_APPS, FAVOURITES, RECENTS, SEARCH, DIALER, SETTINGS }
 
 private val RetroDark = Color(0xFF101714)
 private val RetroDarkSurface = Color(0xFF1C2921)
@@ -70,6 +78,7 @@ fun RetroFeaturePhoneScreen(
     onAssignNumberShortcut: (InstalledApp, String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val compactHeight = LocalConfiguration.current.screenHeightDp < 820
     val background = if (isLight) RetroLight else RetroDark
@@ -81,12 +90,42 @@ fun RetroFeaturePhoneScreen(
     var pageName by rememberSaveable { mutableStateOf(RetroPage.HOME.name) }
     var selectedIndex by rememberSaveable { mutableIntStateOf(0) }
     var query by rememberSaveable { mutableStateOf("") }
+    var dialerNumber by rememberSaveable { mutableStateOf("") }
     var numericMode by rememberSaveable { mutableStateOf(false) }
     var recentPackages by rememberSaveable { mutableStateOf(listOf<String>()) }
     var contextualApp by remember { mutableStateOf<InstalledApp?>(null) }
     var clock by remember { mutableStateOf(LocalDateTime.now()) }
     val keypadFocusRequester = remember { FocusRequester() }
     val page = runCatching { RetroPage.valueOf(pageName) }.getOrDefault(RetroPage.HOME)
+    val contactPicker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val contactUri = result.data?.data
+            if (contactUri != null) runCatching {
+                context.contentResolver.query(contactUri, arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER), null, null, null)?.use { cursor ->
+                    if (cursor.moveToFirst()) dialerNumber = cursor.getString(0).orEmpty()
+                        .filter { it.isDigit() || it == '+' || it == '*' || it == '#' }
+                }
+            }
+        }
+    }
+    fun openSystemDialer() {
+        if (dialerNumber.isBlank()) {
+            Toast.makeText(context, "Enter a phone number first", Toast.LENGTH_SHORT).show()
+            return
+        }
+        runCatching {
+            context.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", dialerNumber, null)))
+        }.onFailure {
+            Toast.makeText(context, "No phone dialler is available", Toast.LENGTH_SHORT).show()
+        }
+    }
+    fun openContacts() {
+        runCatching {
+            contactPicker.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI))
+        }.onFailure {
+            Toast.makeText(context, "No contacts app is available", Toast.LENGTH_SHORT).show()
+        }
+    }
     LaunchedEffect(Unit) {
         keypadFocusRequester.requestFocus()
         while (true) {
@@ -105,11 +144,12 @@ fun RetroFeaturePhoneScreen(
         recentPackages.mapNotNull(byPackage::get)
     }
     val pageItems = when (page) {
-        RetroPage.MENU -> listOf("All Apps", "Favourites", "Recent Apps", "Search", "Settings")
+        RetroPage.MENU -> listOf("All Apps", "Favourites", "Recent Apps", "Search", "Dialler", "Settings")
         RetroPage.ALL_APPS -> orderedApps.map(InstalledApp::label)
         RetroPage.FAVOURITES -> favoriteApps.map(InstalledApp::label)
         RetroPage.RECENTS -> recents.map(InstalledApp::label)
         RetroPage.SEARCH -> searchResults.map(InstalledApp::label)
+        RetroPage.DIALER -> emptyList()
         RetroPage.SETTINGS -> listOf("Launcher Settings")
         RetroPage.HOME -> emptyList()
     }
@@ -135,6 +175,7 @@ fun RetroFeaturePhoneScreen(
             RetroPage.HOME -> Unit
             RetroPage.MENU -> go(RetroPage.HOME)
             RetroPage.SEARCH -> if (query.isNotEmpty()) { query = ""; selectedIndex = 0 } else go(RetroPage.HOME)
+            RetroPage.DIALER -> go(RetroPage.HOME)
             else -> go(RetroPage.MENU)
         }
     }
@@ -185,16 +226,19 @@ fun RetroFeaturePhoneScreen(
                 1 -> go(RetroPage.FAVOURITES)
                 2 -> go(RetroPage.RECENTS)
                 3 -> go(RetroPage.SEARCH)
-                4 -> go(RetroPage.SETTINGS)
+                4 -> go(RetroPage.DIALER)
+                5 -> go(RetroPage.SETTINGS)
             }
+            RetroPage.DIALER -> openSystemDialer()
             RetroPage.SETTINGS -> if (selectedIndex == 0) onOpenSettings()
             RetroPage.SEARCH, RetroPage.ALL_APPS, RetroPage.FAVOURITES, RetroPage.RECENTS -> launchSelected(selectedApp)
         }
     }
     fun moveSelection(delta: Int) {
         val count = when (page) {
-            RetroPage.MENU -> 5
-            RetroPage.SETTINGS -> 2
+            RetroPage.MENU -> 6
+            RetroPage.SETTINGS -> 1
+            RetroPage.DIALER -> 0
             RetroPage.ALL_APPS -> orderedApps.size
             RetroPage.FAVOURITES -> favoriteApps.size
             RetroPage.RECENTS -> recents.size
@@ -209,14 +253,18 @@ fun RetroFeaturePhoneScreen(
             .focusRequester(keypadFocusRequester).focusable()
             .onPreviewKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) false else when (event.nativeKeyEvent.keyCode) {
-                    in AndroidKeyEvent.KEYCODE_0..AndroidKeyEvent.KEYCODE_9 -> { enterSearch((event.nativeKeyEvent.keyCode - AndroidKeyEvent.KEYCODE_0).toString()); true }
-                    in AndroidKeyEvent.KEYCODE_NUMPAD_0..AndroidKeyEvent.KEYCODE_NUMPAD_9 -> { enterSearch((event.nativeKeyEvent.keyCode - AndroidKeyEvent.KEYCODE_NUMPAD_0).toString()); true }
-                    AndroidKeyEvent.KEYCODE_DEL, AndroidKeyEvent.KEYCODE_STAR -> { if (query.isNotEmpty()) query = query.dropLast(1); true }
-                    AndroidKeyEvent.KEYCODE_FORWARD_DEL -> { query = ""; true }
+                    in AndroidKeyEvent.KEYCODE_0..AndroidKeyEvent.KEYCODE_9 -> { val digit = (event.nativeKeyEvent.keyCode - AndroidKeyEvent.KEYCODE_0).toString(); if (page == RetroPage.DIALER) dialerNumber = (dialerNumber + digit).take(24) else enterSearch(digit); true }
+                    in AndroidKeyEvent.KEYCODE_NUMPAD_0..AndroidKeyEvent.KEYCODE_NUMPAD_9 -> { val digit = (event.nativeKeyEvent.keyCode - AndroidKeyEvent.KEYCODE_NUMPAD_0).toString(); if (page == RetroPage.DIALER) dialerNumber = (dialerNumber + digit).take(24) else enterSearch(digit); true }
+                    AndroidKeyEvent.KEYCODE_DEL -> { if (page == RetroPage.DIALER) dialerNumber = dialerNumber.dropLast(1) else if (query.isNotEmpty()) query = query.dropLast(1); true }
+                    AndroidKeyEvent.KEYCODE_STAR -> { if (page == RetroPage.DIALER && dialerNumber.length < 24) dialerNumber += "*" else if (page == RetroPage.SEARCH && query.isNotEmpty()) query = query.dropLast(1); true }
+                    AndroidKeyEvent.KEYCODE_FORWARD_DEL -> { if (page == RetroPage.DIALER) dialerNumber = "" else query = ""; true }
                     AndroidKeyEvent.KEYCODE_POUND -> {
-                        if (page != RetroPage.SEARCH) { pageName = RetroPage.SEARCH.name; query = ""; numericMode = true }
-                        else numericMode = !numericMode
-                        selectedIndex = 0
+                        if (page == RetroPage.DIALER) { if (dialerNumber.length < 24) dialerNumber += "#" }
+                        else {
+                            if (page != RetroPage.SEARCH) { pageName = RetroPage.SEARCH.name; query = ""; numericMode = true }
+                            else numericMode = !numericMode
+                            selectedIndex = 0
+                        }
                         true
                     }
                     AndroidKeyEvent.KEYCODE_ESCAPE -> { back(); true }
@@ -245,6 +293,16 @@ fun RetroFeaturePhoneScreen(
                 verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 when (page) {
+                    RetroPage.DIALER -> {
+                        Text("PHONE", fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.Monospace, color = primaryText)
+                        Text(dialerNumber.ifBlank { "Enter number" }, fontSize = 25.sp,
+                            letterSpacing = 1.sp, fontFamily = FontFamily.Monospace,
+                            color = if (dialerNumber.isBlank()) mutedText else accent,
+                            maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text("CALL OPENS THE SYSTEM DIALER", fontSize = 9.sp,
+                            color = mutedText, fontFamily = FontFamily.Monospace)
+                    }
                     RetroPage.HOME -> {
                         Text(clock.format(DateTimeFormatter.ofPattern("HH:mm")),
                             fontSize = 42.sp, lineHeight = 46.sp, fontWeight = FontWeight.Light,
@@ -314,19 +372,23 @@ fun RetroFeaturePhoneScreen(
             }
             Spacer(Modifier.height(6.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(if (page == RetroPage.DIALER) "CONTACTS" else "MENU", color = mutedText, fontSize = 10.sp, fontFamily = FontFamily.Monospace,
+                    modifier = Modifier.weight(1f).clickable(role = Role.Button) {
+                        if (page == RetroPage.DIALER) openContacts() else go(RetroPage.MENU)
+                    }
+                        .semantics { contentDescription = if (page == RetroPage.DIALER) "Choose a contact" else "Open menu" })
                 Text(when (page) {
-                    RetroPage.HOME -> "MENU"
-                    else -> "MENU"
-                }, color = mutedText, fontSize = 10.sp, fontFamily = FontFamily.Monospace,
-                    modifier = Modifier.weight(1f))
-                Text(when (page) {
+                    RetroPage.DIALER -> "CALL"
                     RetroPage.SEARCH -> if (selectedApp != null) "OPEN" else "OK"
                     RetroPage.HOME -> "OPEN"
                     else -> "SELECT"
                 }, color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
-                Text("BACK", color = mutedText, fontSize = 10.sp,
-                    fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+                    fontFamily = FontFamily.Monospace,
+                    modifier = Modifier.weight(1f).clickable(role = Role.Button) { if (page == RetroPage.DIALER) openSystemDialer() else activate() },
+                    textAlign = TextAlign.Center)
+                Text("BACK", color = mutedText, fontSize = 10.sp, fontFamily = FontFamily.Monospace,
+                    modifier = Modifier.weight(1f).clickable(role = Role.Button) { back() }
+                        .semantics { contentDescription = "Go back" }, textAlign = TextAlign.End)
             }
         }
 
@@ -339,21 +401,33 @@ fun RetroFeaturePhoneScreen(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 RetroDirectionKey("↑", "Move up", keyColor, focusedColor, primaryText,
                     modifier = Modifier.weight(1f)) { moveSelection(-1) }
-                RetroDirectionKey("↓", "Move down", keyColor, focusedColor, primaryText,
-                    modifier = Modifier.weight(1f)) { moveSelection(1) }
                 RetroDirectionKey("←", "Move left", keyColor, focusedColor, primaryText,
                     modifier = Modifier.weight(1f)) { moveSelection(-1) }
-                RetroDirectionKey("→", "Move right", keyColor, focusedColor, primaryText,
-                    modifier = Modifier.weight(1f)) { moveSelection(1) }
                 RetroDirectionKey("OK", "Select", keyColor, focusedColor, accent,
                     modifier = Modifier.weight(1f), onClick = ::activate, emphasized = true)
+                RetroDirectionKey("→", "Move right", keyColor, focusedColor, primaryText,
+                    modifier = Modifier.weight(1f)) { moveSelection(1) }
+                RetroDirectionKey("↓", "Move down", keyColor, focusedColor, primaryText,
+                    modifier = Modifier.weight(1f)) { moveSelection(1) }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                RetroDeckAction("CALL", keyColor, accent, Modifier.weight(1f)) {
+                    if (page == RetroPage.DIALER) openSystemDialer() else go(RetroPage.DIALER)
+                }
+                RetroDeckAction("END", focusedColor, primaryText, Modifier.weight(1f)) {
+                    // END exits the current Retro flow; Android controls active-call termination.
+                    query = ""
+                    dialerNumber = ""
+                    numericMode = false
+                    go(RetroPage.HOME)
+                }
             }
             Spacer(Modifier.height(2.dp))
             val keypadRows = listOf(
                 listOf("1" to "", "2" to "ABC", "3" to "DEF"),
                 listOf("4" to "GHI", "5" to "JKL", "6" to "MNO"),
                 listOf("7" to "PQRS", "8" to "TUV", "9" to "WXYZ"),
-                listOf("*" to "DELETE", "0" to "SPACE", "#" to if (numericMode) "T9" else "123")
+                listOf("*" to "DELETE", "0" to if (page == RetroPage.DIALER) "+" else "SPACE", "#" to if (numericMode) "T9" else "123")
             )
             keypadRows.forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -363,40 +437,40 @@ fun RetroFeaturePhoneScreen(
                             onClick = {
                                 when (digit) {
                                     "*" -> {
-                                        if (page != RetroPage.SEARCH) go(RetroPage.SEARCH)
-                                        if (query.isNotEmpty()) query = query.dropLast(1)
+                                        if (page == RetroPage.DIALER) dialerNumber = dialerNumber.dropLast(1)
+                                        else {
+                                            if (page != RetroPage.SEARCH) go(RetroPage.SEARCH)
+                                            if (query.isNotEmpty()) query = query.dropLast(1)
+                                        }
                                     }
-                                    "0" -> if (page == RetroPage.SEARCH && !numericMode && query.length < 24) query += "0"
+                                    "0" -> when (page) {
+                                        RetroPage.DIALER -> if (dialerNumber.length < 24) dialerNumber += "0"
+                                        RetroPage.SEARCH -> if (!numericMode && query.length < 24) query += "0"
+                                        else -> Unit
+                                    }
                                     "#" -> {
-                                        if (page != RetroPage.SEARCH) {
+                                        if (page == RetroPage.DIALER) {
+                                            if (dialerNumber.length < 24) dialerNumber += "#"
+                                        } else if (page != RetroPage.SEARCH) {
                                             pageName = RetroPage.SEARCH.name
                                             query = ""
                                             numericMode = true
                                         } else numericMode = !numericMode
                                         selectedIndex = 0
                                     }
-                                    else -> enterSearch(digit)
+                                    else -> if (page == RetroPage.DIALER) { if (dialerNumber.length < 24) dialerNumber += digit } else enterSearch(digit)
                                 }
                             },
                             onLongClick = {
-                                if (digit == "*") { query = ""; go(RetroPage.SEARCH) }
+                                if (page == RetroPage.DIALER && digit == "0") { if (dialerNumber.length < 24) dialerNumber += "+" }
+                                else if (page == RetroPage.DIALER) Unit
+                                else if (digit == "*") { query = ""; go(RetroPage.SEARCH) }
                                 else numberShortcuts[digit]?.let { packageName ->
                                     apps.firstOrNull { it.packageName == packageName }?.let(::launchSelected)
                                 }
                             })
                     }
                 }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                RetroSoftKey("MENU", keyColor, primaryText, Modifier.weight(1f)) { go(RetroPage.MENU) }
-                RetroSoftKey("OK", focusedColor, accent, Modifier.weight(1f), enabled = when (page) {
-                    RetroPage.SEARCH -> selectedApp != null
-                    RetroPage.ALL_APPS -> orderedApps.isNotEmpty()
-                    RetroPage.FAVOURITES -> favoriteApps.isNotEmpty()
-                    RetroPage.RECENTS -> recents.isNotEmpty()
-                    else -> true
-                }, onClick = ::activate)
-                RetroSoftKey("BACK", keyColor, primaryText, Modifier.weight(1f)) { back() }
             }
         }
     }
@@ -451,11 +525,11 @@ private fun RetroNumericKey(
     digit: String, letters: String, keyColor: Color, focusedColor: Color,
     primaryText: Color, modifier: Modifier = Modifier, onClick: () -> Unit, onLongClick: () -> Unit
 ) {
-    Surface(Modifier.then(modifier).heightIn(min = 48.dp).combinedClickable(
+    Surface(Modifier.then(modifier).height(54.dp).combinedClickable(
         role = Role.Button, onClick = onClick, onLongClick = onLongClick
     ).semantics { contentDescription = if (letters.isBlank()) digit else "$digit, $letters" },
         shape = RoundedCornerShape(12.dp), color = if (digit == "5") focusedColor else keyColor) {
-        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        Column(Modifier.fillMaxWidth().fillMaxHeight().padding(vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Text(digit, fontSize = 19.sp, color = primaryText, fontWeight = FontWeight.SemiBold,
                 fontFamily = FontFamily.Monospace)
@@ -465,18 +539,26 @@ private fun RetroNumericKey(
     }
 }
 
+
 @Composable
-private fun RetroSoftKey(
+private fun RetroDeckAction(
     label: String, keyColor: Color, textColor: Color, modifier: Modifier = Modifier,
-    enabled: Boolean = true, onClick: () -> Unit
+    onClick: () -> Unit
 ) {
-    Surface(Modifier.then(modifier).heightIn(min = 48.dp).clickable(
-        enabled = enabled, role = Role.Button, onClick = onClick
-    ).semantics { contentDescription = label },
-        shape = RoundedCornerShape(12.dp), color = keyColor, contentColor = textColor) {
+    Surface(
+        modifier = modifier.height(40.dp).clickable(role = Role.Button, onClick = onClick)
+            .semantics {
+                contentDescription = if (label == "CALL") "Open Retro dialler or continue to Android phone dialler" else
+                    "End Retro session and return home; does not end an active phone call"
+            },
+        shape = RoundedCornerShape(10.dp),
+        color = keyColor,
+        contentColor = textColor
+    ) {
         Box(contentAlignment = Alignment.Center) {
             Text(label, fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp, fontFamily = FontFamily.Monospace)
+                letterSpacing = 1.2.sp, fontFamily = FontFamily.Monospace)
         }
     }
 }
+

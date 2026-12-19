@@ -51,10 +51,10 @@ This document describes intended behavior and marks what is implemented today. A
 - Fixed lower soft keys: MENU / OK / BACK; contextual hints appear in the upper display.
 - Main Menu opens All Apps, Favourites, Recent Apps, Search and Settings.
 - Home shows a clock and a compact favourites list; All Apps, Favourites, Recent Apps and T9 results render in the upper display.
-- Up, Down, Left, Right and OK navigation controls sit together in one horizontal row with equal widths and matching fixed heights; Up/Down move selection and Left/Right are reserved for meaningful horizontal navigation contexts. OK launches only the explicitly selected app. Results never auto-launch.
+- Up, Left, OK, Right and Down navigation controls sit together in one horizontal row with equal widths and matching fixed heights; the upper display's MENU / OPEN-or-SELECT / BACK hints are clickable, with no duplicate bottom soft-key row. CALL opens a dedicated in-app dialler; its keypad supports digits, star, hash, delete and long-press 0 for plus. CONTACTS opens Android's phone-contact picker and imports only the selected number. CALL from the dialler hands the number to Android via ACTION_DIAL for user confirmation. No direct call placement, broad contacts permission or call-log access is used. END returns to Retro Home and does not hang up calls; Up/Down move selection and Left/Right are reserved for meaningful horizontal navigation contexts. OK launches only the explicitly selected app. Results never auto-launch.
 - Numeric keys start live T9 search; `*` deletes (long-press clears), `0` inserts a word separator and `#` toggles literal numeric search.
 - Predictive T9 uses telephone-keypad digit signatures, exact/prefix/word/partial ranking and deterministic ties. Search remains offline.
-- Recent Apps tracks launches initiated through the current Retro session; no usage-access permission is requested.
+- Recent Apps tracks launches initiated through the current Retro session; no usage-access permission is requested. The Retro dialler does not read call history or SMS data.
 - Settings opens the existing launcher settings panel. Long-pressing an app opens Open, favourite toggle and digit 1–9 assignment actions; long-pressing an assigned keypad digit launches that app. Assignments persist locally and are removed automatically when the assigned app disappears. Persistent recent history, first-use guide and device validation remain follow-up work.
 - Physical keyboard Enter opens the selected result; number-row/numpad input remains supported.
 
