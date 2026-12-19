@@ -110,11 +110,11 @@ A feature is complete only when:
 
 1. Validate app shortcuts on Nothing Phone (2) after setting WENOVA as the default launcher; compare apps with and without published shortcuts and confirm fallback actions remain available.
 2. Install the latest debug APK on the Nothing Phone (2) and validate first-run setup, mode selection and default Home settings hand-off.
-2. Validate Home selection, package broadcasts, Minimal customization/gestures and grid/list persistence on a physical device.
-3. Validate custom app sorting and ordering persistence after package install/uninstall and process recreation.
-4. Validate refined Retro mode on physical devices, including external keyboards, keypad focus and accessibility.
-5. Validate local reminder notification delivery, permission denial and reboot behavior on physical devices.
-6. Validate focus timer persistence and countdown accuracy across app backgrounding, process recreation and device time changes.
-7. Validate optional weather card with no network, invalid city, refresh and city changes.
-8. Verify all four modes and dialogs at Android font scales of 1.0×, 1.3×, 1.5× and 2.0×; confirm no clipped actions or unreadable app names.
-9. Complete TalkBack navigation checks for app discovery, alphabet navigation, dashboard customization and reorder actions.
+3. Validate Home selection, package broadcasts, Minimal customization/gestures and grid/list persistence on a physical device.
+4. Validate custom app sorting and ordering persistence after package install/uninstall and process recreation.
+5. Validate refined Retro mode on physical devices, including external keyboards, keypad focus and accessibility.
+6. Validate local reminder notification delivery, permission denial and reboot behavior on physical devices.
+7. Validate focus timer persistence and countdown accuracy across app backgrounding, process recreation and device time changes.
+8. Validate optional weather card with no network, invalid city, refresh and city changes.
+9. Verify all four modes and dialogs at Android font scales of 1.0×, 1.3×, 1.5× and 2.0×; confirm no clipped actions or unreadable app names.
+10. Complete TalkBack navigation checks for app discovery, alphabet navigation, dashboard customization and reorder actions.
