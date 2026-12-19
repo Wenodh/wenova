@@ -29,7 +29,7 @@ The current Android app includes:
 - Launchable-app discovery through PackageManager, using the declared launcher-activity query.
 - App icon and label display, plus app launching.
 - Four clearly identified presentation modes with a dedicated mode identity strip, distinct descriptions and visual accents; refined Minimal and Flow surfaces, an LCD-inspired Retro keypad with larger tactile targets and subtle haptics, and a redesigned Smart dashboard with a time-led greeting, clock/date hero and battery level summary.
-- Adaptive app grid and vertical list views.
+- Adaptive app grid and vertical list views, with a compact alphabet rail that preserves the full-width app catalogue on narrow screens. Retro keypad buttons use bounded responsive heights rather than expanding to fill unused screen space.
 - Local search by app label and package name, with an accessible search label and keyboard Search action.
 - Flow app-library discovery heading and contextual guidance; Retro keypad spacing adapts to shorter displays.
 - Experimental Retro mode with an offline T9 keypad for app-label prefix matching.
