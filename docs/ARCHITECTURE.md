@@ -17,7 +17,7 @@ WENOVA is currently a single-module Kotlin Android application using Jetpack Com
 | Preferences | `data/LauncherPreferences` using Preferences DataStore |
 | Persisted values | Favourite package names/order, app sort mode/custom app order, launcher mode, app drawer grid/list choice, Minimal appearance/gesture settings, Smart dashboard card visibility/order |
 | UI toolkit | Jetpack Compose and Material 3 |
-| Tests | JVM unit tests for app matching |
+| Tests | JVM unit tests for app matching, favourites ordering and ranked T9/app sorting |
 | CI | GitHub Actions on pushes to `main`; unit tests, debug APK assembly and artifact upload |
 
 The current app does not yet use separate Gradle modules, a ViewModel/repository layer, Room, profiles or a widget-hosting subsystem. Keep changes proportionate to the current MVP; introduce abstractions when they reduce real complexity.
