@@ -125,6 +125,7 @@ A user-controlled pause before WENOVA launches selected apps, intended to interr
 - [x] Document the scope: only launches routed through WENOVA can be delayed. Notifications, other launchers and other apps are outside scope; no Accessibility Service, persistent overlay or background service is introduced.
 - [x] Add JVM tests for supported durations and selected-app gating.
 - [x] Add Compose UI coverage for countdown cancellation, immediate bypass visibility/action and Retro-specific presentation; run it on an Android emulator in post-merge CI.
+- [x] Expose the remaining time as an explicit TalkBack description (for example, “4 seconds remaining”) without announcing every one-second tick as a live-region update.
 - [ ] Complete accessibility, reduced-motion and Nothing Phone (2) validation.
 
 **Acceptance criteria:** with Focus Delay enabled, selected apps launched through any WENOVA mode show the configured pause and then open automatically unless cancelled. Unselected apps and all apps when the master switch is off launch normally. The behavior is local, transparent and does not claim system-wide app blocking.

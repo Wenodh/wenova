@@ -27,6 +27,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -139,6 +141,7 @@ fun FocusDelayCountdownDialog(
     onCancel: () -> Unit,
     onOpenNow: () -> Unit
 ) {
+    val countdownSeconds = remainingSeconds.coerceAtLeast(0)
     AlertDialog(
         onDismissRequest = onCancel,
         title = { Text(if (retroMode) "FOCUS PAUSE" else "Before opening $appLabel", fontFamily = if (retroMode) FontFamily.Monospace else FontFamily.Default) },
@@ -149,7 +152,10 @@ fun FocusDelayCountdownDialog(
                         fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
                 }
                 Text(
-                    remainingSeconds.coerceAtLeast(0).toString(),
+                    countdownSeconds.toString(),
+                    modifier = Modifier.semantics {
+                        contentDescription = "$countdownSeconds seconds remaining"
+                    },
                     style = MaterialTheme.typography.displayLarge,
                     fontFamily = if (retroMode) FontFamily.Monospace else FontFamily.Default,
                     fontWeight = FontWeight.Bold,
