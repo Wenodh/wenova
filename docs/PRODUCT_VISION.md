@@ -22,30 +22,35 @@ WENOVA explores a different approach: a shared launcher foundation with distinct
 
 **One launcher. Four personalities. Your rules.**
 
-The modes are:
+The four intended modes are:
 
-| Mode | Promise | Primary interaction |
-|---|---|---|
-| Minimal | Reduce visual noise | Favourites and intentional shortcuts |
-| Flow | Reach apps quickly | Searchable vertical list and alphabet index |
-| Retro | Make interaction playful and deliberate | Keypad navigation and T9 |
-| Smart | See what matters today | Configurable glanceable dashboard |
+| Mode | Promise | Primary interaction | Current status |
+|---|---|---|---|
+| Minimal | Reduce visual noise | Favourites and intentional shortcuts | Initial surface implemented |
+| Flow | Reach apps quickly | Searchable app grid/list and alphabet rail | Initial surface implemented |
+| Retro | Make interaction playful and deliberate | Keypad navigation and T9 | Planned |
+| Smart | See what matters today | Configurable glanceable dashboard | Planned |
 
 ## Product principles
 
 ### 1. The launcher stays a launcher
+
 Launching apps, returning home, handling widgets and respecting Android navigation are foundational. Novelty must not compromise reliability.
 
 ### 2. Modes share the same personal data
+
 Favourites, hidden-app choices, app labels and user preferences should not be duplicated per mode unless a setting is explicitly mode-specific.
 
 ### 3. Smart does not mean intrusive
+
 Contextual suggestions and schedules must be optional, transparent and locally controllable.
 
 ### 4. Offline-first
+
 App discovery, favourites, local search, themes and core home-screen navigation must work offline. Network-backed cards such as weather are optional integrations.
 
 ### 5. Accessible by design
+
 Support dynamic font sizes, adequate contrast, keyboard navigation where applicable, TalkBack semantics and Android's reduced-animation preference.
 
 ## Non-goals for the first release
@@ -66,6 +71,8 @@ The first usable release should be judged on:
 - Smoothness on the Nothing Phone (2) and a representative range of Android devices.
 - Battery impact and background work.
 - Accessibility checks and user-reported friction.
+
+These are goals; no performance or accessibility benchmark has been claimed yet.
 
 ## Product experience map
 

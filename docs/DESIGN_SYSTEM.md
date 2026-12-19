@@ -4,22 +4,25 @@
 
 WENOVA has one visual foundation and four distinct personalities. Modes should feel related through spacing, interaction feedback and shared components, while typography, density and color can change meaningfully.
 
+This document defines the intended design language. It is not a claim that every listed component, animation or theme control is already implemented.
+
 ## Brand direction
 
 - Product: **WENOVA**
 - Tagline: **Your phone. Your experience.**
 - Personality: calm, adaptive, playful, practical.
-- Default direction: dark-neutral or system-following surface, clear typography and one restrained accent.
+- Current UI foundation: Jetpack Compose and Material 3 components.
+- Intended direction: dark-neutral or system-following surfaces, clear typography and one restrained accent.
 - Retro mode may use LCD-inspired palettes; those colors must not leak into other modes unless selected.
 
-## Mode design language
+## Mode design language and status
 
-| Mode | Layout | Visual character |
-|---|---|---|
-| Minimal | Sparse clock, curated favourites | Quiet, high contrast, low density |
-| Flow | Vertical app list and alphabet rail | Fast, typographic, touch-friendly |
-| Retro | Keypad grid and compact readouts | LCD-inspired, deliberate, tactile |
-| Smart | Modular information cards | Organized, glanceable, configurable |
+| Mode | Layout concept | Visual character | Implementation |
+|---|---|---|---|
+| Minimal | Favourites-focused home surface | Quiet, high contrast, low density | Initial functional surface exists |
+| Flow | Searchable app grid or vertical list | Fast, typographic, touch-friendly | Initial functional surface exists |
+| Retro | Keypad grid and compact readouts | LCD-inspired, deliberate, tactile | Planned |
+| Smart | Modular information cards | Organized, glanceable, configurable | Planned |
 
 ## Concept visuals
 
@@ -42,7 +45,7 @@ Motion should explain state changes, not decorate every action.
 | Profile switch | Crossfade; preserve stable shared elements | 180–240 ms |
 | Retro key press | Short pressed-state feedback | 70–100 ms |
 
-Durations are design targets, not hard requirements. Measure on low-end devices and keep interaction responsive.
+Durations are design targets, not hard requirements. These motion treatments are not all implemented. Measure on low-end devices and keep interaction responsive.
 
 ## Reduced motion
 
@@ -61,6 +64,8 @@ Respect Android animator duration scale and accessibility preferences. When redu
 - Ensure app list, keypad and dialogs are usable with TalkBack.
 - Respect system light/dark preference where possible.
 
+These are design requirements; a complete accessibility audit has not yet been performed.
+
 ## Layout behavior
 
 - Adapt to portrait, landscape, split-screen and larger screens.
@@ -68,18 +73,24 @@ Respect Android animator duration scale and accessibility preferences. When redu
 - Make grid columns and list density responsive.
 - Keep primary actions reachable one-handed without making controls too small.
 
-## Component inventory (planned)
+## Component inventory
 
-- Clock/date block
-- Favourite app tile
-- Vertical app row
-- Alphabet index
-- Search field and result row
-- Retro keypad key
-- Dashboard card
-- Mode/profile selector
-- Theme and typography controls
-- Widget container
+Currently present in the initial UI:
+- App icon and label.
+- Favourite chip and toggle.
+- App list row and adaptive grid item.
+- Search field.
+- Alphabet rail.
+- App action menu.
+- Minimal/Flow mode switch.
+
+Planned:
+- Clock/date block.
+- Retro keypad key and T9 result display.
+- Dashboard card.
+- Mode/profile selector.
+- Theme and typography controls.
+- Android widget container.
 
 ## Motion implementation note
 

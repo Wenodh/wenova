@@ -1,110 +1,120 @@
-# WENOVA — Feature specification
+# WENOVA — Feature specification and implementation status
 
-This document describes intended behavior. A feature is not implemented merely because it appears here.
+This document describes intended behavior and marks what is implemented today. A feature is not implemented merely because it appears in a specification.
 
-## Priority definitions
+## Status definitions
 
-- **P0 — Foundation:** required for the first installable launcher.
-- **P1 — MVP:** needed for the first useful public test.
-- **P2 — Follow-up:** valuable after core reliability is established.
-- **Later:** exploratory or dependent on platform limitations.
+- **Implemented (initial):** present in the current app, but may still need device, accessibility or edge-case validation.
+- **Planned:** specified but not implemented.
+- **Not committed:** exploratory or dependent on platform limitations.
 
 ## 1. Launcher foundation
 
-| Feature | Priority | Expected behavior |
-|---|---:|---|
-| Android HOME role | P0 | Can be selected as the default Home app through Android settings/system role flow |
-| Installed-app catalogue | P0 | Lists launchable apps and refreshes when packages change |
-| Launch application | P0 | Opens the selected app using supported Android launch intents |
-| Favourites | P0 | User can pin, reorder and remove favourite apps |
-| Persist preferences | P0 | Layout and favourites survive process death and device restart |
-| Handle no apps / errors | P0 | Empty and unavailable states are clear |
-| Search apps | P1 | Search by app label, case-insensitively |
-| App drawer | P1 | Grid and vertical-list presentations |
-| Alphabet index | P1 | Quick navigation through app labels |
-| App details/actions | P2 | App info and supported shortcuts via Android intents |
+| Feature | Priority | Status | Current behavior / acceptance |
+|---|---:|---|---|
+| Android HOME role | P0 | Implemented (initial) | HOME/DEFAULT intent filter; user selects WENOVA through Android Home settings |
+| Installed-app catalogue | P0 | Implemented (initial) | PackageManager query for launchable activities; deduplicated by package |
+| Launch application | P0 | Implemented (initial) | Opens package launch intent when available |
+| Favourites | P0 | Implemented (initial) | Add/remove package names; persisted locally; reorder is planned |
+| Persist preferences | P0 | Implemented (initial) | Favourites, Minimal/Flow mode and grid/list preference use DataStore |
+| Handle unavailable apps | P0 | Implemented (initial) | Missing launch intent is handled with user feedback; catalogue refresh is requested on launch failure |
+| Search apps | P1 | Implemented (initial) | Local, case-insensitive app-label and package-name matching |
+| App drawer | P1 | Implemented (initial) | Adaptive grid and vertical list |
+| Alphabet index | P1 | Implemented (initial) | Tap A–Z initial to jump to first matching app |
+| App details/actions | P1 | Implemented (initial) | Long-press menu: favourite toggle, Android App info and system uninstall request |
+| Package-change refresh | P0 | Implemented (initial) | Package add/remove/replace/change receiver while Home screen is active |
 
 ## 2. Four presentation modes
 
-### Minimal
-- Show time and date with configurable typography.
-- Display a small user-selected set of favourites.
-- Allow optional widgets and a restrained information area.
-- Offer a focus presentation that hides user-selected distractions from WENOVA surfaces.
-- Never claim to block an app at OS level unless a supported mechanism is implemented and disclosed.
+### Minimal — initial implementation
 
-### Flow
-- Show favourites and a vertically browsable app list.
-- Provide alphabetical navigation and app search.
-- Optimize common actions for one-handed reach.
-- Support configurable density, labels and list sorting.
+- Shows a favourites-focused surface.
+- Allows users to open All apps.
+- Shares favourites, search and app catalogue with Flow.
+- Configurable clock/date, widgets and focus presentation are planned.
 
-### Retro
-- Offer keypad-inspired navigation and a retro visual theme.
-- Implement T9 matching against installed-app labels.
-- Make keypad input available through touch; physical keyboard input is an enhancement.
-- Provide optional key feedback; sound is off by default.
-- Allow high-contrast LCD-inspired palettes and font choices.
+### Flow — initial implementation
 
-### Smart
-- Provide configurable cards for time/date, calendar, reminders, battery and other supported data.
+- Shows a browsable app collection.
+- Supports adaptive grid and vertical list layouts.
+- Provides app search and A–Z navigation.
+- Configurable density, sorting and gestures are planned.
+
+### Retro — planned
+
+- Keypad-inspired navigation and retro visual theme.
+- T9 matching against installed-app labels.
+- Touch keypad input; physical keyboard input is an enhancement.
+- Optional key feedback; sound off by default.
+- High-contrast LCD-inspired palettes and font choices.
+
+### Smart — planned
+
+- Configurable cards for time/date, calendar, reminders, battery and other supported data.
 - Cards can be hidden, reordered and configured.
 - Network-backed information such as weather is optional and must show unavailable/offline states.
 - Avoid background polling when a card is not visible or enabled.
 
 ## 3. Shared features
 
-| Feature | Priority | Notes |
-|---|---:|---|
-| Theme engine | P1 | Light, dark and custom accent palettes |
-| Icon packs | P2 | Use supported Android icon-pack conventions where feasible |
-| Gesture configuration | P1 | Only gestures the launcher can reliably receive |
-| Long-press menu | P1 | App info, favourite toggle and supported shortcuts |
-| Android widgets | P2 | Use Android's supported widget hosting APIs |
-| Media controls | P2 | Use Android media-session APIs; respect system output and permissions |
-| Profiles | P2 | Save mode, layout, theme and favourites presentation presets |
-| Backup/restore | P2 | Export user configuration; clearly define what is and is not backed up |
-| Usage insights | Later | Requires careful permission disclosure and platform compatibility review |
-| Focus schedules | Later | User-controlled schedules; do not imply OS-level app blocking |
+| Feature | Priority | Status | Notes |
+|---|---:|---|---|
+| Theme engine | P1 | Planned | Light, dark and custom accent palettes |
+| Icon packs | P2 | Planned | Use supported Android icon-pack conventions where feasible |
+| Gesture configuration | P1 | Planned | Only gestures the launcher can reliably receive |
+| Long-press menu | P1 | Implemented (initial) | Favourite toggle, App info and uninstall request |
+| Android widgets | P2 | Planned | Use Android's supported widget-hosting APIs |
+| Media controls | P2 | Planned | Use Android media-session APIs; respect system output and permissions |
+| Profiles | P2 | Planned | Save mode, layout, theme and favourites presentation presets |
+| Backup/restore | P2 | Planned | Export user configuration; define backup scope |
+| Usage insights | Later | Not committed | Requires special permission and platform compatibility review |
+| Focus schedules | Later | Not committed | Do not imply OS-level app blocking |
 
 ## 4. Search behavior
 
-Search should:
-1. Open quickly from the configured launcher action.
-2. Prioritize installed apps.
-3. Match app labels without requiring exact casing.
-4. Support T9 digit-to-letter matching in Retro mode.
-5. Keep results keyboard- and TalkBack-accessible.
-6. Avoid sending query text off-device by default.
+Current:
+1. Searches installed apps locally.
+2. Matches app labels and package names without requiring exact casing.
+3. Trims surrounding whitespace.
+4. Does not send query text off-device.
 
-Future search providers (contacts, settings, calendar) must be independently enabled and permission-gated.
+Planned:
+- T9 digit-to-letter matching in Retro mode.
+- Configurable search activation and keyboard behavior.
+- Optional search providers (contacts, settings, calendar), independently enabled and permission-gated.
 
 ## 5. Profiles and mode switching
 
-- Switching modes must not reset favourites or installed-app data.
-- A profile stores presentation preferences, not a second copy of the app catalogue.
-- Users can duplicate, rename and delete custom profiles.
-- The active profile must persist after restart.
-- First-run setup must remain skippable.
+Current:
+- Minimal and Flow can be switched.
+- Favourites remain shared across these modes.
+- Mode selection persists locally.
+
+Planned:
+- Profiles with named presentation preferences.
+- Duplicate, rename and delete custom profiles.
+- Persist the active profile.
+- Keep first-run setup skippable.
 
 ## 6. Privacy and permissions
 
 - No account required for core use.
-- No analytics by default in the initial development builds.
-- Request only permissions needed for an explicitly enabled feature.
-- Explain permission purpose before triggering the Android permission flow.
-- Avoid broad package visibility declarations; use Android's package visibility mechanisms appropriately.
-- Usage access, contacts, calendar and notification access are optional integrations, never prerequisites for launching apps.
+- No network access or runtime permission is currently required by the implemented launcher foundation.
+- App discovery uses the manifest's launcher-activity package visibility query.
+- Future usage access, contacts, calendar and notification integrations must be optional and clearly explained.
+- Avoid broad package visibility declarations; review Play policy before distribution.
 
 ## 7. MVP acceptance criteria
 
-The MVP is ready for external testing when:
+The MVP is ready for external testing only when:
 - Android recognizes WENOVA as a Home app.
 - A user can set and unset it as default using normal Android flows.
 - Installed launchable apps appear and can be opened.
 - Favourites can be added, removed, reordered and restored after restart.
+- Grid/list selection persists after restart.
 - Search returns correct app results.
-- At least Minimal and Flow modes are usable; Retro and Smart may initially be marked experimental if not complete.
-- No mandatory network access or account is required.
-- Core flows work with TalkBack and large system font settings.
-- The app handles package changes and process recreation without corrupting user settings.
+- Package changes refresh the app catalogue reliably.
+- Minimal and Flow are usable; Retro and Smart may be explicitly marked experimental or deferred.
+- Core flows work without mandatory network access or an account.
+- Core flows pass TalkBack and large-font checks.
+- Process recreation, OEM behavior and Home navigation are validated on physical devices.

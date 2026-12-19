@@ -1,55 +1,50 @@
 # WENOVA — Technical decision log
 
-This log records current choices and unresolved questions. Revisit decisions when implementation or platform testing provides better evidence.
+This log records accepted implementation choices and unresolved questions. Revisit decisions when implementation or platform testing provides better evidence.
 
-## Accepted direction
+## Accepted decisions
 
 ### DEC-001 — Native Android application
-**Status:** Accepted direction
+**Status:** Implemented direction
 
-Use Kotlin and Android APIs as the foundation. WENOVA must act as a real HOME application and integrate with Android launcher contracts. Compose is preferred for custom UI surfaces, but platform integration should use the correct native APIs.
+Use Kotlin and Android APIs as the foundation. WENOVA is a real HOME application and integrates with Android launcher contracts. Jetpack Compose is used for the current Home UI.
 
 ### DEC-002 — One application with four modes
-**Status:** Accepted
+**Status:** Accepted; partially implemented
 
-Minimal, Flow, Retro and Smart are presentation modes backed by shared app discovery, favourites, profiles and settings. They are not separate applications.
+Minimal, Flow, Retro and Smart are presentation modes backed by shared app discovery, favourites and preferences. They are not separate applications. Minimal and Flow have initial implementations; Retro and Smart are not implemented yet.
 
 ### DEC-003 — Offline-first core
 **Status:** Accepted
 
-Core Home, app discovery, launch, favourites, themes and local search must not require network access or account creation. Optional data providers may use the network.
+Core Home, app discovery, app launch, favourites and local search do not require network access or account creation. Optional data providers may use the network in the future.
 
 ### DEC-004 — Local-first persistence
-**Status:** Accepted
+**Status:** Implemented for current preferences
 
-Use local storage for launcher preferences and user configuration. Cloud sync is not part of the initial scope.
+Preferences DataStore stores favourite package names, the selected Minimal/Flow mode and the app drawer grid/list preference. Cloud sync is not part of the initial scope.
 
 ### DEC-005 — Upstream code requires license review
 **Status:** Accepted
 
 Evaluate Android Launcher3, Lawnchair and other projects as possible references or foundations. Before copying or adapting code, verify the exact repository license, notices, dependencies and compatibility. Keep attribution and license obligations. Do not assume the entire codebase has one license based on a component's license.
 
-## Open decisions
+### DEC-006 — Focused custom launcher foundation
+**Status:** Current implementation; revisit if scope changes
 
-### DEC-006 — Launcher foundation
-**Status:** Open
+The current repository uses a focused, single-module Kotlin/Compose launcher shell with Android SDK APIs. It is not currently a fork of Launcher3 or another launcher. Reconsider reuse only after a code, maintenance and license audit demonstrates a concrete benefit.
 
-Options:
-- Build a focused launcher shell with Android SDK APIs.
-- Reuse selected Android Launcher3 components.
-- Fork a compatible open-source launcher after a code and license audit.
+### DEC-007 — Minimum and target Android versions
+**Status:** Implemented configuration; validate device coverage
 
-Decision criteria: maintenance health, Android compatibility, Compose interoperability, widget support, code complexity, license obligations and ability to deliver the intended UX.
-
-### DEC-007 — Minimum Android version
-**Status:** Proposed: Android 12+
-
-Validate API requirements and device coverage before locking minSdk. Target and compile SDK should follow current stable Android tooling at implementation time.
+The app module currently uses minSdk 26, compileSdk 35 and targetSdk 35. Revisit these values when Android platform requirements or distribution plans change.
 
 ### DEC-008 — Persistence implementation
-**Status:** Proposed: DataStore first; Room only when justified.
+**Status:** DataStore implemented for simple preferences
 
-Avoid adding a database before there is a clear relational/query need.
+Preferences DataStore is used for favourites, mode and grid/list preference. Room remains deferred until structured data and queries justify a database.
+
+## Open decisions
 
 ### DEC-009 — Weather provider
 **Status:** Open
@@ -65,6 +60,15 @@ Usage insights may require special user-granted access. True app blocking may re
 **Status:** Open
 
 Choose a project license after deciding how original source, artwork and any upstream code will be combined. Third-party assets and dependencies must retain their own terms.
+
+### DEC-012 — UI state architecture
+**Status:** Open; keep MVP simple
+
+The current Home composable collects preference flows and owns screen-local state. Introduce ViewModels and repositories when state complexity, testability or lifecycle requirements justify them; avoid architecture for its own sake.
+
+## Build and CI convention
+
+The Android workflow uses JDK 17 and Gradle 8.9 and runs on pushes to `main` only. It runs JVM unit tests, assembles a debug APK and uploads the artifact. Pull-request commits do not trigger CI by design.
 
 ## Decision review checklist
 

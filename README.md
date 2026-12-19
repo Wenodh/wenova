@@ -3,41 +3,59 @@
 <p align="center">
   <img src="docs/assets/wenova-hero.svg" alt="WENOVA — Your phone. Your experience." width="100%" />
 </p>
-<p align="center"><strong>A customizable Android launcher that brings minimalism, fast navigation, retro interaction and useful intelligence into one experience.</strong></p>
+<p align="center"><strong>A customizable native Android launcher combining minimalism, fast app discovery, retro interaction and useful intelligence.</strong></p>
 <p align="center"><em>Your phone. Your experience.</em></p>
 
-> **Project status:** Early Android implementation. The repository now contains an installable launcher foundation; the four-mode product vision remains a roadmap, not a claim that every mode is complete.
+> **Project status:** Early, installable Android launcher foundation. Minimal and Flow have initial working surfaces. Retro and Smart remain planned. Physical-device validation and release hardening are still outstanding.
 
 ## The idea
 
 WENOVA combines four complementary launcher philosophies in one native Android application:
 
-- **Minimal** — a calm, distraction-conscious home screen.
-- **Flow** — fast, one-handed app discovery through a searchable vertical list.
+- **Minimal** — a calm home screen centred on favourites.
+- **Flow** — searchable app discovery through a grid or vertical list.
 - **Retro** — keypad-inspired interaction, T9 search and nostalgic visual themes.
-- **Smart** — a practical dashboard for the day, with glanceable information and shortcuts.
+- **Smart** — a configurable dashboard for useful daily information.
 
-These are four modes of one launcher, backed by shared app discovery, favourites and preferences.
+These are intended to be four modes of one launcher, backed by shared app discovery, favourites and preferences.
 
 <p align="center"><img src="docs/assets/modes-overview.svg" alt="WENOVA's four visual modes" width="100%" /></p>
 
 ## Current implementation
 
-- Native Android HOME activity and regular app launcher entry.
-- Installed launchable-app discovery using PackageManager.
-- App launching.
-- Minimal and Flow presentation modes.
-- Local app search.
-- Persistent favourites and mode preference using Preferences DataStore.
-- GitHub Actions build, unit tests and debug APK artifact.
+The current Android app includes:
 
-**Not implemented yet:** Retro/T9, Smart dashboard, widgets, gesture customization, media controls, icon packs, drag-to-reorder favourites and package-change event handling.
+- Native Android HOME activity and regular app-launcher entry.
+- Launchable-app discovery through PackageManager, using the declared launcher-activity query.
+- App icon and label display, plus app launching.
+- Initial Minimal and Flow surfaces.
+- Adaptive app grid and vertical list views.
+- Local search by app label and package name.
+- A–Z rail that jumps to the first matching app initial.
+- Long-press actions to toggle favourites, open Android App info, or request uninstall through Android.
+- Persistent favourites, mode selection and grid/list preference using Preferences DataStore.
+- Package-added, package-removed, package-replaced and package-changed refresh handling while the Home screen is active.
+- GitHub Actions workflow for JVM unit tests, debug APK assembly and artifact upload.
+
+The app catalogue is refreshed on launcher screen entry and after supported package broadcasts. The broadcast receiver is scoped to the active Home screen; WENOVA does not run a permanent background service for this.
+
+## Not implemented yet
+
+- Retro keypad mode and T9 search.
+- Smart dashboard and information cards.
+- Android widget hosting and media-session controls.
+- Gesture customization, icon packs and drag-to-reorder favourites.
+- Profiles, backup/restore and focus features.
+- Comprehensive accessibility, OEM and physical-device validation.
+- Release signing and Play Store packaging.
+
+See [the roadmap](docs/ROADMAP.md) for milestone status and [the feature specification](docs/FEATURES.md) for intended behavior.
 
 ## Build and install
 
-See [Android development setup](docs/ANDROID_SETUP.md) for Android Studio setup, default launcher instructions and device validation.
+See [Android development setup](docs/ANDROID_SETUP.md) for requirements, Android Studio setup, Home selection and device validation.
 
-The CI workflow produces an unsigned debug APK named `app-debug.apk` for testing. It is not a Play Store release package.
+The GitHub Actions workflow runs only when commits are pushed to `main` (including merges). It runs JVM unit tests, assembles `app-debug.apk`, and uploads it as the `wenova-debug-apk` artifact. PR updates do not trigger this workflow. The debug APK is for testing and is not a release-ready Play Store package.
 
 ## Product principles
 
@@ -46,7 +64,7 @@ The CI workflow produces an unsigned debug APK named `app-debug.apk` for testing
 3. **User-controlled:** no forced automation, account or cloud dependency.
 4. **Offline-first:** core launcher features work without an internet connection.
 5. **Accessible:** respect system font scaling, contrast, touch targets and TalkBack.
-6. **Composable:** modes share one app catalogue, settings model and launcher foundation.
+6. **Composable:** modes share app discovery, settings and favourite state.
 7. **Honest privacy:** request permissions only when a feature needs them; explain why.
 
 ## Documentation
@@ -54,11 +72,12 @@ The CI workflow produces an unsigned debug APK named `app-debug.apk` for testing
 | Document | Purpose |
 |---|---|
 | [Product vision](docs/PRODUCT_VISION.md) | Audience, problem, positioning and product principles |
-| [Feature specification](docs/FEATURES.md) | Functional scope and acceptance criteria |
-| [Architecture](docs/ARCHITECTURE.md) | Android integration and proposed code structure |
-| [Design system](docs/DESIGN_SYSTEM.md) | Visual language, modes, motion and accessibility |
+| [Feature specification](docs/FEATURES.md) | Intended scope, implementation status and acceptance criteria |
+| [Architecture](docs/ARCHITECTURE.md) | Current code structure and target architecture |
+| [Design system](docs/DESIGN_SYSTEM.md) | Visual language, mode concepts, motion and accessibility |
 | [Roadmap](docs/ROADMAP.md) | Milestones, priorities and definition of done |
-| [Technical decisions](docs/DECISIONS.md) | Decisions, trade-offs and open questions |
+| [Technical decisions](docs/DECISIONS.md) | Accepted choices, trade-offs and open questions |
+| [App drawer](docs/APP_DRAWER.md) | Implemented app discovery and navigation behavior |
 | [Android setup](docs/ANDROID_SETUP.md) | Build, install and device validation |
 | [Contributing](CONTRIBUTING.md) | Development workflow and contribution expectations |
 
