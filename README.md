@@ -30,7 +30,8 @@ The current Android app includes:
 - App icon and label display, plus app launching.
 - Four clearly identified presentation modes with a dedicated mode identity strip, distinct descriptions and visual accents; refined Minimal and Flow surfaces, an LCD-inspired Retro keypad with larger tactile targets and subtle haptics, and a redesigned Smart dashboard with a time-led greeting, clock/date hero and battery level summary.
 - Adaptive app grid and vertical list views.
-- Local search by app label and package name.
+- Local search by app label and package name, with an accessible search label and keyboard Search action.
+- Flow app-library discovery heading and contextual guidance; Retro keypad spacing adapts to shorter displays.
 - Experimental Retro mode with an offline T9 keypad for app-label prefix matching.
 - Smart dashboard with live time/date, battery status, favourite-app shortcuts, an optional read-only calendar card, a local reminders card, an offline focus timer and an optional city-based weather card; visibility and ordering are customizable and persisted locally. Weather is opt-in, uses Open-Meteo and does not request device location. Calendar access is requested only when the user enables that card.
 - A–Z rail that jumps to the first matching app initial.
