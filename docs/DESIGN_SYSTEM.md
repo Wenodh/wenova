@@ -21,10 +21,10 @@ This document defines the intended design language. It is not a claim that every
 
 | Mode | Layout concept | Visual character | Implementation |
 |---|---|---|---|
-| Minimal | Favourites-focused home surface | Quiet, high contrast, low density | Initial favourites-focused surface |
-| Flow | Searchable app grid or vertical list | Quiet editorial hierarchy, soft icon tiles, clear search and compact controls | Initial visual polish; deeper refinement in progress |
-| Retro | Persistent feature-phone display above a fixed keypad/control deck | Monochrome phosphor green, monospaced, tactile | Shell, T9, contextual app actions and persistent number shortcuts implemented; physical-device/accessibility validation pending |
-| Smart | Time-led greeting, prominent clock/date, device-power summary and configurable supporting cards | Calm daily overview with clear hierarchy and compact status | First visual redesign implemented; card visibility, order and reset remain intact |
+| Minimal | Text-first favourites home, clock/date and separate All apps destination | Quiet, high contrast, low density; LightOS-inspired restraint | Initial implementation merged; responsive typography safeguard added; device/accessibility validation pending |
+| Flow | Searchable app grid or vertical list | Clear app discovery, restrained surfaces and compact controls | Initial implementation with search, sorting and adaptive grid/list; visual refinement remains |
+| Retro | Persistent feature-phone display above a fixed keypad/control deck | Monochrome phosphor green, monospaced, tactile | Shell, T9, navigation, contextual app actions and persistent number shortcuts implemented; device/accessibility validation pending |
+| Smart | Time-led dashboard with configurable daily-information cards | Calm overview with clear hierarchy and compact status | Initial dashboard and optional integrations implemented; device/accessibility validation pending |
 
 ## Concept visuals
 
@@ -103,15 +103,16 @@ Currently present in the initial UI:
 - Alphabet rail.
 - App action menu.
 - Settings dialog with mode selection and secondary launcher tools.
-- Global Appearance control for Follow device, Light and Dark.
+- Appearance selection (Follow device, Light and Dark) is available in Settings.
+- The shared home surface keeps one Settings entry; mode selection and secondary tools are intentionally kept out of the everyday home header.
 
-Planned:
-- Clock/date block (initial Smart dashboard).
-- Retro keypad key and T9 result display (initial treatment implemented).
-- Dashboard cards for time/date, battery and favourite shortcuts, with an accessible customization dialog.
-- Mode/profile selector.
-- Typography controls.
-- Android widget container.
+Implemented at an initial level:
+- Minimal locale-aware clock/date and text-first favourites.
+- Retro keypad, T9 result display, contextual app actions and persistent digit shortcuts.
+- Smart dashboard cards for time/date, battery, favourites and optional calendar, reminders, focus and weather.
+- Mode/profile selection in Settings and native Android widget hosting.
+
+Planned refinements include additional typography controls, more mode-specific motion and icon-pack support.
 
 ## Motion implementation note
 
@@ -135,3 +136,12 @@ No LightOS proprietary assets, fonts or copied interface resources are used. Flo
 ## Minimal clock responsiveness
 
 The Minimal clock uses a width- and font-scale-aware base size so its time string remains a single line on compact windows and larger accessibility text settings. The system font scale is still respected by Compose; the base size is reduced proportionally to protect the available width. Verify the visual result on physical devices at multiple font scales and in landscape/split-screen.
+
+## Four-mode visual contract
+
+- **Minimal:** quiet, text-first and favourites-led; LightOS-inspired design belongs here.
+- **Flow:** app-discovery-first; grid/list and search remain the primary tools.
+- **Retro:** feature-phone display and keypad interaction; keep its visual language isolated from the other modes.
+- **Smart:** information-led dashboard; optional cards must remain user-controlled.
+
+These are four presentations within one launcher. A redesign or theme direction does not create another mode. All four have initial implementations; device validation and full accessibility sign-off remain open.
