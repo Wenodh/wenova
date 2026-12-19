@@ -80,6 +80,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardActions
+import androidx.compose.ui.text.input.KeyboardOptions
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -448,7 +451,8 @@ fun HomeScreen() {
         Spacer(Modifier.height(18.dp))
         if (mode == LauncherMode.FLOW || mode == LauncherMode.MINIMAL) {
             Surface(
-                modifier = Modifier.fillMaxWidth().height(58.dp),
+                modifier = Modifier.fillMaxWidth().height(58.dp).animateContentSize(),
+            
                 shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f)
             ) {
@@ -466,7 +470,10 @@ fun HomeScreen() {
                         BasicTextField(
                             value = query,
                             onValueChange = { query = it },
-                            modifier = Modifier.fillMaxWidth().focusRequester(searchFocusRequester),
+                            modifier = Modifier.fillMaxWidth().focusRequester(searchFocusRequester)
+                                .semantics { contentDescription = "Search installed apps" },
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),
                             singleLine = true,
                             textStyle = MaterialTheme.typography.bodyLarge.copy(
                                 color = MaterialTheme.colorScheme.onSurface
@@ -636,12 +643,25 @@ fun HomeScreen() {
         } else {
             Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    if (mode == LauncherMode.RETRO) "MATCHING APPS  ·  " + visibleApps.size else if (query.isBlank()) "ALL APPS  ·  " + visibleApps.size else "RESULTS  ·  " + visibleApps.size,
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        when {
+                            mode == LauncherMode.RETRO -> "MATCHING APPS  ·  ${visibleApps.size}"
+                            mode == LauncherMode.FLOW && query.isBlank() -> "DISCOVER  ·  ${visibleApps.size} APPS"
+                            query.isNotBlank() -> "SEARCH RESULTS  ·  ${visibleApps.size}"
+                            else -> "ALL APPS  ·  ${visibleApps.size}"
+                        },
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    if (mode == LauncherMode.FLOW && query.isBlank()) {
+                        Text(
+                            "Your apps, ready when you are.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
                 if (mode == LauncherMode.FLOW || (mode == LauncherMode.MINIMAL && showAllApps)) {
                     TextButton(onClick = { showAppSortDialog = true }) { Text("SORT") }
                 }
@@ -1279,18 +1299,21 @@ private fun T9Keypad(
     onClear: () -> Unit
 ) {
     val hapticFeedback = LocalHapticFeedback.current
+    val compactHeight = LocalConfiguration.current.screenHeightDp < 760
+    val keyMinHeight = if (compactHeight) 56.dp else 68.dp
+    val rowSpacing = if (compactHeight) 6.dp else 8.dp
     val keys = listOf(
         listOf("1" to "", "2" to "ABC", "3" to "DEF"),
         listOf("4" to "GHI", "5" to "JKL", "6" to "MNO"),
         listOf("7" to "PQRS", "8" to "TUV", "9" to "WXYZ"),
         listOf("*" to "CLEAR", "0" to "+", "⌫" to "DELETE")
     )
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(rowSpacing)) {
         keys.forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(rowSpacing)) {
                 row.forEach { (digit, letters) ->
                     Surface(
-                        modifier = Modifier.weight(1f).heightIn(min = 68.dp)
+                        modifier = Modifier.weight(1f).heightIn(min = keyMinHeight)
                             .semantics(mergeDescendants = true) {
                                 contentDescription = when (digit) {
                                     "*" -> "Clear T9 search"
