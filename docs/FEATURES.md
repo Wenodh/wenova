@@ -16,7 +16,7 @@ This document describes intended behavior and marks what is implemented today. A
 | Installed-app catalogue | P0 | Implemented (initial) | PackageManager query for launchable activities; deduplicated by package |
 | Launch application | P0 | Implemented (initial) | Opens package launch intent when available |
 | Favourites | P0 | Implemented (initial) | Add/remove package names; custom order persists locally; accessible move controls in Minimal's Manage dialog |
-| Persist preferences | P0 | Implemented (initial) | Favourites, four modes, app sorting/order, grid/list, Minimal appearance and gesture preferences use DataStore |
+| Persist preferences | P0 | Implemented (initial) | Favourites, three modes, app sorting/order, grid/list, Minimal appearance and gesture preferences use DataStore |
 | Handle unavailable apps | P0 | Implemented (initial) | Missing launch intent is handled with user feedback; catalogue refresh is requested on launch failure |
 | Search apps | P1 | Implemented (initial) | Local, case-insensitive app-label and package-name matching; exact labels, label prefixes, word prefixes, package prefixes and substring matches are ranked by relevance with deterministic ties |
 | App drawer | P1 | Implemented (initial) | Adaptive grid and vertical list |
@@ -91,7 +91,7 @@ This document describes intended behavior and marks what is implemented today. A
 
 ### Appearance and system integration
 
-- A single Settings entry is available from the home surface in all four modes. Appearance, mode selection and secondary tools are managed inside Settings rather than occupying a persistent multi-control home header.
+- A single Settings entry is available from the home surface in all three modes. Appearance, mode selection and secondary tools are managed inside Settings rather than occupying a persistent multi-control home header.
 - **Follow device** is the default. On Android 12+, WENOVA uses the system's wallpaper-derived dynamic color palette and follows the device light/dark setting.
 - **Light** and **Dark** force WENOVA's brand palettes independently of the device setting.
 - On Android versions before 12, Follow device uses WENOVA's brand palette in the current system light/dark mode.
