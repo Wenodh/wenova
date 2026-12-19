@@ -313,6 +313,6 @@ This milestone changes visual styling only. It does not change app navigation, k
 
 - [x] Add independent Key sounds and Key vibration switches under Settings → Retro Key Feedback.
 - [x] Keep both feedback options disabled by default and persist the choices locally.
-- [x] Use Android system click effects and a predefined vibration click (short fallback on older Android); declare only the normal VIBRATE permission, with no audio assets or added dependency.
+- [x] Use Android system click effects and a short amplitude-controlled vibration pulse; declare only the normal VIBRATE permission, with no audio assets or added dependency.
 - [x] Apply feedback to on-screen navigation, soft actions, app rows, keypad and CALL/END controls.
 - [ ] Validate Android sound-effect settings, silent/vibrate modes, haptic settings and accessibility on Nothing Phone (2).
