@@ -126,6 +126,7 @@ The LightOS-inspired experience is the design direction for **Minimal**. Minimal
 - [x] Restore theme style when applying a saved launcher profile; legacy profiles default to Classic.
 - [x] Add layered translucent surface treatments, subtle specular edge highlights and depth to Smart dashboard cards and non-text-only app rows.
 - [x] Add compact visual theme previews in Appearance settings for all five styles.
+- [x] Animate key theme colour tokens during style/light-dark changes to avoid abrupt palette jumps.
 - [ ] Add automated contrast/accessibility coverage and test every palette in both colour modes.
 - [ ] Evaluate true backdrop blur only if a reliable, low-cost Android implementation is available; the current treatment intentionally avoids per-card blur.
 - [ ] Validate contrast, transparency, OLED appearance, TalkBack and large text on Nothing Phone (2).
