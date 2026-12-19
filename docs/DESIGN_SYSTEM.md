@@ -23,7 +23,7 @@ This document defines the intended design language. It is not a claim that every
 |---|---|---|---|
 | Minimal | Favourites-focused home surface | Quiet, high contrast, low density | Initial favourites-focused surface |
 | Flow | Searchable app grid or vertical list | Quiet editorial hierarchy, soft icon tiles, clear search and compact controls | Initial visual polish; deeper refinement in progress |
-| Retro | T9 terminal with LCD readout and keypad | Monochrome phosphor green, monospaced, tactile | Initial visual redesign; live results and explicit launch action accompany offline T9 |
+| Retro | Persistent feature-phone display above a fixed keypad/control deck | Monochrome phosphor green, monospaced, tactile | Feature-phone shell in first implementation PR; physical-device validation pending |
 | Smart | Time-led greeting, prominent clock/date, device-power summary and configurable supporting cards | Calm daily overview with clear hierarchy and compact status | First visual redesign implemented; card visibility, order and reset remain intact |
 
 ## Concept visuals
@@ -93,7 +93,7 @@ Currently present in the initial UI:
 - Soft-surface app search with an explicit clear action.
 - Tonal Flow app-icon tiles and refined neutral brand surfaces.
 - Minimal favourites tiles, pinned-count context, an empty-state invitation and a full-width app-library action.
-- Retro terminal shell with an LCD input display, monospaced keypad labels, live T9 results, a prominent OPEN action and subtle keypad haptics.
+- Retro feature-phone shell with a scrollable upper display, permanently visible D-pad and 12-key keypad, fixed MENU / OK / BACK soft keys, contextual display hints and explicit T9 result selection.
 - Smart dashboard greeting, date context, time hero, battery level bar, gently elevated primary information cards and animated content resizing.
 - App icon and label.
 - Favourite chip and toggle.

@@ -153,4 +153,16 @@ A feature is complete only when:
 
 ## Retro Feature Phone Mode
 
-The detailed product specification and phased implementation plan live in [RETRO_FEATURE_PHONE_MODE.md](RETRO_FEATURE_PHONE_MODE.md). It defines the persistent upper display/lower keypad layout, fixed MENU / OK / BACK soft keys, predictive T9 digit-signature matching, contextual hints, first-use guidance, WENOVA-launched Recent Apps, number shortcuts, visual tokens, accessibility, responsive behaviour and release acceptance criteria. Treat it as the source of truth for the Retro redesign. The redesign phases are currently **Planned**; documentation and CI success do not mean runtime features have shipped. Track each phase separately as Planned, In progress, Implemented or Device validated.
+The detailed product specification and phased implementation plan live in [RETRO_FEATURE_PHONE_MODE.md](RETRO_FEATURE_PHONE_MODE.md). It defines the persistent upper display/lower keypad layout, fixed MENU / OK / BACK soft keys, predictive T9 digit-signature matching, contextual hints, first-use guidance, WENOVA-launched Recent Apps, number shortcuts, visual tokens, accessibility, responsive behaviour and release acceptance criteria. Treat it as the source of truth for the Retro redesign. The persistent display/control-deck shell and initial screen navigation are now **In progress** in the feature-phone implementation PR. T9 selection and later phases remain **Planned** until their runtime behavior and tests are merged. Device validation is tracked separately and is not claimed without physical-device evidence.
+
+
+### Retro feature-phone implementation status
+
+- [ ] Phase 0 — shared Retro screen foundation and responsive constraints.
+- [ ] Phase 1 — persistent upper display, fixed keypad and MENU / OK / BACK control deck.
+- [ ] Phase 2 — complete main menu, screen navigation and Back-stack behavior.
+- [ ] Phase 3 — predictive T9 selection, explicit launch and physical keyboard behavior.
+- [ ] Phase 4 — contextual actions and configurable number shortcuts.
+- [ ] Phase 5 — accessibility, visual polish and Nothing Phone (2) validation.
+
+The first runtime PR combines the shell and initial menu/navigation surfaces so the new Retro mode can be exercised end-to-end. Mark phases complete only after CI and review; mark device validation separately.

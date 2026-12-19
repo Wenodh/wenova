@@ -30,7 +30,7 @@ The current Android app includes:
 - App icon and label display, plus app launching.
 - Four presentation modes with a deliberately quiet shared header; Minimal keeps the focus on favourites, Flow on app discovery, Retro on T9 search and Smart on useful daily information.
 - A single Settings entry keeps mode selection, appearance, profiles, widgets, media controls and backup out of the everyday home surface.
-- Retro shows live T9 matches and a clear OPEN action for the best match; tapping any matching app also launches it, and physical-keyboard Enter opens the top match.
+- Retro is being redesigned as a feature-phone experience: an upper display changes between Home, Menu, app lists and T9 results while a fixed D-pad, numeric keypad and MENU / OK / BACK controls remain visible below.
 - Adaptive app grid and vertical list views, with a compact alphabet rail that preserves the full-width app catalogue on narrow screens. Retro keypad buttons use bounded responsive heights rather than expanding to fill unused screen space.
 - Local search by app label and package name, ranked by exact match, label prefix, word prefix, package prefix and substring relevance; includes an accessible search label and keyboard Search action.
 - Flow keeps app discovery direct, without extra explanatory copy; Retro keypad spacing adapts to shorter displays.

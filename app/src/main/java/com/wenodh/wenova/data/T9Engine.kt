@@ -1,6 +1,6 @@
 package com.wenodh.wenova.data
 
-/** Offline T9 matching with deterministic relevance ranking. */
+/** Offline predictive T9 matching with deterministic relevance ranking. */
 object T9Engine {
     private val digitByLetter = mapOf(
         'A' to '2', 'B' to '2', 'C' to '2', 'D' to '3', 'E' to '3', 'F' to '3',
@@ -12,19 +12,35 @@ object T9Engine {
     fun encode(value: String): String = value.uppercase()
         .filter { it in 'A'..'Z' }.mapNotNull(digitByLetter::get).joinToString("")
 
+    /** Encodes each word separately and keeps spaces as the T9 0 separator. */
+    fun encodeWords(value: String): String = value.uppercase()
+        .split(Regex("[^A-Z]+"))
+        .filter(String::isNotBlank)
+        .joinToString("0") { word -> encode(word) }
+
     /** Lower scores are better; null means no match. */
     fun score(label: String, digits: String): Int? {
         if (digits.isEmpty()) return 0
         if (digits.any { it !in '0'..'9' }) return null
-        val full = encode(label)
-        val words = label.split(Regex("[^A-Za-z]+")).filter(String::isNotBlank).map(::encode)
+        val full = encodeWords(label)
+        val words = label.split(Regex("[^A-Za-z]+"))
+            .filter(String::isNotBlank).map(::encode)
         return when {
-            full.startsWith(digits) -> 0
-            words.any { it.startsWith(digits) } -> 1
-            full.contains(digits) -> 2
-            words.any { it.contains(digits) } -> 3
+            full == digits -> 0
+            full.startsWith(digits) -> 1
+            words.any { it.startsWith(digits) } -> 2
+            full.contains(digits) || words.any { it.contains(digits) } -> 3
+            isInOrderMatch(full, digits) -> 4
             else -> null
         }
+    }
+
+    private fun isInOrderMatch(value: String, query: String): Boolean {
+        var queryIndex = 0
+        value.forEach { digit ->
+            if (queryIndex < query.length && digit == query[queryIndex]) queryIndex++
+        }
+        return queryIndex == query.length
     }
 
     fun matches(label: String, digits: String): Boolean = score(label, digits) != null
