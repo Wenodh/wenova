@@ -152,7 +152,7 @@ fun HomeScreen() {
     }
 
     val orderedApps = remember(apps, appSortMode, appOrder) { sortInstalledApps(apps, appSortMode, appOrder) }
-    val filteredApps = remember(orderedApps, query) { orderedApps.filter { it.matches(query) } }
+    val filteredApps = remember(orderedApps, query) { rankAppSearch(orderedApps, query) }
     val t9Apps = remember(apps, t9Query) { T9Engine.filter(apps, t9Query) }
     val favoriteApps = remember(apps, favorites, favoriteOrder) {
         val orderedPackages = orderedFavoritePackages(favorites, favoriteOrder, apps.map { it.packageName })
