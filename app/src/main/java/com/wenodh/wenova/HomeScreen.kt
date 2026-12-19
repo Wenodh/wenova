@@ -672,7 +672,8 @@ fun HomeScreen() {
                                 onShortcut = ::launchShortcut,
                                 iconSize = if (mode == LauncherMode.MINIMAL) minimalIconSize.dp else 52.dp,
                                 showLabel = mode != LauncherMode.MINIMAL || minimalShowLabels,
-                                compact = mode == LauncherMode.MINIMAL && minimalCompact
+                                compact = mode == LauncherMode.MINIMAL && minimalCompact,
+                                flowStyle = mode == LauncherMode.FLOW
                             )
                         }
                     }
@@ -1495,6 +1496,7 @@ private fun SmartDashboard(
         cards.forEach { card ->
             when (card) {
                 "day" -> Card(Modifier.fillMaxWidth().animateContentSize(), shape = RoundedCornerShape(28.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
                     Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1517,6 +1519,7 @@ private fun SmartDashboard(
                     }
                 }
                 "battery" -> Card(Modifier.fillMaxWidth().animateContentSize(), shape = RoundedCornerShape(22.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -1545,6 +1548,7 @@ private fun SmartDashboard(
                 }
                 "weather" -> WeatherDashboardCard(city = weatherCity, weather = weatherSnapshot, loading = weatherLoading, error = weatherError, onRefresh = { weatherRefresh++ }, onCityChanged = onWeatherCityChanged)
                 "calendar" -> Card(Modifier.fillMaxWidth().animateContentSize(), shape = RoundedCornerShape(22.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("UPCOMING", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
@@ -1964,7 +1968,8 @@ private fun AppGridItem(
     onShortcut: (ShortcutInfo) -> Unit,
     iconSize: androidx.compose.ui.unit.Dp = 52.dp,
     showLabel: Boolean = true,
-    compact: Boolean = false
+    compact: Boolean = false,
+    flowStyle: Boolean = false
 ) {
     val context = LocalContext.current
     val icon = remember(app.packageName) {
@@ -1979,9 +1984,16 @@ private fun AppGridItem(
                     stateDescription = if (isFavorite) "Favourite" else "Not a favourite"
                     role = Role.Button
                 }
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(22.dp))
+                .background(
+                    if (flowStyle) MaterialTheme.colorScheme.surface
+                    else Color.Transparent
+                )
                 .combinedClickable(onClick = onClick, onLongClick = { menuExpanded = true })
-                .padding(horizontal = if (compact) 2.dp else 4.dp, vertical = if (compact) 6.dp else 10.dp),
+                .padding(
+                    horizontal = if (compact) 2.dp else if (flowStyle) 8.dp else 4.dp,
+                    vertical = if (compact) 6.dp else if (flowStyle) 12.dp else 10.dp
+                ),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
