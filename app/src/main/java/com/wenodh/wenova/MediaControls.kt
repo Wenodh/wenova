@@ -62,6 +62,23 @@ fun MediaControlsDialog(onDismiss: () -> Unit) {
 
     DisposableEffect(sessionManager, listenerComponent, lifecycleOwner) {
         var listenerRegistered = false
+        val listener = MediaSessionManager.OnActiveSessionsChangedListener { controllers ->
+            sessions = controllers.orEmpty()
+            hasAccess = true
+        }
+        fun registerSessionListener() {
+            if (listenerRegistered) return
+            try {
+                sessionManager.addOnActiveSessionsChangedListener(
+                    listener,
+                    listenerComponent,
+                    Handler(Looper.getMainLooper())
+                )
+                listenerRegistered = true
+            } catch (_: SecurityException) {
+                hasAccess = false
+            }
+        }
         fun refreshSessions() {
             try {
                 sessions = sessionManager.getActiveSessions(listenerComponent)
@@ -69,31 +86,24 @@ fun MediaControlsDialog(onDismiss: () -> Unit) {
             } catch (_: SecurityException) {
                 sessions = emptyList()
                 hasAccess = false
+                if (listenerRegistered) {
+                    runCatching { sessionManager.removeOnActiveSessionsChangedListener(listener) }
+                    listenerRegistered = false
+                }
             } catch (_: RuntimeException) {
                 sessions = emptyList()
             }
         }
 
-        val listener = MediaSessionManager.OnActiveSessionsChangedListener { controllers ->
-            sessions = controllers.orEmpty()
-            hasAccess = true
-        }
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) refreshSessions()
+            if (event == Lifecycle.Event.ON_RESUME) {
+                registerSessionListener()
+                refreshSessions()
+            }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
-        try {
-            sessionManager.addOnActiveSessionsChangedListener(
-                listener,
-                listenerComponent,
-                Handler(Looper.getMainLooper())
-            )
-            listenerRegistered = true
-            refreshSessions()
-        } catch (_: SecurityException) {
-            hasAccess = false
-            sessions = emptyList()
-        }
+        registerSessionListener()
+        refreshSessions()
 
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
