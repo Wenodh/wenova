@@ -15,6 +15,12 @@ class CalendarEventTest {
         assertEquals("All day · Sun, 20 Dec", event.displayTime(zone, Locale.US))
     }
 
+    @Test fun allDayEventKeepsCalendarDateAcrossTimeZones() {
+        val start = ZonedDateTime.of(2026, 12, 20, 0, 0, 0, 0, ZoneId.of("UTC")).toInstant().toEpochMilli()
+        val event = CalendarEvent("Holiday", start, start + 86_400_000, true, "")
+        assertEquals("All day · Sun, 20 Dec", event.displayTime(ZoneId.of("Asia/Kolkata"), Locale.US))
+    }
+
     @Test fun timedEventShowsStartAndEndTimes() {
         val start = ZonedDateTime.of(2026, 12, 20, 9, 30, 0, 0, zone).toInstant().toEpochMilli()
         val end = ZonedDateTime.of(2026, 12, 20, 10, 30, 0, 0, zone).toInstant().toEpochMilli()
