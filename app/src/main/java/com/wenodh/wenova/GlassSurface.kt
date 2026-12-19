@@ -2,6 +2,7 @@ package com.wenodh.wenova
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -21,7 +22,7 @@ import com.wenodh.wenova.data.ThemeStyle
 fun Modifier.wenovaGlassSurface(shape: Shape): Modifier {
     if (LocalWenovaThemeStyle.current != ThemeStyle.LIQUID_GLASS) return this
     val layoutDirection = LocalLayoutDirection.current
-    return this.drawWithContent {
+    return this.shadow(elevation = 8.dp, shape = shape, clip = false).drawWithContent {
         drawContent()
         val outline = shape.createOutline(size, layoutDirection, this)
         drawOutline(
