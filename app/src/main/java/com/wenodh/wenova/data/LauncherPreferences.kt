@@ -17,6 +17,7 @@ private val AppOrderKey = stringPreferencesKey("app_package_order")
 private val AppSortModeKey = stringPreferencesKey("app_sort_mode")
 private val ModeKey = stringPreferencesKey("launcher_mode")
 private val ThemeModeKey = stringPreferencesKey("theme_mode")
+private val OnboardingCompletedKey = booleanPreferencesKey("onboarding_completed")
 private val GridViewKey = booleanPreferencesKey("app_drawer_grid_view")
 private val DashboardCardsKey = stringPreferencesKey("smart_dashboard_cards")
 private val RemindersKey = stringPreferencesKey("local_reminders")
@@ -70,6 +71,9 @@ class LauncherPreferences(private val context: Context) {
         runCatching { ThemeMode.valueOf(it[ThemeModeKey] ?: ThemeMode.SYSTEM.name) }
             .getOrDefault(ThemeMode.SYSTEM)
     }
+    val onboardingCompleted: Flow<Boolean?> = context.launcherDataStore.data.map {
+        it[OnboardingCompletedKey]
+    }
     suspend fun toggleFavorite(packageName: String, current: Set<String>) {
         context.launcherDataStore.edit { prefs ->
             val storedFavorites = prefs[FavoritesKey] ?: current
@@ -116,5 +120,8 @@ class LauncherPreferences(private val context: Context) {
     }
     suspend fun setThemeMode(mode: ThemeMode) {
         context.launcherDataStore.edit { it[ThemeModeKey] = mode.name }
+    }
+    suspend fun setOnboardingCompleted(completed: Boolean) {
+        context.launcherDataStore.edit { it[OnboardingCompletedKey] = completed }
     }
 }
