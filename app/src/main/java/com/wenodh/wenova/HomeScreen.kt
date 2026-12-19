@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.content.pm.LauncherApps
 import android.content.pm.ShortcutInfo
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.Lifecycle
@@ -238,6 +239,15 @@ fun HomeScreen() {
     }
     // Minimal is list-first; the shared preference is inverted only for this mode.
     val displayGridView = if (mode == LauncherMode.MINIMAL) !gridView else gridView
+
+    BackHandler(enabled = mode == LauncherMode.MINIMAL && (showAllApps || query.isNotBlank())) {
+        if (query.isNotBlank()) {
+            query = ""
+            keyboardController?.hide()
+        } else {
+            showAllApps = false
+        }
+    }
     val letters = remember(visibleApps, query) {
         if (visibleApps.size < 2) emptyList()
         else visibleApps.mapNotNull { it.label.firstOrNull()?.uppercaseChar() }
@@ -610,6 +620,9 @@ fun HomeScreen() {
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
+                }
+                if (mode == LauncherMode.MINIMAL && showAllApps) {
+                    TextButton(onClick = { showAllApps = false }) { Text("HOME") }
                 }
                 if (mode == LauncherMode.FLOW || (mode == LauncherMode.MINIMAL && showAllApps)) {
                     TextButton(onClick = { showAppSortDialog = true }) { Text("SORT") }
