@@ -230,7 +230,7 @@ fun HomeScreen() {
     var showAppOrderManager by rememberSaveable { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
     LaunchedEffect(apps, focusDelayPackages, loading) {
-        if (!loading) {
+        if (!loading && apps.isNotEmpty()) {
             val installedPackages = apps.mapTo(mutableSetOf()) { it.packageName }
             val remaining = focusDelayPackages.intersect(installedPackages)
             if (remaining != focusDelayPackages) preferences.setFocusDelayPackages(remaining)
