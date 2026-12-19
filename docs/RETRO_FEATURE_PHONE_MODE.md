@@ -58,7 +58,7 @@ The split is adaptive, not a fixed pixel rule. Use the upper/lower proportions a
 └──────────────────────────────────────┘
 ~~~
 
-Upper soft-key labels are contextual hints mapped positionally to the three lower soft keys: left, centre and right. The upper display's MENU / OPEN-or-SELECT / BACK hints are the actual clickable soft actions. The separate duplicate bottom soft-key row is intentionally omitted. The five navigation keys remain Up / Left / OK / Right / Down. A compact CALL action opens Android's dialler; END exits the current Retro flow to Home and does not terminate an active cellular call.
+Upper soft-key labels are contextual hints mapped positionally to the three lower soft keys: left, centre and right. The upper display's MENU / OPEN-or-SELECT / BACK hints are the actual clickable soft actions. The separate duplicate bottom soft-key row is intentionally omitted. The five navigation keys remain Up / Left / OK / Right / Down. CALL opens WENOVA's dedicated in-app dialler; from that screen the user can open Android's system dialler with the entered number. END exits the current Retro flow to Home and does not terminate an active cellular call.
 
 ### 2.3 Navigation-row layout
 
@@ -98,7 +98,7 @@ The five navigation actions (Up, Left, OK, Right and Down) share one horizontal 
 - **Centre soft key:** OK physically; its upper hint is OPEN / SELECT / SAVE / DONE according to focus.
 - **Right soft key:** BACK normally; DONE only when completing a clearly bounded flow.
 
-The upper display's MENU / OPEN-or-SELECT / BACK hints are clickable and invoke the same actions as their labels. The lower deck has no duplicate MENU / OK / BACK row. CALL opens the system dialler with ACTION_DIAL; it never places a call automatically. END returns the Retro interface to Home. Android's ordinary launcher permission model does not allow WENOVA to hang up an active cellular call, so END must not be represented as a call-termination control.
+The upper display's MENU / OPEN-or-SELECT / BACK hints are clickable and invoke the same actions as their labels. The lower deck has no duplicate MENU / OK / BACK row. CALL opens the in-app dialler. On that screen, CALL passes the entered number to Android with ACTION_DIAL; it never places a call automatically. CONTACTS opens Android's phone-contact picker and returns only the selected phone number. END returns the Retro interface to Home. Android's ordinary launcher permission model does not allow WENOVA to hang up an active cellular call, so END must not be represented as a call-termination control.
 
 Labels are hints for the lower deck's left, centre and right soft keys. Keep them short and update them whenever context changes.
 
@@ -352,7 +352,10 @@ One primary focused item in the upper display. It must be visually obvious and a
 - Search: numeric key adds T9 input.
 - All Apps: numeric key starts filtering.
 - Shortcut settings: digit enters an assignment.
-- Future dialler integration may pass input to Android Phone, but launcher input must not dial directly.
+- The dedicated Retro Dialler has its own number-entry state. Digits, star, hash, Backspace and long-press 0 (plus) edit the number without affecting T9 app search.
+- The upper-left CONTACTS action opens Android's phone-contact picker. WENOVA reads only the selected phone-number URI; it does not request broad contacts access.
+- CALL on the dialler screen launches Android's system dialler with the entered number through ACTION_DIAL. The user reviews and confirms the call in Android; WENOVA does not place calls directly.
+- No READ_CONTACTS, CALL_PHONE or READ_CALL_LOG permission is requested. There is no call-history or SMS access in this slice.
 
 Show current input mode when *, # or 1 changes interpretation.
 
@@ -520,7 +523,7 @@ Manual questions:
 Included: Retro UI/navigation, local search, app selection, shortcuts, visual system, responsive layout, accessibility, validation and integration with existing app catalogue/favourites.
 
 Not included by default:
-- Building a dialler, contacts manager, SMS client or replacement system apps.
+- Building a replacement default Phone app, call-screen/telephony service, contacts manager or SMS client. The in-app Retro dialler is a number-entry and contact-picker surface only.
 - Intercepting calls/messages.
 - Recreating third-party app interfaces inside WENOVA.
 - Network-backed app search.
@@ -529,18 +532,33 @@ Not included by default:
 
 ## 14. Decision summary
 
-The product direction is a modern feature-phone-inspired launcher with a persistent split display and keypad. The upper display is contextual; the lower control deck is stable, with fixed MENU / OK / BACK soft keys. Numeric input uses real telephone-keypad digit signatures for predictive T9 matching; results are explicit and never auto-launch. Recent Apps records launches initiated through WENOVA only. Phone remains an ordinary app rather than a permanent hardware-style soft key. Implement phase by phase and review physical-device screenshots before visual sign-off.
+The product direction is a modern feature-phone-inspired launcher with a persistent split display, keypad and a self-contained Retro dialler surface. The upper display is contextual; the lower control deck is stable, with fixed MENU / OK / BACK soft keys. Numeric input uses real telephone-keypad digit signatures for predictive T9 matching; results are explicit and never auto-launch. Recent Apps records launches initiated through WENOVA only. Phone remains an ordinary app rather than a permanent hardware-style soft key. Implement phase by phase and review physical-device screenshots before visual sign-off.
 
 ## Current implementation boundary
 
-The initial Retro shell, keypad/T9 interaction, menu/navigation, one-row navigation controls, contextual app actions and persistent 1–9 number shortcuts are implemented. The remaining Phase 5 work is refinement and evidence-based validation: it does not mean the Retro mode itself is unimplemented. Physical-device, TalkBack, external-keyboard and responsive checks remain open.
+The initial Retro shell, keypad/T9 interaction, menu/navigation, one-row navigation controls, dedicated dialler, contact-picker handoff, contextual app actions and persistent 1–9 number shortcuts are implemented. The remaining Phase 5 work is refinement and evidence-based validation: it does not mean the Retro mode itself is unimplemented. Physical-device, TalkBack, external-keyboard and responsive checks remain open.
 
 
 ## Control-deck refinement
 
 - Navigation order is Up / Left / OK / Right / Down, with OK in the visual centre.
 - The upper display's MENU / OPEN-or-SELECT / BACK hints are interactive; the duplicate bottom soft-key row is removed.
-- CALL opens Android's system dialler using ACTION_DIAL and does not place a call.
+- CALL from Retro Home/control deck opens the dedicated in-app dialler. It has separate number-entry state and supports digits, star, hash, delete and long-press 0 for plus. CONTACTS opens Android's phone-contact picker; only the selected number is read. No broad contacts permission is requested. CALL from the dialler opens Android's system dialler with the entered number using ACTION_DIAL. The user remains in control of placing the call; WENOVA does not request CALL_PHONE or access call logs.
 - END clears the current Retro search/navigation context and returns to Retro Home. It does not hang up an active phone call.
 - All twelve numeric keys use the same fixed 54dp height, including digit 1 when it has no letter subtitle.
 - The deck uses the freed space for clear CALL and END actions without shrinking the numeric-key touch targets.
+
+
+## Dedicated Retro dialler
+
+The Retro dialler is a first-party WENOVA screen, not merely a shortcut that opens another app. It is reachable from the Retro control-deck CALL action and the Main Menu's Dialler item.
+
+- Number entry is isolated from the Retro T9 app-search query.
+- The on-screen keypad and physical number-row/numpad enter digits. Star and hash are accepted; Backspace removes the last character; long-press 0 adds the international plus prefix.
+- CONTACTS launches Android's phone-number contact picker. WENOVA reads the selected phone-number URI only; it does not request broad READ_CONTACTS permission.
+- CALL passes the entered number to Android with ACTION_DIAL. Android owns call confirmation and the actual call; WENOVA does not use ACTION_CALL or request CALL_PHONE.
+- The feature does not read call history or SMS and does not request READ_CALL_LOG.
+- Back and END return to Retro Home. END is not a cellular hang-up command.
+- If no compatible contacts or dialler app is available, the integration fails gracefully and the user can continue using the manual keypad.
+
+This provides a native-feeling dialler entry flow while leaving telephony, call lifecycle, emergency-call handling and system in-call UI to Android and the user's phone app.
