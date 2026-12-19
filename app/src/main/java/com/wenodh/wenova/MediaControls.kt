@@ -167,9 +167,12 @@ fun MediaControlsDialog(onDismiss: () -> Unit) {
     val playbackState = remember(activeController, refreshToken) { activeController?.playbackState }
     val isPlaying = playbackState?.state == PlaybackState.STATE_PLAYING ||
         playbackState?.state == PlaybackState.STATE_BUFFERING
-    val title = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty()
-    val artist = metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST)
-        ?: metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST).orEmpty()
+    val title = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty().ifBlank {
+        metadata?.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE).orEmpty()
+    }
+    val artist = metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST).orEmpty().ifBlank {
+        metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST).orEmpty()
+    }
     val appName = activeController?.packageName?.let { packageName ->
         runCatching {
             context.packageManager.getApplicationLabel(
