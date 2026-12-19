@@ -154,3 +154,12 @@ The Retro upper display owns the remaining vertical space after the control deck
 ## Retro pixel-era component treatment
 
 Retro uses crisp geometry rather than the rounded-card language of the other modes. The display frame uses a 4dp corner radius and a subtle accent outline. List selection states use a squared surface and a clear accent border. Navigation, phone-action and numeric keys use 3dp corners with restrained outlines. Monospaced typography, uppercase labels and the existing green LCD palette remain. The visual treatment must not reduce the 48dp directional touch targets or the responsive numeric-key heights. Avoid scanline overlays, flashing effects and decorative infinite animations; any future pixel texture must be optional and respect reduced-motion/accessibility preferences.
+
+
+## Retro motion tokens
+
+- Keypad reveal: 180ms vertical expand with 120ms fade-in.
+- Keypad hide: 150ms vertical collapse with 100ms fade-out.
+- Selected-row background: 110ms color transition.
+- Avoid full-screen transitions while T9 input is changing; preserve direct, responsive result updates.
+- External app launch and return animations are owned by Android and the launched application.

@@ -9,6 +9,13 @@ import android.view.KeyEvent as AndroidKeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -442,7 +449,18 @@ fun RetroFeaturePhoneScreen(
                     go(RetroPage.HOME)
                 }
             }
-            if (keypadVisible) {
+            AnimatedVisibility(
+                visible = keypadVisible,
+                enter = expandVertically(
+                    animationSpec = tween(durationMillis = 180),
+                    expandFrom = Alignment.Top
+                ) + fadeIn(animationSpec = tween(durationMillis = 120)),
+                exit = shrinkVertically(
+                    animationSpec = tween(durationMillis = 150),
+                    shrinkTowards = Alignment.Top
+                ) + fadeOut(animationSpec = tween(durationMillis = 100))
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 val keypadRows = listOf(
                     listOf("1" to "", "2" to "ABC", "3" to "DEF"),
                     listOf("4" to "GHI", "5" to "JKL", "6" to "MNO"),
@@ -499,6 +517,7 @@ fun RetroFeaturePhoneScreen(
                         }
                     }
                 }
+                }
             }
         }
     }
@@ -517,11 +536,16 @@ private fun RetroListRow(
     mutedText: Color,
     focusedColor: Color
 ) {
+    val rowColor by animateColorAsState(
+        targetValue = if (selected) focusedColor else Color.Transparent,
+        animationSpec = tween(durationMillis = 110),
+        label = "retro-row-selection"
+    )
     Surface(
         modifier = Modifier.fillMaxWidth().combinedClickable(role = Role.Button,
             onClick = onClick, onLongClick = onLongClick),
         shape = RetroPixelShape,
-        color = if (selected) focusedColor else Color.Transparent,
+        color = rowColor,
         border = if (selected) androidx.compose.foundation.BorderStroke(1.dp, accent) else null
     ) {
         Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {

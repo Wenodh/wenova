@@ -268,3 +268,13 @@ Minimal, Retro and Smart each have an initial implementation in the repository. 
 - [ ] Add optional sound/haptic controls and screen transitions in separate implementation phases.
 
 This milestone changes visual styling only. It does not change app navigation, keypad visibility rules, number shortcuts, dialler behavior, status-bar handling or media-session behavior.
+
+
+## Milestone 3G — Retro motion refinement
+
+- [x] Animate keypad reveal/hide with a short vertical expand/collapse and fade.
+- [x] Animate selected menu/app row color changes.
+- [x] Keep T9 results updating in place without full-screen transitions.
+- [x] Preserve keypad dimensions, shortcuts, focus and navigation behavior.
+- [ ] Validate transition feel, interruption, reduced-motion behavior and frame pacing on Nothing Phone (2).
+- [ ] Consider broader page transitions only after physical-device review.

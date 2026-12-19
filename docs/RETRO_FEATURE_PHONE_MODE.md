@@ -597,3 +597,18 @@ The Retro shell uses a restrained pixel-era visual language while preserving its
 - Existing 48dp directional controls and responsive 48/56dp numeric-key sizing are unchanged.
 
 This is the first visual pass. A persistent Classic Pixel / Clean Retro preference and optional texture treatment are deferred until the visual direction has been checked on a physical device.
+
+
+## Motion and keypad transitions
+
+The Retro control deck keeps its existing geometry and behavior while adding restrained motion:
+
+- Showing the numeric keypad expands it downward from the display/control-deck boundary with a short fade (180ms expand; 120ms fade).
+- Hiding the keypad contracts it toward the same boundary (150ms collapse; 100ms fade).
+- Selected app/menu rows animate their background-color change over 110ms.
+- The keypad remains present in the composition only while visible; no invisible overlay intercepts touch input.
+- Search results continue to update in place as digits are entered. No full-screen transition interrupts T9 typing.
+- External Android app launch/return animations remain system-controlled; WENOVA does not claim to animate third-party app windows.
+- All transitions are short and decorative only. Existing navigation, focus, selection, numeric shortcuts, keypad sizing and touch targets remain unchanged.
+
+Motion is intentionally limited in this pass. A broader page-to-page transition will be considered only if it can preserve list state, keyboard focus and reduced-motion behavior without making keypad navigation feel slower.
