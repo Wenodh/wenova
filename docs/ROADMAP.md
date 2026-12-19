@@ -63,7 +63,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Persist System, Light and Dark appearance choices.
 - [x] Follow Android wallpaper-derived Material You colors on Android 12+ when System appearance is selected.
 - [x] Match status and navigation bar icon contrast to the active appearance.
-- [x] First-run setup introduces the four modes, saves a starting mode and links to Android Home settings.
+- [x] First-run setup introduces the three modes, saves a starting mode and links to Android Home settings.
 - [ ] Expand onboarding with optional guided customization after real-user feedback.
 - [x] Add restrained native content transitions and subtle haptic feedback for mode switching and Retro keypad input; verify feel and reduced-motion behavior on device.
 - [ ] Validate appearance behavior on Nothing OS and other Android OEMs.
@@ -137,7 +137,7 @@ A feature is complete only when:
 
 ## Next engineering tasks
 
-1. Validate all four modes on Nothing Phone (2), including Minimal empty/short/long favourites, Minimal app-library search and sorting, Retro T9/assigned digits, and Smart cards/integrations.
+1. Validate all three modes on Nothing Phone (2), including Minimal empty/short/long favourites, Minimal app-library search and sorting, Retro T9/assigned digits, and Smart cards/integrations.
 2. Validate responsive layouts at 320/360/393/600/840+ dp widths, portrait/landscape, split-screen, foldable posture changes and 1.0×–2.0× font scales; refine any clipping found.
 3. Validate app shortcuts on Nothing Phone (2) after setting WENOVA as the default launcher; compare apps with and without published shortcuts and confirm fallback actions remain available.
 3. Install the latest debug APK on the Nothing Phone (2) and validate first-run setup, mode selection and default Home settings hand-off.
@@ -147,7 +147,7 @@ A feature is complete only when:
 7. Validate local reminder notification delivery, permission denial and reboot behavior on physical devices.
 8. Validate focus timer persistence and countdown accuracy across app backgrounding, process recreation and device time changes.
 9. Validate optional weather card with no network, invalid city, refresh and city changes.
-10. Verify all four modes and dialogs at Android font scales of 1.0×, 1.3×, 1.5× and 2.0×; confirm no clipped actions or unreadable app names.
+10. Verify all three modes and dialogs at Android font scales of 1.0×, 1.3×, 1.5× and 2.0×; confirm no clipped actions or unreadable app names.
 11. Complete TalkBack navigation checks for app discovery, alphabet navigation, dashboard customization and reorder actions.
 12. Test backup export/import across devices or clean installs, including malformed and unsupported backup files.
 
@@ -210,7 +210,7 @@ The Retro shell, menu/navigation surfaces, T9 search, explicit launch, horizonta
 - [x] Add unit coverage for compact, standard and larger-font sizing.
 - [ ] Verify clock rendering on physical devices at 1.0×, 1.3×, 1.5× and 2.0× font scales.
 - [ ] Validate landscape, split-screen and foldable window changes.
-- [ ] Complete TalkBack and four-mode regression checks.
+- [ ] Complete TalkBack and three-mode regression checks.
 
 **Exit criteria:** the Minimal clock remains readable without horizontal clipping across supported window sizes and system text settings.
 
