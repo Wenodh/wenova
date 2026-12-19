@@ -27,6 +27,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -498,7 +499,10 @@ private fun AppSortDialog(
         onDismissRequest = onDismiss,
         title = { Text("Sort apps") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(
+                modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
                 listOf(
                     AppSortMode.NAME_ASC to "Name · A to Z",
                     AppSortMode.NAME_DESC to "Name · Z to A",
@@ -559,7 +563,10 @@ private fun MinimalCustomizationDialog(
         onDismissRequest = onDismiss,
         title = { Text("Customize Minimal") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 Text("App icon size", style = MaterialTheme.typography.labelLarge)
                 listOf(44 to "Small", 56 to "Medium", 68 to "Large").forEach { (size, label) ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -697,7 +704,7 @@ private fun T9Keypad(
                                 else -> onDigit(digit)
                             }
                         },
-                        modifier = Modifier.weight(1f).height(54.dp),
+                        modifier = Modifier.weight(1f).heightIn(min = 54.dp),
                         shape = RoundedCornerShape(12.dp),
                         contentPadding = PaddingValues(2.dp)
                     ) {
@@ -969,24 +976,44 @@ private fun SmartDashboard(
         onDismissRequest = { showSettings = false },
         title = { Text("Customize dashboard") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 Text("Choose cards and change their order.")
                 listOf("day" to "Date & time", "battery" to "Battery", "favorites" to "Favourite apps", "calendar" to "Calendar (optional)", "reminders" to "Reminders (local)", "focus" to "Focus session (offline)", "weather" to "Weather (online · manual city)").forEach { (id, label) ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = id in cards, onCheckedChange = { checked ->
-                            if (id == "calendar" && checked && !calendarPermissionGranted) {
-                                calendarPermissionLauncher.launch(Manifest.permission.READ_CALENDAR)
-                            } else {
-                                onCardsChanged(if (checked) cards + id else cards - id)
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = id in cards, onCheckedChange = { checked ->
+                                if (id == "calendar" && checked && !calendarPermissionGranted) {
+                                    calendarPermissionLauncher.launch(Manifest.permission.READ_CALENDAR)
+                                } else {
+                                    onCardsChanged(if (checked) cards + id else cards - id)
+                                }
+                            })
+                            Text(label, Modifier.weight(1f))
+                        }
+                        if (id in cards) {
+                            Row(
+                                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.End
+                            ) {
+                                TextButton(
+                                    enabled = cards.indexOf(id) > 0,
+                                    onClick = {
+                                        val i = cards.indexOf(id)
+                                        onCardsChanged(cards.toMutableList().also { it.add(i - 1, it.removeAt(i)) })
+                                    }
+                                ) { Text("Move up") }
+                                TextButton(
+                                    enabled = cards.indexOf(id) < cards.lastIndex,
+                                    onClick = {
+                                        val i = cards.indexOf(id)
+                                        onCardsChanged(cards.toMutableList().also { it.add(i + 1, it.removeAt(i)) })
+                                    }
+                                ) { Text("Move down") }
                             }
-                        })
-                        Text(label, Modifier.weight(1f))
-                        IconButton(enabled = id in cards && cards.indexOf(id) > 0, onClick = {
-                            val i = cards.indexOf(id); onCardsChanged(cards.toMutableList().also { it.add(i - 1, it.removeAt(i)) })
-                        }) { Text("↑") }
-                        IconButton(enabled = id in cards && cards.indexOf(id) < cards.lastIndex, onClick = {
-                            val i = cards.indexOf(id); onCardsChanged(cards.toMutableList().also { it.add(i + 1, it.removeAt(i)) })
-                        }) { Text("↓") }
+                        }
                     }
                 }
             }
@@ -998,7 +1025,10 @@ private fun SmartDashboard(
         onDismissRequest = { showReminderDialog = false },
         title = { Text(if (editingReminder == null) "New reminder" else "Edit reminder") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 OutlinedTextField(value = reminderTitle, onValueChange = { reminderTitle = it },
                     label = { Text("What do you need to remember?") }, singleLine = true)
                 Text("Remind me", style = MaterialTheme.typography.labelLarge)
@@ -1172,7 +1202,11 @@ private fun FocusSessionCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f)
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 listOf(15, 25, 45, 60).forEach { minutesPreset ->
                     TextButton(
                         enabled = !isRunning,
@@ -1201,17 +1235,20 @@ private fun FocusSessionCard(
 @Composable
 private fun AlphabetRail(letters: List<Char>, onLetterClick: (Char) -> Unit) {
     Column(
-        modifier = Modifier.width(24.dp).fillMaxHeight().verticalScroll(rememberScrollState()),
+        modifier = Modifier.widthIn(min = 36.dp).fillMaxHeight().verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         letters.forEach { letter ->
-            Text(
-                text = letter.toString(),
-                modifier = Modifier.clickable { onLetterClick(letter) }.padding(vertical = 2.dp),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary
-            )
+            Box(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 36.dp)
+                    .clickable(onClickLabel = "Jump to ${letter} apps") { onLetterClick(letter) }
+                    .semantics { contentDescription = "Jump to ${letter} apps" },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(letter.toString(), style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary)
+            }
         }
     }
 }
@@ -1295,8 +1332,8 @@ private fun AppGridItem(
                 }
             }
             if (showLabel) Text(
-                app.label, modifier = Modifier.padding(top = 6.dp),
-                style = MaterialTheme.typography.labelMedium, maxLines = 2, minLines = 2
+                app.label, modifier = Modifier.padding(top = 6.dp).widthIn(max = 120.dp),
+                style = MaterialTheme.typography.labelMedium
             )
         }
         AppActionsMenu(

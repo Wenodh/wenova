@@ -38,18 +38,17 @@ The current Android app includes:
 - Persistent favourites and custom favourite order, mode selection, grid/list preference, Minimal appearance/gesture settings and Smart card layout using Preferences DataStore.
 - Minimal customization for icon size, spacing and label visibility, plus configurable swipe-up and swipe-down home gestures.
 - Package-added, package-removed, package-replaced and package-changed refresh handling while the Home screen is active.
+- Initial accessibility improvements for large text, scrollable settings dialogs, larger A–Z navigation targets and spoken alphabet-rail labels.
 - GitHub Actions workflow for JVM unit tests, debug APK assembly and artifact upload.
 
 The app catalogue is refreshed on launcher screen entry and after supported package broadcasts. The broadcast receiver is scoped to the active Home screen; WENOVA does not run a permanent background service for this.
 
 ## Not implemented yet
 
-- Advanced Retro visual themes, ranking, haptics and physical-keyboard support.
-- Reminders and optional weather; the opt-in read-only calendar card is implemented.
+- Advanced Retro visual themes and haptics.
 - Android widget hosting and media-session controls.
-- Advanced gesture customization, icon packs and direct drag-and-drop favourite sorting (accessible move controls are implemented first).
-- Profiles, backup/restore and focus features.
-- Comprehensive accessibility, OEM and physical-device validation.
+- Icon packs, profiles and backup/restore.
+- Comprehensive TalkBack, large-font, OEM and physical-device validation.
 - Release signing and Play Store packaging.
 
 See [the roadmap](docs/ROADMAP.md) for milestone status and [the feature specification](docs/FEATURES.md) for intended behavior.

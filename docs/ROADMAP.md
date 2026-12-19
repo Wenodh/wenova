@@ -33,7 +33,8 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Long-press app actions (favourite toggle, App info, uninstall request).
 - [x] Persist grid/list preference across restarts.
 - [x] Minimal-mode swipe-up to All apps and swipe-down to focus search, with independent local toggles.
-- [ ] Accessibility and large-font audit.
+- [x] Initial accessibility and large-text improvements: scrollable settings dialogs, larger alphabet-rail targets and labels that can use additional lines.
+- [ ] Full TalkBack, large-font and physical-device audit.
 - [x] Persist custom favourite order and accessible Move up/Move down management in Minimal mode.
 - [x] Direct drag-and-drop favourite sorting in Minimal's Manage dialog; accessible move controls remain available.
 - [x] Custom app sorting in Flow and the app drawer (A–Z, Z–A and persisted custom order with accessible move controls).
@@ -74,7 +75,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Initial GitHub Actions debug APK build and unit-test workflow configuration.
 - [ ] Verify latest main-branch CI run and retain an installable debug artifact.
 - [ ] Compatibility testing across Android versions and OEMs.
-- [ ] Accessibility and TalkBack validation.
+- [ ] Complete TalkBack and large-font validation on physical devices; initial UI improvements are in place, but the audit is not complete.
 - [ ] Privacy policy and Play Store policy review if publishing.
 - [ ] Release signing and distribution setup.
 
@@ -101,3 +102,5 @@ A feature is complete only when:
 5. Validate local reminder notification delivery, permission denial and reboot behavior on physical devices.
 6. Validate focus timer persistence and countdown accuracy across app backgrounding, process recreation and device time changes.
 7. Validate optional weather card with no network, invalid city, refresh and city changes.
+8. Verify all four modes and dialogs at Android font scales of 1.0×, 1.3×, 1.5× and 2.0×; confirm no clipped actions or unreadable app names.
+9. Complete TalkBack navigation checks for app discovery, alphabet navigation, dashboard customization and reorder actions.
