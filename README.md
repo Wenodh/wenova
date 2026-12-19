@@ -16,7 +16,7 @@ WENOVA combines four complementary launcher philosophies in one native Android a
 - **Retro** — keypad-inspired interaction, T9 search and nostalgic visual themes.
 - **Smart** — a configurable dashboard for useful daily information.
 
-These are intended to be four modes of one launcher, backed by shared app discovery, favourites and preferences.
+These are three modes of one launcher, backed by shared app discovery, favourites and preferences.
 
 <p align="center"><img src="docs/assets/modes-overview.svg" alt="WENOVA's four visual modes" width="100%" /></p>
 
@@ -44,7 +44,7 @@ The current Android app includes:
 - Package-added, package-removed, package-replaced and package-changed refresh handling while the Home screen is active.
 - Initial accessibility improvements for large text, scrollable settings dialogs, larger A–Z navigation targets and spoken alphabet-rail labels.
 - Global Appearance setting with Follow device, Light and Dark choices; Android 12+ uses wallpaper-derived Material You colors in Follow device mode.
-- First-run setup introduces all four modes, lets users choose their starting experience and links directly to Android's default Home app settings.
+- First-run setup introduces all three modes, lets users choose their starting experience and links directly to Android's default Home app settings.
 - GitHub Actions workflow for JVM unit tests, debug APK assembly and artifact upload.
 
 The app catalogue is refreshed on launcher screen entry and after supported package broadcasts. The broadcast receiver is scoped to the active Home screen; WENOVA does not run a permanent background service for this.
@@ -101,6 +101,6 @@ The repository's project license has not yet been selected. Until a license is a
 
 WENOVA adapts its home surface to compact phones, standard phones and wider displays. The shared header stays intentionally compact with a single Settings entry; mode selection and secondary tools live inside Settings. Content gutters and app-grid sizing adapt to available width; Minimal home favourites use a text-first vertical list; its optional app-library grid remains adaptive rather than fixed to three columns. The app library continues to use adaptive grid cells and a scrollable list option. Dialogs use Material 3's bounded dialog sizing. Physical validation is still required for landscape, split-screen, foldables and Android font scaling.
 
-## Four-mode status
+## Three-mode status
 
-All four modes have initial runtime implementations. LightOS-inspired design applies to Minimal only; it is not a fifth mode. The [implementation status](docs/IMPLEMENTATION_STATUS.md) separates implemented behavior from optional enhancements and validation that still requires real Android devices.
+All three modes have initial runtime implementations. LightOS-inspired design applies to Minimal only; it is not a fifth mode. The [implementation status](docs/IMPLEMENTATION_STATUS.md) separates implemented behavior from optional enhancements and validation that still requires real Android devices.
