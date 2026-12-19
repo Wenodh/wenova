@@ -22,7 +22,7 @@ This document defines the intended design language. It is not a claim that every
 | Mode | Layout concept | Visual character | Implementation |
 |---|---|---|---|
 | Minimal | Favourites-focused home surface | Quiet, high contrast, low density | Initial functional surface exists |
-| Flow | Searchable app grid or vertical list | Fast, typographic, touch-friendly | Initial functional surface exists |
+| Flow | Searchable app grid or vertical list | Quiet editorial hierarchy, soft icon tiles, clear search and compact controls | First visual polish pass implemented; full mode refinement in progress |
 | Retro | Keypad grid and compact readouts | LCD-inspired, deliberate, tactile | LCD-style readout, keypad and physical-keyboard controls implemented |
 | Smart | Modular information cards | Organized, glanceable, configurable | Initial cards with visibility, ordering and reset controls |
 
@@ -33,6 +33,18 @@ The SVG files in this folder are original project concept illustrations. They ar
 - [Four-mode overview](assets/modes-overview.svg)
 - [Interaction flow](assets/interaction-flow.svg)
 - [Animated brand concept](assets/wenova-hero.svg)
+
+## Current visual foundation
+
+The first Flow polish pass establishes a clearer WENOVA identity without changing launcher behavior:
+
+- A compact wordmark and mode-specific uppercase descriptor replace the generic title/subtitle treatment.
+- Appearance settings sit in a contained circular control; mode switching uses a filled tonal pill.
+- Search uses a softly tinted, rounded surface with a visible clear action and a large touch target.
+- Flow app icons sit in restrained tonal tiles, separating icon artwork from the wallpaper and improving grid rhythm.
+- Dark and light brand palettes use neutral surfaces with a restrained lime accent. Follow device continues to use Material You on supported Android versions.
+
+This is a foundation, not the finished redesign. Minimal, Retro and Smart still need their own visual passes. Concept illustrations remain concepts, not screenshots.
 
 ## Motion principles
 
@@ -79,6 +91,9 @@ Initial improvements now include scrollable long-form settings dialogs, a larger
 ## Component inventory
 
 Currently present in the initial UI:
+- Compact WENOVA wordmark, mode descriptor and contained appearance/mode controls.
+- Soft-surface app search with an explicit clear action.
+- Tonal Flow app-icon tiles and refined neutral brand surfaces.
 - App icon and label.
 - Favourite chip and toggle.
 - Minimal's Manage favourites dialog with accessible Move up/Move down and Remove actions.

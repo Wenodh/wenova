@@ -23,6 +23,7 @@ import android.provider.Settings
 import android.widget.Toast
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -47,6 +48,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarBorder
@@ -261,39 +263,96 @@ fun HomeScreen() {
                 }
             }
     ) {
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(22.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("WENOVA", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text(
-                    when (mode) { LauncherMode.FLOW -> "Find it. Open it. Move on."; LauncherMode.MINIMAL -> "Your space. Your pace."; LauncherMode.RETRO -> "Dial in. Find fast."; LauncherMode.SMART -> "A little smarter, every day." },
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
+                    "WENOVA",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 1.2.sp
+                )
+                Text(
+                    when (mode) {
+                        LauncherMode.FLOW -> "YOUR APPS, IN THEIR FLOW"
+                        LauncherMode.MINIMAL -> "LESS NOISE. MORE YOU."
+                        LauncherMode.RETRO -> "DIAL IN. FIND FAST."
+                        LauncherMode.SMART -> "A LITTLE SMARTER, EVERY DAY."
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    letterSpacing = 1.15.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            if (mode == LauncherMode.MINIMAL) TextButton(onClick = { showMinimalSettings = true }) { Text("STYLE") }
-            IconButton(onClick = { showAppearanceSettings = true }) {
-                Icon(Icons.Filled.Settings, contentDescription = "Appearance settings")
+            if (mode == LauncherMode.MINIMAL) {
+                TextButton(onClick = { showMinimalSettings = true }) { Text("STYLE") }
             }
-            TextButton(onClick = {
-                val nextMode = when (mode) {
-                    LauncherMode.FLOW -> LauncherMode.MINIMAL
-                    LauncherMode.MINIMAL -> LauncherMode.RETRO
-                    LauncherMode.RETRO -> LauncherMode.SMART
-                    LauncherMode.SMART -> LauncherMode.FLOW
+            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant) {
+                IconButton(onClick = { showAppearanceSettings = true }) {
+                    Icon(Icons.Filled.Settings, contentDescription = "Appearance settings")
                 }
-                scope.launch { preferences.setMode(nextMode) }
-                showAllApps = false
-                query = ""
-                t9Query = ""
-            }) { Text(when (mode) { LauncherMode.FLOW -> "MINIMAL"; LauncherMode.MINIMAL -> "RETRO"; LauncherMode.RETRO -> "SMART"; LauncherMode.SMART -> "FLOW" }) }
+            }
+            Spacer(Modifier.width(8.dp))
+            FilledTonalButton(
+                onClick = {
+                    val nextMode = when (mode) {
+                        LauncherMode.FLOW -> LauncherMode.MINIMAL
+                        LauncherMode.MINIMAL -> LauncherMode.RETRO
+                        LauncherMode.RETRO -> LauncherMode.SMART
+                        LauncherMode.SMART -> LauncherMode.FLOW
+                    }
+                    scope.launch { preferences.setMode(nextMode) }
+                    showAllApps = false
+                    query = ""
+                    t9Query = ""
+                },
+                shape = RoundedCornerShape(50),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+            ) {
+                Text(when (mode) {
+                    LauncherMode.FLOW -> "MINIMAL"
+                    LauncherMode.MINIMAL -> "RETRO"
+                    LauncherMode.RETRO -> "SMART"
+                    LauncherMode.SMART -> "FLOW"
+                }, style = MaterialTheme.typography.labelMedium)
+            }
         }
-        Spacer(Modifier.height(20.dp))
-        if (mode == LauncherMode.FLOW || mode == LauncherMode.MINIMAL) OutlinedTextField(
-            value = query, onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth().focusRequester(searchFocusRequester), singleLine = true,
-            shape = RoundedCornerShape(18.dp), placeholder = { Text("Search apps") },
-            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "Search apps") }
-        )
+        Spacer(Modifier.height(22.dp))
+        if (mode == LauncherMode.FLOW || mode == LauncherMode.MINIMAL) {
+            Surface(
+                modifier = Modifier.fillMaxWidth().height(58.dp),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxSize().padding(start = 16.dp, end = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Filled.Search, contentDescription = "Search apps",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.width(12.dp))
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                        if (query.isEmpty()) {
+                            Text("Search your apps", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        BasicTextField(
+                            value = query,
+                            onValueChange = { query = it },
+                            modifier = Modifier.fillMaxWidth().focusRequester(searchFocusRequester),
+                            singleLine = true,
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        )
+                    }
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { query = "" }) {
+                            Icon(Icons.Filled.Close, contentDescription = "Clear search")
+                        }
+                    }
+                }
+            }
+        }
 
         if (mode == LauncherMode.RETRO) {
             Spacer(Modifier.height(14.dp))
@@ -1510,11 +1569,21 @@ private fun AppGridItem(
                 .padding(horizontal = if (compact) 2.dp else 4.dp, vertical = if (compact) 6.dp else 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Box(contentAlignment = Alignment.TopEnd) {
+            Box(
+                modifier = Modifier
+                    .size(if (compact) iconSize + 10.dp else iconSize + 18.dp)
+                    .clip(RoundedCornerShape(if (compact) 18.dp else 22.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f)),
+                contentAlignment = Alignment.Center
+            ) {
                 AppIcon(icon, app.label, Modifier.size(iconSize))
                 if (isFavorite) {
-                    Icon(Icons.Filled.Star, contentDescription = "Favourite",
-                        modifier = Modifier.size(15.dp), tint = MaterialTheme.colorScheme.primary)
+                    Icon(
+                        Icons.Filled.Star,
+                        contentDescription = "Favourite",
+                        modifier = Modifier.align(Alignment.TopEnd).padding(5.dp).size(14.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
             if (showLabel) Text(
