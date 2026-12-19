@@ -15,7 +15,7 @@ This document defines the intended design language. It is not a claim that every
 - System appearance uses Android wallpaper-derived Material You colors on Android 12+; older Android versions use WENOVA's restrained brand palettes.
 - Users can force Light or Dark independently of the device theme; Follow device is the default.
 - System status/navigation bars and icon contrast follow the selected palette.
-- Retro mode may use LCD-inspired palettes; those colors must not leak into other modes unless selected.
+- Retro mode may use LCD-inspired palettes; those colors must not leak into other modes unless selected. Its navigation bar follows the Retro surface palette; the status bar is hidden only while Retro is selected and restored when leaving the mode.
 
 ## Mode design language and status
 
@@ -23,7 +23,7 @@ This document defines the intended design language. It is not a claim that every
 |---|---|---|---|
 | Minimal | Text-first favourites home, clock/date and separate All apps destination | Quiet, high contrast, low density; LightOS-inspired restraint | Initial implementation merged; responsive typography safeguard added; device/accessibility validation pending |
 | Flow | Searchable app grid or vertical list | Clear app discovery, restrained surfaces and compact controls | Initial implementation with search, sorting and adaptive grid/list; visual refinement remains |
-| Retro | Persistent feature-phone display above a fixed keypad/control deck | Monochrome phosphor green, monospaced, tactile | Shell, T9, navigation, contextual app actions and persistent number shortcuts implemented; device/accessibility validation pending |
+| Retro | Full-width immersive feature-phone display above a fixed keypad/control deck | Monochrome phosphor green, monospaced, tactile; status bar hidden while active, navigation gesture area preserved | Shell, T9, navigation, contextual app actions, dedicated dialler and immersive layout implemented; device/accessibility validation pending |
 | Smart | Time-led dashboard with configurable daily-information cards | Calm overview with clear hierarchy and compact status | Initial dashboard and optional integrations implemented; device/accessibility validation pending |
 
 ## Concept visuals
