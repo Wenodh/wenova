@@ -428,13 +428,13 @@ fun RetroFeaturePhoneScreen(
                         .semantics { contentDescription = if (page == RetroPage.DIALER) "Choose a contact" else "Open menu" })
                 Text(when (page) {
                     RetroPage.DIALER -> "CALL"
-                    RetroPage.NOW_PLAYING -> "PLAY"
+                    RetroPage.NOW_PLAYING -> "DONE"
                     RetroPage.SEARCH -> if (selectedApp != null) "OPEN" else "OK"
                     RetroPage.HOME -> "OPEN"
                     else -> "SELECT"
                 }, color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Monospace,
-                    modifier = Modifier.weight(1f).clickable(role = Role.Button) { performKeyFeedback(); if (page == RetroPage.DIALER) openSystemDialer() else activate() },
+                    modifier = Modifier.weight(1f).clickable(role = Role.Button) { performKeyFeedback(); when (page) { RetroPage.DIALER -> openSystemDialer(); RetroPage.NOW_PLAYING -> back(); else -> activate() } },
                     textAlign = TextAlign.Center)
                 Text("BACK", color = mutedText, fontSize = 10.sp, fontFamily = FontFamily.Monospace,
                     modifier = Modifier.weight(1f).clickable(role = Role.Button) { performKeyFeedback(); back() }
