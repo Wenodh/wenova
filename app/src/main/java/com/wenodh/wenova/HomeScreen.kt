@@ -210,13 +210,6 @@ fun HomeScreen() {
             preferences.setRetroNumberShortcut(digit, null)
         }
     }
-    LaunchedEffect(apps, focusDelayPackages, loading) {
-        if (!loading) {
-            val installedPackages = apps.mapTo(mutableSetOf()) { it.packageName }
-            val remaining = focusDelayPackages.intersect(installedPackages)
-            if (remaining != focusDelayPackages) preferences.setFocusDelayPackages(remaining)
-        }
-    }
     var query by rememberSaveable { mutableStateOf("") }
     var t9Query by rememberSaveable { mutableStateOf("") }
     var showAllApps by rememberSaveable { mutableStateOf(false) }
@@ -236,6 +229,13 @@ fun HomeScreen() {
     var showAppSortDialog by rememberSaveable { mutableStateOf(false) }
     var showAppOrderManager by rememberSaveable { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
+    LaunchedEffect(apps, focusDelayPackages, loading) {
+        if (!loading) {
+            val installedPackages = apps.mapTo(mutableSetOf()) { it.packageName }
+            val remaining = focusDelayPackages.intersect(installedPackages)
+            if (remaining != focusDelayPackages) preferences.setFocusDelayPackages(remaining)
+        }
+    }
     var pendingBackupRestore by remember { mutableStateOf<String?>(null) }
     val backupExportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
@@ -405,7 +405,7 @@ fun HomeScreen() {
     }
 
     fun launchShortcut(shortcut: ShortcutInfo) {
-        requestFocusLaunch(shortcut.shortLabel?.toString()?.takeIf(String::isNotBlank) ?: "app", shortcut.packageName) {
+        requestFocusLaunch(shortcut.shortLabel?.toString()?.takeIf(String::isNotBlank) ?: "app", shortcut.`package`) {
             runCatching {
                 val launcherApps = context.getSystemService(LauncherApps::class.java)
                     ?: throw IllegalStateException("Launcher shortcuts are unavailable")
@@ -931,7 +931,7 @@ fun HomeScreen() {
                                 }
                             }
                         }
-                        TextButton(onClick = { showFocusDelayApps = true }, modifier = Modifier.fillMaxWidth()) {
+                        TextButton(onClick = { showLauncherSettings = false; showFocusDelayApps = true }, modifier = Modifier.fillMaxWidth()) {
                             Text("Choose apps (${focusDelayPackages.size} selected)", modifier = Modifier.fillMaxWidth())
                         }
                         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
@@ -990,7 +990,7 @@ fun HomeScreen() {
             onAddSuggestions = { suggested ->
                 scope.launch { preferences.setFocusDelayPackages(focusDelayPackages + suggested) }
             },
-            onDismiss = { showFocusDelayApps = false }
+            onDismiss = { showFocusDelayApps = false; showLauncherSettings = true }
         )
     }
     pendingFocusLaunch?.let { pending ->
