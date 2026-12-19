@@ -65,7 +65,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -994,7 +993,10 @@ private fun SmartDashboard(
                             Text(label, Modifier.weight(1f))
                         }
                         if (id in cards) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            Row(
+                                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.End
+                            ) {
                                 TextButton(
                                     enabled = cards.indexOf(id) > 0,
                                     onClick = {
@@ -1330,8 +1332,7 @@ private fun AppGridItem(
             }
             if (showLabel) Text(
                 app.label, modifier = Modifier.padding(top = 6.dp).widthIn(max = 120.dp),
-                style = MaterialTheme.typography.labelMedium, maxLines = 3, minLines = 1,
-                overflow = TextOverflow.Ellipsis
+                style = MaterialTheme.typography.labelMedium
             )
         }
         AppActionsMenu(
