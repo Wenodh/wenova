@@ -28,7 +28,7 @@ The result should feel like a purpose-built, minimalist phone interface while pr
 
 ### Product decision
 
-**Evolve WENOVA's existing Minimal mode into the LightOS-inspired experience**, while borrowing shared navigation and design-system improvements where they do not compromise the other modes. Do not delete or silently collapse Flow, Retro or Smart. Keep those as distinct WENOVA experiences, sharing the same app catalogue, favourites, search foundation, preferences and accessibility standards. This is a redesign of the current Minimal experience, not a fifth mode.
+**Evolve WENOVA's existing Minimal mode into the LightOS-inspired experience**, while borrowing shared navigation and design-system improvements where they do not compromise the other modes. Keep Retro and Smart as distinct WENOVA experiences, sharing the same app catalogue, favourites, search foundation, preferences and accessibility standards. This is a redesign of the current Minimal experience, not a fifth mode.
 
 ### Success statement
 
@@ -60,7 +60,7 @@ A person should be able to unlock the phone, identify the time, find a favourite
 - Adding a social feed, news feed, advertising, engagement streaks or infinite content.
 - Requiring an account, cloud service or network connection for core launcher functionality.
 - Replacing the existing Kotlin/Compose project or starting a separate repository.
-- Removing WENOVA's Flow, Retro or Smart modes.
+- Removing WENOVA's Retro or Smart modes.
 - Claiming that a launcher can control every system-level gesture or hardware button on every OEM.
 
 ---
@@ -573,7 +573,7 @@ Preserve and reuse:
 - Shared favourites and custom order, including existing accessible reorder controls.
 - Lifecycle-scoped package-change receiver.
 - Existing app actions and Android App info/uninstall flows.
-- Existing four-mode architecture.
+- Existing three-mode architecture.
 - Existing adaptive app grid/list and alphabet navigation.
 - Existing accessibility and responsive-layout improvements.
 - Existing CI and debug APK workflow.
@@ -695,7 +695,7 @@ Deliver in small, reviewable increments. Each phase should keep the app installa
 
 - [ ] Review this specification against the current code and docs.
 - [ ] Capture current app behavior and identify reusable components.
-- [ ] Confirm no existing Minimal, Flow, Retro or Smart behavior is unintentionally removed.
+- [ ] Confirm no existing Minimal, Retro or Smart behavior is unintentionally removed.
 - [ ] Establish screenshots on a compact and standard emulator/device.
 
 **Exit:** scope and baseline are understood.
@@ -800,7 +800,7 @@ The redesign is not complete because it looks minimalist in one screenshot. It i
 - [ ] Preferences survive process recreation.
 - [ ] TalkBack labels and focus order are verified.
 - [ ] Compact, standard, large-font and landscape layouts are tested.
-- [ ] Existing Flow, Retro, Smart, widgets, media and backup features are not regressed.
+- [ ] Existing Retro, Smart, widgets, media and backup features are not regressed.
 - [ ] CI tests pass and a debug APK is produced.
 
 ---
@@ -828,7 +828,7 @@ The redesign is not complete because it looks minimalist in one screenshot. It i
 - LightOS is a design reference, not a code or asset source.
 - WENOVA remains a full native Android launcher.
 - Minimal becomes the primary LightOS-inspired experience.
-- Flow, Retro and Smart remain available.
+- Retro and Smart remain available.
 - Text-first app navigation is the default for Minimal.
 - Search is a first-class home action.
 - Favourites remain local, user-controlled and reorderable.
@@ -865,7 +865,7 @@ Do not block the first home/search redesign on these deferred decisions. Use the
 The LightOS-inspired WENOVA experience is ready for release consideration when:
 
 1. Home, Search and All apps satisfy the acceptance criteria.
-2. Existing launcher features and all four modes remain functional.
+2. Existing launcher features and all three modes remain functional.
 3. Responsive and accessibility validation has been completed on real devices.
 4. Android system boundaries are respected and documented.
 5. Core navigation is fast, offline and predictable.
@@ -896,7 +896,7 @@ The current repository documentation describes a single-module Kotlin Android ap
 - Local app-label/package-name search with deterministic relevance ranking.
 - Adaptive app drawer grid/list, alphabetical navigation and sorting.
 - App long-press actions including favourite toggle, Android App info, uninstall request and supported app-published shortcuts.
-- Four existing modes: Minimal, Flow, Retro and Smart.
+- Three existing modes: Minimal, Retro and Smart.
 - Minimal swipe-up to All apps and swipe-down to focus search, independently configurable and scoped to the collapsed Minimal surface.
 - Global Follow device / Light / Dark appearance.
 - Existing first-run setup, profiles, backup/restore, widgets, media-session controls and Smart dashboard cards.
@@ -916,11 +916,11 @@ The current repository documentation describes a single-module Kotlin Android ap
 
 **Not in scope for the first redesign:**
 
-- Rebuilding Flow, Retro or Smart.
+- Rebuilding Retro or Smart.
 - Replacing the system status bar, navigation bar, lock screen, notification shade, dialer or Settings.
 - Adding contacts search, notification mirroring, a new Tool Library, cloud search or a new account.
 - Adding a permanent Recent Apps section to Minimal without a separate product decision.
-- Removing app icons from Flow/Retro or breaking existing app shortcuts.
+- Removing app icons from Retro or breaking existing app shortcuts.
 - Changing profile, backup, widget or media-session semantics.
 
 ### 21.3 Home screen — detailed layout contract
@@ -1040,7 +1040,7 @@ If the current implementation has additional ranking rules or tests, preserve th
 - App icons may be hidden in strict text mode; if enabled, use small, unframed or restrained monochrome-compatible icons, not large colourful tiles.
 - Alphabet rail is optional and should only appear when it improves navigation for the current width and app count.
 - On compact widths, use a scrollable A–Z index or section jump control rather than squeezing the list.
-- Keep the existing grid option available for users who prefer visual scanning; its preference must not leak into Flow's independent layout unless the existing app intentionally shares that setting.
+- Keep the existing grid option available for users who prefer visual scanning; the preference is specific to Minimal's All apps destination.
 - Maintain stable sort order when apps are installed, updated or removed.
 - When an app disappears between rendering and tap, show concise feedback and refresh the catalogue.
 - Long-press opens existing contextual actions. App Info and uninstall must continue to use Android-owned flows.
@@ -1233,7 +1233,7 @@ These are engineering targets to measure, not claims about current performance:
 
 ### 21.17 Rollout, compatibility and rollback
 
-- Keep the redesign inside the existing Minimal mode and preserve the other three modes.
+- Keep the redesign inside the existing Minimal mode and preserve the other two modes.
 - Preserve current DataStore keys and serialized favourite membership/order. A visual redesign must not require a destructive preference migration.
 - If a new preference is required, provide a safe default for existing users and a migration test.
 - Keep a simple route back to the prior Minimal presentation during development (debug flag or reversible preference) until the new UI has passed device validation; do not expose experimental toggles to ordinary users without a product decision.
@@ -1324,7 +1324,6 @@ LightOS-inspired is the design direction for **Minimal**, not an additional mode
 | WENOVA mode | Product identity | Expected visual character |
 |---|---|---|
 | Minimal | Calm, text-first, tool-oriented | Monochrome, spacious, low decoration |
-| Flow | Fast access and efficient navigation | More information density, quick actions |
 | Retro | Deliberately nostalgic interface | Retro visual language and controls |
 | Smart | Contextual information and launcher assistance | Richer cards and contextual surfaces |
 
@@ -1633,7 +1632,7 @@ Settings is a secondary destination, not a dashboard.
    - Sorting and alphabet navigation.
    - Hidden-app management, if implemented.
 5. **Modes**
-   - Minimal, Flow, Retro and Smart selection.
+   - Minimal, Retro and Smart selection.
    - Brief descriptions of how each mode changes the experience.
 6. **Advanced**
    - Existing profiles, widgets, media, backup/restore and other WENOVA capabilities.
@@ -1797,7 +1796,7 @@ The implementation is not complete until all of the following are true:
 - [ ] Compact, standard, large, landscape and split-screen layouts are tested.
 
 ### Compatibility
-- [ ] Flow, Retro and Smart still work as separate modes.
+- [ ] Retro and Smart still work as separate modes.
 - [ ] Favourites and app catalogue are not duplicated.
 - [ ] Existing preference data and backups remain compatible or have tested migrations.
 - [ ] Android-owned system surfaces remain Android-owned.
@@ -1814,7 +1813,7 @@ Implement in vertical slices and keep the launcher usable after each slice.
 5. **Visual system:** monochrome semantic tokens, typography, spacing, light/dark themes and restrained motion.
 6. **Settings integration:** expose only meaningful Minimal preferences; retain advanced WENOVA features.
 7. **Responsive/accessibility pass:** font scaling, TalkBack, keyboard, landscape, foldable and split-screen.
-8. **Regression:** verify Flow, Retro, Smart, backup/restore, profiles, package updates and app launch behavior.
+8. **Regression:** verify Minimal, Retro, Smart, backup/restore, profiles, package updates and app launch behavior.
 
 Do not combine a full visual redesign with a risky rewrite of app discovery, storage or Android intent handling. Keep the change reversible and isolate Minimal-specific presentation from shared launcher services.
 
@@ -1858,7 +1857,7 @@ The first runtime slice applies the core Minimal home hierarchy without introduc
 - Made the Minimal app library list-first. Its list rows use app names without app icons or card surfaces; favourite toggles and contextual long-press actions remain available. Grid view remains optional.
 - Kept Settings available from the Minimal home footer and from the app/search results toolbar.
 - Preserved the existing app catalogue, search ranking, package refresh, app launch intents, favourites, A–Z navigation, sort controls and DataStore preferences.
-- Left Flow, Retro and Smart rendering paths unchanged.
+- Left Retro and Smart rendering paths unchanged.
 
 ### Deliberate boundaries
 
@@ -1872,7 +1871,7 @@ The first runtime slice applies the core Minimal home hierarchy without introduc
 - Android CI and unit-test results for this implementation branch.
 - Compose visual inspection at compact and standard widths, landscape and larger font scales.
 - Physical-device checks for Nothing Phone (2), especially keyboard focus, swipe-to-search, swipe-to-apps, system Back and returning from a launched app.
-- Regression checks for Flow, Retro and Smart.
+- Regression checks for Minimal, Retro and Smart.
 
 This is the first vertical slice, not the completion of the entire interaction specification. Follow-up slices should refine search focus/selection and app-library interactions, then complete responsive/accessibility and physical-device validation.
 
@@ -1890,9 +1889,9 @@ This follow-up slice improves the transition between the Minimal home, search an
 - Clear search keeps the search field focused and reopens the keyboard so the user can immediately try another term.
 - An empty All apps state offers a direct return to Home.
 - Search matching, ranking, package-name matching and installed-app scope are unchanged.
-- Flow and Retro search behavior is intentionally unchanged.
+- Retro search behavior is intentionally unchanged.
 
-Validation still required: CI, keyboard/IME behavior on physical Android devices, TalkBack announcement order, large font scales and regression checks for all four modes.
+Validation still required: CI, keyboard/IME behavior on physical Android devices, TalkBack announcement order, large font scales and regression checks for all three modes.
 
 ## Responsive clock and large text
 
@@ -1900,7 +1899,7 @@ The Minimal clock now derives its base text size from the available window width
 
 ## Repository alignment and current status — 2026-12-19
 
-This specification remains the detailed product/UX source for the LightOS-inspired **Minimal** mode. It is not a fifth mode and does not replace Flow, Retro or Smart.
+This specification remains the detailed product/UX source for the LightOS-inspired **Minimal** mode. It is not a fifth mode and does not replace Retro or Smart.
 
 Merged runtime slices now cover:
 - Locale-aware live clock/date and a text-first, ordered favourites home.

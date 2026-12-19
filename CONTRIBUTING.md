@@ -1,6 +1,6 @@
 # Contributing to WENOVA
 
-Thanks for your interest in WENOVA. The repository contains an installable native Android launcher with four initial implementations: Minimal, Flow, Retro and Smart. Each mode is functional at an initial level; comprehensive device, accessibility and release validation remain in progress.
+Thanks for your interest in WENOVA. The repository contains an installable native Android launcher with three initial implementations: Minimal, Retro and Smart. Each mode is functional at an initial level; comprehensive device, accessibility and release validation remain in progress.
 
 ## Before contributing
 
@@ -57,4 +57,4 @@ The project license is not yet selected. Until a license is added, contributions
 
 ## Documentation source of truth
 
-Keep the mode boundaries consistent across documentation: WENOVA has exactly four modes (Minimal, Flow, Retro and Smart), and the LightOS-inspired experience is the design direction for Minimal only. Use [IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) for the merged implementation snapshot and [ROADMAP.md](docs/ROADMAP.md) for outstanding work. Do not describe an implemented mode as unstarted merely because its device or accessibility validation remains open.
+Keep the mode boundaries consistent across documentation: WENOVA has exactly three modes (Minimal, Retro and Smart), and the LightOS-inspired experience is the design direction for Minimal only. Use [IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) for the merged implementation snapshot and [ROADMAP.md](docs/ROADMAP.md) for outstanding work. Do not describe an implemented mode as unstarted merely because its device or accessibility validation remains open.

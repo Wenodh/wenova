@@ -6,20 +6,19 @@
 <p align="center"><strong>A customizable native Android launcher combining minimalism, fast app discovery, retro interaction and useful intelligence.</strong></p>
 <p align="center"><em>Your phone. Your experience.</em></p>
 
-> **Project status:** Installable native Android launcher with four implemented presentation modes (Minimal, Flow, Retro and Smart) and shared app discovery, favourites, settings, profiles and backup/restore. Core functionality is present at an initial level; comprehensive device/accessibility validation and release hardening remain outstanding.
+> **Project status:** Installable native Android launcher with three implemented presentation modes (Minimal, Retro and Smart) and shared app discovery, favourites, settings, profiles and backup/restore. Core functionality is present at an initial level; comprehensive device/accessibility validation and release hardening remain outstanding.
 
 ## The idea
 
-WENOVA combines four complementary launcher philosophies in one native Android application:
+WENOVA combines three complementary launcher philosophies in one native Android application:
 
 - **Minimal** — a calm home screen centred on favourites.
-- **Flow** — searchable app discovery through a grid or vertical list.
 - **Retro** — keypad-inspired interaction, T9 search and nostalgic visual themes.
 - **Smart** — a configurable dashboard for useful daily information.
 
-These are intended to be four modes of one launcher, backed by shared app discovery, favourites and preferences.
+These are three modes of one launcher, backed by shared app discovery, favourites and preferences.
 
-<p align="center"><img src="docs/assets/modes-overview.svg" alt="WENOVA's four visual modes" width="100%" /></p>
+<p align="center"><img src="docs/assets/modes-overview.svg" alt="WENOVA's three visual modes" width="100%" /></p>
 
 ## Current implementation
 
@@ -28,12 +27,12 @@ The current Android app includes:
 - Native Android HOME activity and regular app-launcher entry.
 - Launchable-app discovery through PackageManager, using the declared launcher-activity query.
 - App icon and label display, plus app launching.
-- Four presentation modes with a deliberately quiet shared header; Minimal keeps the focus on favourites, Flow on app discovery, Retro on T9 search and Smart on useful daily information.
+- Three presentation modes with a deliberately quiet shared header; Minimal keeps the focus on favourites and app discovery, Retro on T9 search and Smart on useful daily information.
 - A single Settings entry keeps mode selection, appearance, profiles, widgets, media controls and backup out of the everyday home surface.
 - Retro provides a feature-phone experience: an upper display changes between Home, Menu, app lists and T9 results while a fixed keypad/control deck remains visible below. It includes T9 search, explicit result selection, contextual app actions and persistent long-press shortcuts on digits 1–9.
 - Adaptive app grid and vertical list views, with a compact alphabet rail that preserves the full-width app catalogue on narrow screens. Retro keypad buttons use bounded responsive heights rather than expanding to fill unused screen space.
 - Local search by app label and package name, ranked by exact match, label prefix, word prefix, package prefix and substring relevance; includes an accessible search label and keyboard Search action.
-- Flow keeps app discovery direct, without extra explanatory copy; Retro keypad spacing adapts to shorter displays.
+- Minimal keeps app discovery direct, with a text-first home and a dedicated All apps destination; Retro keypad spacing adapts to shorter displays.
 - Retro mode with an offline T9 keypad for app-label prefix matching and explicit result selection.
 - Smart dashboard with live time/date, battery status, favourite-app shortcuts, an optional read-only calendar card, a local reminders card, an offline focus timer and an optional city-based weather card; visibility and ordering are customizable and persisted locally. Weather is opt-in, uses Open-Meteo and does not request device location. Calendar access is requested only when the user enables that card.
 - A–Z rail that jumps to the first matching app initial.
@@ -45,7 +44,7 @@ The current Android app includes:
 - Package-added, package-removed, package-replaced and package-changed refresh handling while the Home screen is active.
 - Initial accessibility improvements for large text, scrollable settings dialogs, larger A–Z navigation targets and spoken alphabet-rail labels.
 - Global Appearance setting with Follow device, Light and Dark choices; Android 12+ uses wallpaper-derived Material You colors in Follow device mode.
-- First-run setup introduces all four modes, lets users choose their starting experience and links directly to Android's default Home app settings.
+- First-run setup introduces all three modes, lets users choose their starting experience and links directly to Android's default Home app settings.
 - GitHub Actions workflow for JVM unit tests, debug APK assembly and artifact upload.
 
 The app catalogue is refreshed on launcher screen entry and after supported package broadcasts. The broadcast receiver is scoped to the active Home screen; WENOVA does not run a permanent background service for this.
@@ -102,6 +101,6 @@ The repository's project license has not yet been selected. Until a license is a
 
 WENOVA adapts its home surface to compact phones, standard phones and wider displays. The shared header stays intentionally compact with a single Settings entry; mode selection and secondary tools live inside Settings. Content gutters and app-grid sizing adapt to available width; Minimal home favourites use a text-first vertical list; its optional app-library grid remains adaptive rather than fixed to three columns. The app library continues to use adaptive grid cells and a scrollable list option. Dialogs use Material 3's bounded dialog sizing. Physical validation is still required for landscape, split-screen, foldables and Android font scaling.
 
-## Four-mode status
+## Three-mode status
 
-All four modes have initial runtime implementations. LightOS-inspired design applies to Minimal only; it is not a fifth mode. The [implementation status](docs/IMPLEMENTATION_STATUS.md) separates implemented behavior from optional enhancements and validation that still requires real Android devices.
+All three modes have initial runtime implementations. LightOS-inspired design applies to Minimal only; it is not a fifth mode. The [implementation status](docs/IMPLEMENTATION_STATUS.md) separates implemented behavior from optional enhancements and validation that still requires real Android devices.

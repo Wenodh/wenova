@@ -70,7 +70,7 @@ These are proposed logical boundaries; they do not all need to become separate G
 
 Currently implemented:
 - **InstalledApp:** package name and display label.
-- **LauncherMode:** Minimal, Flow, Retro and Smart.
+- **LauncherMode:** Minimal, Retro and Smart.
 - **ThemeMode:** System, Light or Dark appearance preference; System uses Android dynamic colors on Android 12+ and brand palettes on older versions.
 - **First-run setup:** completion flag and selected launcher mode are stored in Preferences DataStore; the Android Home role remains user-controlled.
 
@@ -103,7 +103,7 @@ Package changes are observed while the Home screen is active and trigger a catal
 | Mode, grid/list choice, appearance mode and simple preferences | DataStore — implemented |
 | Favourite package names | DataStore — implemented |
 | Favourite ordering | Preferences DataStore — implemented; accessible move controls in Minimal mode |
-| App sort mode and custom app ordering | Preferences DataStore — implemented for Flow and the app drawer |
+| App sort mode and custom app ordering | Preferences DataStore — implemented for Minimal's All apps view |
 | Smart dashboard card visibility/order | Preferences DataStore — implemented for initial cards |
 | Profiles | DataStore — implemented (initial) |
 | Cached app metadata | In-memory catalogue — current approach |
@@ -138,15 +138,15 @@ Implemented test coverage includes JVM tests for app matching, search ranking, f
 
 The first LightOS-inspired runtime slice is implemented inside the existing `HomeScreen` rather than a new activity or mode. Minimal reuses the shared PackageManager catalogue, ranked search, favourite package/order flows, launch intents, contextual app actions, package-change receiver and DataStore preferences.
 
-Minimal's default app-library presentation is a text-only list. Its existing shared grid/list preference is interpreted so Minimal defaults to list while Flow retains its existing grid default. The optional Minimal grid continues to use the existing icon-size and compact-spacing preferences; app labels remain visible. This is a presentation change only; it does not change app discovery, package identity or stored favourite data.
+Minimal's default app-library presentation is a text-only list. Its optional grid view uses the existing icon-size and compact-spacing preferences; app labels remain visible. The grid/list preference applies only to Minimal's All apps destination. This is a presentation change only; it does not change app discovery, package identity or stored favourite data.
 
 
 ## Minimal search navigation behavior
 
 Minimal search results and the All apps catalogue start at the first result after a query, destination or list/grid presentation change. The empty-search-result state offers a visible recovery action. Clearing the query retains input focus and requests the software keyboard, reducing the steps needed to try another search. The app catalogue remains local and uses the existing shared ranking function.
 
-## Four-mode runtime boundary
+## Three-mode runtime boundary
 
-The application has four presentation modes—Minimal, Flow, Retro and Smart—inside one Android HOME application. They share the installed-app catalogue, launch behavior and local preference store. LightOS-inspired Minimal is a redesign of the Minimal presentation, not a fifth mode or a separate activity. Keep mode-specific interaction state scoped to its screen while shared user data (notably favourites and launcher preferences) remains consistent across modes.
+The application has three presentation modes—Minimal, Retro and Smart—inside one Android HOME application. They share the installed-app catalogue, launch behavior and local preference store. LightOS-inspired Minimal is a redesign of the Minimal presentation, not a fifth mode or a separate activity. Keep mode-specific interaction state scoped to its screen while shared user data (notably favourites and launcher preferences) remains consistent across modes.
 
 The current architecture is intentionally a single-module Compose implementation. Do not describe proposed ViewModel/repository/domain layers as existing code until they are introduced and tested.

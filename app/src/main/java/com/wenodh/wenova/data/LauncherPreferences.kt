@@ -37,7 +37,7 @@ private val RetroNumberShortcutsKey = stringPreferencesKey("retro_number_shortcu
 val DEFAULT_DASHBOARD_CARDS = listOf("day", "battery", "favorites")
 val SUPPORTED_DASHBOARD_CARDS = DEFAULT_DASHBOARD_CARDS + listOf("calendar", "reminders", "focus", "weather")
 
-enum class LauncherMode { MINIMAL, FLOW, RETRO, SMART }
+enum class LauncherMode { MINIMAL, RETRO, SMART }
 enum class AppSortMode { NAME_ASC, NAME_DESC, CUSTOM }
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
@@ -54,7 +54,7 @@ class LauncherPreferences(private val context: Context) {
             .put("favoriteOrder", prefs[FavoriteOrderKey].orEmpty())
             .put("appOrder", prefs[AppOrderKey].orEmpty())
             .put("appSortMode", prefs[AppSortModeKey] ?: AppSortMode.NAME_ASC.name)
-            .put("mode", prefs[ModeKey] ?: LauncherMode.FLOW.name)
+            .put("mode", prefs[ModeKey] ?: LauncherMode.MINIMAL.name)
             .put("themeMode", prefs[ThemeModeKey] ?: ThemeMode.SYSTEM.name)
             .put("onboardingCompleted", prefs[OnboardingCompletedKey] ?: false)
             .put("gridView", prefs[GridViewKey] ?: true)
@@ -106,7 +106,7 @@ class LauncherPreferences(private val context: Context) {
         val sortMode = runCatching { AppSortMode.valueOf(requiredString("appSortMode")) }
             .getOrElse { error("Invalid app sort setting.") }
         val launcherMode = runCatching { LauncherMode.valueOf(requiredString("mode")) }
-            .getOrElse { error("Invalid launcher mode.") }
+            .getOrDefault(LauncherMode.MINIMAL)
         val themeMode = runCatching { ThemeMode.valueOf(requiredString("themeMode")) }
             .getOrElse { error("Invalid appearance setting.") }
         val cards = requiredString("dashboardCards").split(",")
@@ -146,6 +146,16 @@ class LauncherPreferences(private val context: Context) {
         }
     }
 
+    suspend fun migrateLegacyFlowMode() {
+        context.launcherDataStore.edit { prefs ->
+            if (prefs[ModeKey] == "FLOW") prefs[ModeKey] = LauncherMode.MINIMAL.name
+            val savedProfiles = prefs[ProfilesKey].orEmpty()
+            if (savedProfiles.isNotBlank()) {
+                prefs[ProfilesKey] = LauncherProfileCodec.encode(LauncherProfileCodec.decode(savedProfiles))
+            }
+        }
+    }
+
     val retroNumberShortcuts: Flow<Map<String, String>> = context.launcherDataStore.data.map { decodeRetroShortcuts(it[RetroNumberShortcutsKey].orEmpty()) }
     val profiles: Flow<List<LauncherProfile>> = context.launcherDataStore.data.map {
         LauncherProfileCodec.decode(it[ProfilesKey].orEmpty())
@@ -181,8 +191,8 @@ class LauncherPreferences(private val context: Context) {
     val focusSession: Flow<FocusSession> = context.launcherDataStore.data.map { FocusSessionCodec.decode(it[FocusSessionKey].orEmpty()) }
     val weatherCity: Flow<String> = context.launcherDataStore.data.map { it[WeatherCityKey].orEmpty() }
     val mode: Flow<LauncherMode> = context.launcherDataStore.data.map {
-        runCatching { LauncherMode.valueOf(it[ModeKey] ?: LauncherMode.FLOW.name) }
-            .getOrDefault(LauncherMode.FLOW)
+        runCatching { LauncherMode.valueOf(it[ModeKey] ?: LauncherMode.MINIMAL.name) }
+            .getOrDefault(LauncherMode.MINIMAL)
     }
     val themeMode: Flow<ThemeMode> = context.launcherDataStore.data.map {
         runCatching { ThemeMode.valueOf(it[ThemeModeKey] ?: ThemeMode.SYSTEM.name) }
@@ -213,7 +223,7 @@ class LauncherPreferences(private val context: Context) {
         val profile = LauncherProfile(
             id = java.util.UUID.randomUUID().toString(),
             name = cleanName,
-            mode = runCatching { LauncherMode.valueOf(current[ModeKey] ?: LauncherMode.FLOW.name) }.getOrDefault(LauncherMode.FLOW),
+            mode = runCatching { LauncherMode.valueOf(current[ModeKey] ?: LauncherMode.MINIMAL.name) }.getOrDefault(LauncherMode.MINIMAL),
             themeMode = runCatching { ThemeMode.valueOf(current[ThemeModeKey] ?: ThemeMode.SYSTEM.name) }.getOrDefault(ThemeMode.SYSTEM),
             gridView = current[GridViewKey] ?: true,
             appSortMode = runCatching { AppSortMode.valueOf(current[AppSortModeKey] ?: AppSortMode.NAME_ASC.name) }.getOrDefault(AppSortMode.NAME_ASC),

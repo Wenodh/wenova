@@ -9,10 +9,10 @@ This log records accepted implementation choices and unresolved questions. Revis
 
 Use Kotlin and Android APIs as the foundation. WENOVA is a real HOME application and integrates with Android launcher contracts. Jetpack Compose is used for the current Home UI.
 
-### DEC-002 — One application with four modes
+### DEC-002 — One application with three modes
 **Status:** Accepted; initial implementations merged
 
-Minimal, Flow, Retro and Smart are presentation modes backed by shared app discovery, favourites and preferences. They are not separate applications. All four have initial runtime implementations. Their remaining work is mode-specific refinement, accessibility checks and physical-device validation—not building the modes from scratch.
+Minimal, Retro and Smart are presentation modes backed by shared app discovery, favourites and preferences. They are not separate applications. All three have initial runtime implementations. Their remaining work is mode-specific refinement, accessibility checks and physical-device validation—not building the modes from scratch.
 
 ### DEC-003 — Offline-first core
 **Status:** Accepted
@@ -57,7 +57,7 @@ Default to **Follow device**. On Android 12 and newer, use the platform's wallpa
 ### DEC-015 — First-run launcher setup
 **Status:** Initial implementation
 
-Show a one-time, skippable welcome after the first preference read. Let users select one of the four existing modes and provide a direct hand-off to Android's Home app settings. Never silently change the default Home app; Android remains the authority and the user makes the selection. Persist only the onboarding completion flag and chosen mode locally. Existing installations see the setup once after upgrading, with their currently saved mode preselected.
+Show a one-time, skippable welcome after the first preference read. Let users select one of the three existing modes and provide a direct hand-off to Android's Home app settings. Never silently change the default Home app; Android remains the authority and the user makes the selection. Persist only the onboarding completion flag and chosen mode locally. Existing installations see the setup once after upgrading, with their currently saved mode preselected.
 
 ## Open decisions
 
@@ -103,4 +103,4 @@ Use Android's `LauncherApps` API to discover up to four enabled dynamic, manifes
 ### DEC-017 — LightOS-inspired experience belongs to Minimal
 **Status:** Accepted; implemented direction
 
-The LightOS-inspired text-first experience is the design direction for the existing Minimal mode. WENOVA retains exactly four modes: Minimal, Flow, Retro and Smart. Do not add a fifth LightOS mode or duplicate app/favourite state. Reuse the shared catalogue, search and preferences, and keep device/accessibility validation separate from implementation status.
+The LightOS-inspired text-first experience is the design direction for the existing Minimal mode. WENOVA retains exactly three modes: Minimal, Retro and Smart. Do not add a fourth LightOS mode or duplicate app/favourite state. Reuse the shared catalogue, search and preferences, and keep device/accessibility validation separate from implementation status.

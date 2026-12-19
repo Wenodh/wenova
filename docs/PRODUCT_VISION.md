@@ -2,7 +2,7 @@
 
 ## One-line vision
 
-A native Android launcher that lets people choose how their phone feels: calm, fast, playful-retro or context-aware.
+A native Android launcher that lets people choose how their phone feels: calm, playful-retro or context-aware.
 
 ## The problem
 
@@ -20,14 +20,13 @@ WENOVA explores a different approach: a shared launcher foundation with distinct
 
 ## Product promise
 
-**One launcher. Four personalities. Your rules.**
+**One launcher. Three personalities. Your rules.**
 
-The four intended modes are:
+The three intended modes are:
 
 | Mode | Promise | Primary interaction | Current status |
 |---|---|---|---|
 | Minimal | Reduce visual noise | Locale-aware clock/date, ordered text-first favourites, search and a separate app library | Initial implementation merged; device/accessibility validation pending |
-| Flow | Reach apps quickly | Searchable app grid/list, sorting and alphabet rail | Initial implementation merged; visual/device refinement pending |
 | Retro | Make interaction playful and deliberate | Feature-phone display, keypad navigation, T9 and persistent digit shortcuts | Initial implementation merged; device/accessibility validation pending |
 | Smart | See what matters today | Configurable dashboard with battery, optional calendar, reminders, focus and weather | Initial implementation merged; device/accessibility validation pending |
 
@@ -80,9 +79,8 @@ These are goals; no performance or accessibility benchmark has been claimed yet.
 flowchart TD
   A[Press Home] --> B{Selected mode}
   B --> C[Minimal]
-  B --> D[Flow]
-  B --> E[Retro]
-  B --> F[Smart]
+  B --> D[Retro]
+  B --> E[Smart]
   C --> G[Shared app catalogue]
   D --> G
   E --> G
@@ -95,11 +93,11 @@ flowchart TD
 
 ## Open product questions
 
-- First-run setup recommends Flow by default while letting users choose any of the four modes. The choice is persisted locally.
+- First-run setup recommends Minimal by default while letting users choose any of the three modes. The choice is persisted locally.
 - Should Smart dashboard cards be entirely user-arranged? Current proposal: yes.
 - Which integrations are worth shipping without external API keys? Prefer Android-provided data and user-installed apps first.
 - Which features need optional permissions? Document each permission next to the feature that needs it.
 
-## Four-mode boundary
+## Three-mode boundary
 
-WENOVA has four modes only: Minimal, Flow, Retro and Smart. LightOS-inspired design describes the Minimal experience; it is not a separate mode. The modes share the same launcher foundation and user data, while offering different ways to reach and use installed apps.
+WENOVA has three modes only: Minimal, Retro and Smart. LightOS-inspired design describes the Minimal experience. The modes share the same launcher foundation and user data, while offering different ways to reach and use installed apps.

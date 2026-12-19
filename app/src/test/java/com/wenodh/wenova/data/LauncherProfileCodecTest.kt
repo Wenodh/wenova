@@ -8,7 +8,7 @@ class LauncherProfileCodecTest {
     private val profile = LauncherProfile(
         id = "profile-1",
         name = "Work",
-        mode = LauncherMode.FLOW,
+        mode = LauncherMode.MINIMAL,
         themeMode = ThemeMode.DARK,
         gridView = false,
         appSortMode = AppSortMode.CUSTOM,
@@ -36,4 +36,12 @@ class LauncherProfileCodecTest {
         assertEquals(12, decoded.size)
         assertEquals(72, decoded.first().minimalIconSize)
     }
+    @Test
+    fun legacyFlowProfileFallsBackToMinimal() {
+        val legacy = """[{"id":"legacy","name":"Old Flow","mode":"FLOW","theme":"DARK","grid":true,"sort":"NAME_ASC"}]"""
+        val decoded = LauncherProfileCodec.decode(legacy)
+        assertEquals(1, decoded.size)
+        assertEquals(LauncherMode.MINIMAL, decoded.single().mode)
+    }
+
 }

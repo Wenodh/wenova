@@ -9,8 +9,8 @@ WENOVA's app drawer makes a large installed-app collection quick to scan without
 - **Search:** matches app labels and package names, ignoring case and trimming surrounding whitespace.
 - **Alphabet rail:** tap a visible A–Z initial to jump to the first matching app.
 - **Favourite toggle:** pin or unpin an app from the list; the same favourite state is used by Minimal mode.
-- **Favourite order:** Minimal's Manage dialog supports drag-and-drop reordering, accessible Move up/Move down controls and Remove actions; order is saved locally and also used by Smart quick launch. The same favourites are shared across all four modes.
-- **App sorting:** Flow and Minimal's All apps view offer A–Z, Z–A and a custom order. Custom order is managed with accessible move controls and saved locally; newly installed apps are appended alphabetically.
+- **Favourite order:** Minimal's Manage dialog supports drag-and-drop reordering, accessible Move up/Move down controls and Remove actions; order is saved locally and also used by Smart quick launch. The same favourites are shared across all three modes.
+- **App sorting:** Minimal's All apps view offer A–Z, Z–A and a custom order. Custom order is managed with accessible move controls and saved locally; newly installed apps are appended alphabetically.
 - **Long press:** opens app actions:
   - Add to favourites or remove from favourites.
   - App info, using Android's application-details settings screen.
@@ -18,7 +18,7 @@ WENOVA's app drawer makes a large installed-app collection quick to scan without
 
 ## Persistence
 
-The selected grid/list layout is stored in Preferences DataStore under `app_drawer_grid_view`. Grid view is the default when no value has been saved. The preference is shared between Flow and Minimal's All apps view.
+The selected grid/list layout is stored in Preferences DataStore under `app_drawer_grid_view`. Minimal's All apps view defaults to the text-first list when no value has been saved; users can switch to the adaptive grid. The preference is used only by Minimal's All apps view.
 
 Favourite package names/order, app sort mode/custom app order and the selected launcher mode are stored locally using Preferences DataStore.
 
@@ -41,7 +41,7 @@ This is an in-process, screen-lifecycle-scoped receiver, not a permanent backgro
 - Multiple launcher activities belonging to one package are currently collapsed into one app entry.
 - App info and uninstall are delegated to Android. System apps, device policy or OEM restrictions may prevent removal; Android owns the final confirmation and result.
 - The alphabet rail displays A–Z initials only and jumps to the first matching item. It is not a draggable fast-scroll control.
-- Custom app ordering applies to Flow and the app drawer (including Minimal's All apps destination); it is independent of Minimal home-favourites ordering. App sort mode and custom order persist in Preferences DataStore.
+- Custom app ordering applies to Minimal's All apps destination; it is independent of Minimal home-favourites ordering. App sort mode and custom order persist in Preferences DataStore.
 - Physical-device accessibility and large-font validation is still required.
 
 
@@ -53,4 +53,4 @@ Search matching and ranking remain shared with the existing installed-app catalo
 
 ## Mode boundaries
 
-The app catalogue is shared by Minimal, Flow and Retro, while Smart exposes its configured quick-launch favourites. Minimal's LightOS-inspired text-first home is a presentation choice, not a separate catalogue or mode. Search remains local and installed-app-focused across the launcher; it does not silently expand into contacts, web or other providers.
+The app catalogue is shared by Minimal and Retro, while Smart exposes its configured quick-launch favourites. Minimal's LightOS-inspired text-first home is a presentation choice, not a separate catalogue or mode. Search remains local and installed-app-focused across the launcher; it does not silently expand into contacts, web or other providers.

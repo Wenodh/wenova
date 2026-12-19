@@ -25,7 +25,7 @@ The project intentionally remains a single application module until there is a c
 ## Set WENOVA as the default Home app
 
 1. Install and launch WENOVA.
-2. On first launch, choose a starting mode (Flow, Minimal, Retro or Smart), then tap **Set as default launcher** in the welcome setup. You can also tap **Start using WENOVA** and set it as default later using the home-screen action.
+2. On first launch, choose a starting mode (Minimal, Retro or Smart), then tap **Set as default launcher** in the welcome setup. You can also tap **Start using WENOVA** and set it as default later using the home-screen action.
 3. Select WENOVA in Android's Home app settings.
 4. Press the device Home action to verify that WENOVA opens.
 5. To switch back, use the same Android Home app settings and select another launcher.
@@ -37,7 +37,7 @@ The exact settings screen can vary by Android version and device manufacturer.
 - Android HOME/DEFAULT and regular LAUNCHER intent filters.
 - PackageManager discovery of launchable activities, constrained by the manifest's launcher-activity package visibility query.
 - App icon and label rendering, plus app launching.
-- Initial Minimal, Flow, Retro and Smart surfaces.
+- Initial Minimal, Retro and Smart surfaces.
 - First-run setup with mode selection, a skippable welcome and a direct link to Android Home app settings; setup completion is persisted locally.
 - Adaptive app grid and vertical list.
 - Local search by app label and package name.
@@ -64,7 +64,7 @@ The generated debug APK is suitable for development testing, not production dist
 
 ## Known MVP boundaries
 
-- Minimal, Flow, Retro and Smart are implemented as initial functional surfaces; visual refinement and full validation remain ongoing.
+- Minimal, Retro and Smart are implemented as initial functional surfaces; visual refinement and full validation remain ongoing.
 - Favourites can be added, removed and reordered in Minimal mode using drag-and-drop and accessible Move up/Move down controls in the Manage dialog.
 - Minimal appearance supports three icon sizes, compact spacing and optional app labels. Swipe-up opens All apps and swipe-down focuses search; both gestures can be disabled. They are active only on the collapsed Minimal home surface.
 - Package broadcasts are observed only while the Home screen is composed. The catalogue is also loaded when the screen starts.
@@ -78,7 +78,7 @@ The generated debug APK is suitable for development testing, not production dist
 ## Device validation checklist
 
 - [ ] Install the debug APK on the Nothing Phone (2).
-- [ ] On a fresh install, verify welcome setup appears once, all four modes can be selected and the selected mode persists.
+- [ ] On a fresh install, verify welcome setup appears once, all three modes can be selected and the selected mode persists.
 - [ ] Use the onboarding **Set as default launcher** action, choose WENOVA in Android settings and verify Home navigation.
 - [ ] Skip onboarding and verify WENOVA remains usable and the persistent default-launcher action still works.
 - [ ] Set WENOVA as the default Home app and verify Home navigation.
@@ -87,7 +87,7 @@ The generated debug APK is suitable for development testing, not production dist
 - [ ] Verify app icons, labels and app launching.
 - [ ] Pin and unpin favourites; force-stop and reopen WENOVA.
 - [ ] In Minimal, manage favourites, move apps up/down, remove one and verify the saved order after restart.
-- [ ] Switch between Minimal, Flow, Retro and Smart; confirm the mode survives restart.
+- [ ] Switch between Minimal, Retro and Smart; confirm the mode survives restart.
 - [ ] Save profiles for different modes, apply each, rename/delete profiles, verify the 12-profile limit and confirm profiles survive backup/restore.
 - [ ] In Retro, verify T9 digit mapping, result filtering, clear and backspace.
 - [ ] In Retro, assign an app to digits 1–9, long-press each assigned digit, restart WENOVA, restore a backup and verify assignments persist.
@@ -108,7 +108,7 @@ The generated debug APK is suitable for development testing, not production dist
 - [ ] Install, update and uninstall an app while WENOVA is open; verify the catalogue refreshes.
 - [ ] Repeat package changes after returning to WENOVA from another app.
 - [ ] Check gesture navigation and three-button navigation.
-- [ ] Check font scaling at 1.0×, 1.3×, 1.5× and 2.0× in Minimal, Flow, Retro and Smart.
+- [ ] Check font scaling at 1.0×, 1.3×, 1.5× and 2.0× in Minimal, Retro and Smart.
 - [ ] Verify settings, reminder and dashboard dialogs remain scrollable and all actions remain reachable at large font sizes.
 - [ ] Use TalkBack to navigate app rows/grid items, favourite actions, A–Z navigation, dashboard cards and card reorder controls.
 - [ ] Check portrait, landscape, gesture navigation and three-button navigation.
@@ -117,8 +117,8 @@ The generated debug APK is suitable for development testing, not production dist
 
 ## Responsive layout validation
 
-Check WENOVA at compact phone widths, standard phone widths and tablet/foldable widths. Confirm the header action row can scroll without clipping, mode switching remains visible, Minimal favourites reflow, app grids recalculate columns, and dialogs remain usable in landscape and split-screen. Repeat at Android font scales 1.0×, 1.3×, 1.5× and 2.0×.
+Check WENOVA at compact phone widths, standard phone widths and tablet/foldable widths. Confirm the header action row can scroll without clipping, mode switching remains visible, Minimal favourites reflow, its app grid recalculates columns, and dialogs remain usable in landscape and split-screen. Repeat at Android font scales 1.0×, 1.3×, 1.5× and 2.0×.
 
-## Four-mode smoke-test map
+## Three-mode smoke-test map
 
-Use the same shared test data and installed-app catalogue when switching modes. Minimal should be checked for its text-first favourites, search and All apps flow; Flow for search, grid/list, sorting and alphabet navigation; Retro for keypad/T9, explicit selection and assigned digits; Smart for card visibility/order and optional integrations. A successful build does not replace these runtime checks, and no physical-device validation should be recorded until it has been performed.
+Use the same shared test data and installed-app catalogue when switching modes. Minimal should be checked for its text-first favourites, search, All apps, grid/list, sorting and alphabet navigation; Retro for keypad/T9, explicit selection and assigned digits; Smart for card visibility/order and optional integrations. A successful build does not replace these runtime checks, and no physical-device validation should be recorded until it has been performed.

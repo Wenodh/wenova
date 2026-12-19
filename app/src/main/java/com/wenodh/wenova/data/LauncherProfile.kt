@@ -56,7 +56,7 @@ object LauncherProfileCodec {
                 LauncherProfile(
                     id = id,
                     name = name,
-                    mode = LauncherMode.valueOf(item.getString("mode")),
+                    mode = runCatching { LauncherMode.valueOf(item.getString("mode")) }.getOrDefault(LauncherMode.MINIMAL),
                     themeMode = ThemeMode.valueOf(item.getString("theme")),
                     gridView = item.optBoolean("grid", true),
                     appSortMode = AppSortMode.valueOf(item.getString("sort")),
