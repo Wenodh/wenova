@@ -50,7 +50,8 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Minimal mode (initial favourites-focused surface).
 - [x] Flow mode (initial app list/grid and search).
 - [x] Retro keypad mode (initial keypad and app results).
-- [ ] Refine Retro control deck: centred OK navigation order, actionable upper soft-key hints, CALL/END actions and uniform numeric-key sizing.
+- [x] Refine Retro control deck: Up / Left / OK / Right / Down order, actionable upper soft-key hints, CALL/END actions and uniform numeric-key sizing.
+- [x] Add a dedicated Retro in-app dialler with independent number entry, contact-picker handoff and Android ACTION_DIAL integration.
 - [x] T9 search (offline label-prefix matching; refinement and device validation remain).
 - [x] Smart dashboard shell (time/date, battery and favourite shortcuts).
 - [x] Smart card visibility, ordering and reset controls with DataStore persistence.
@@ -153,7 +154,7 @@ A feature is complete only when:
 
 ## Retro Feature Phone Mode
 
-The detailed product specification and phased implementation plan live in [RETRO_FEATURE_PHONE_MODE.md](RETRO_FEATURE_PHONE_MODE.md). It defines the persistent upper display/lower keypad layout, fixed MENU / OK / BACK soft keys, predictive T9 digit-signature matching, contextual hints, first-use guidance, WENOVA-launched Recent Apps, number shortcuts, visual tokens, accessibility, responsive behaviour and release acceptance criteria. Treat it as the source of truth for the Retro redesign. The persistent display/control-deck shell, initial menu navigation and horizontal navigation-control row are merged. T9 selection, keypad interaction and screen behavior are present in the current implementation; remaining work is validation and refinement, not an unstarted feature foundation. Physical-device and accessibility validation remain separate release gates. Device validation is tracked separately and is not claimed without physical-device evidence.
+The detailed product specification and phased implementation plan live in [RETRO_FEATURE_PHONE_MODE.md](RETRO_FEATURE_PHONE_MODE.md). It defines the persistent upper display/lower keypad layout, clickable upper soft-key hints, dedicated dialler and contact-picker handoff, predictive T9 digit-signature matching, WENOVA-launched Recent Apps, number shortcuts, visual tokens, accessibility, responsive behaviour and release acceptance criteria. Treat it as the source of truth for the Retro redesign. The persistent display/control-deck shell, initial menu navigation and horizontal navigation-control row are merged. T9 selection, keypad interaction and screen behavior are present in the current implementation; remaining work is validation and refinement, not an unstarted feature foundation. Physical-device and accessibility validation remain separate release gates. Device validation is tracked separately and is not claimed without physical-device evidence.
 
 
 ### Retro feature-phone implementation status
@@ -165,7 +166,7 @@ The detailed product specification and phased implementation plan live in [RETRO
 - [x] Phase 4 — contextual app actions and configurable persistent number shortcuts (digits 1–9); stale assignments are cleared when apps disappear.
 - [ ] Phase 5 — accessibility, visual polish and Nothing Phone (2) validation.
 
-The Retro shell, menu/navigation surfaces, T9 search, explicit launch, horizontal navigation controls, contextual app actions and persistent number shortcuts are implemented. The full accessibility/device audit remains open. Implementation status does not imply OEM or physical-device validation.
+The Retro shell, menu/navigation surfaces, T9 search, explicit launch, horizontal navigation controls, dedicated number-entry dialler, contact-picker handoff, contextual app actions and persistent number shortcuts are implemented. The full accessibility/device audit remains open. Implementation status does not imply OEM or physical-device validation.
 
 
 ## Milestone 3C — LightOS-inspired Minimal home (P1)
