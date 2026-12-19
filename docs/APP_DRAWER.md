@@ -24,9 +24,7 @@ WENOVA's app drawer is designed to make a large installed-app collection quick t
 
 - App install, removal, and update broadcasts are not yet observed. Returning to/restarting WENOVA reloads the catalogue; automatic refresh is a follow-up.
 - Alphabetical navigation currently jumps to the first matching item, not a draggable fast-scroll thumb.
-- Grid/list choice is a transient UI preference in this milestone and is not persisted yet.
 - Physical-device accessibility and large-font validation is still required.
-
 
 ## Live package catalogue updates
 
