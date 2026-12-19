@@ -68,7 +68,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 
 ## Milestone 5 — Wellbeing and release readiness
 
-- [ ] Focus sessions.
+- [x] Offline Smart focus-session card with 15/25/45/60-minute presets, pause/resume/reset and persisted countdown state.
 - [ ] Usage insights feasibility and permission review.
 - [ ] Performance and battery profiling.
 - [x] Initial GitHub Actions debug APK build and unit-test workflow configuration.
@@ -99,4 +99,4 @@ A feature is complete only when:
 3. Validate custom app sorting and ordering persistence after package install/uninstall and process recreation.
 4. Validate refined Retro mode on physical devices, including external keyboards, keypad focus and accessibility.
 5. Validate local reminder notification delivery, permission denial and reboot behavior on physical devices.
-6. Expand Smart with richer opt-in integrations; the initial calendar card, local reminders and configurable dashboard layout are implemented.
+6. Validate focus timer persistence and countdown accuracy across app backgrounding, process recreation and device time changes.

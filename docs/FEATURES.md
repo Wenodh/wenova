@@ -63,7 +63,7 @@ This document describes intended behavior and marks what is implemented today. A
 - Card visibility and order persist locally in Preferences DataStore.
 - Optional Calendar card reads the next 7 days of on-device events after the user explicitly grants Android's READ_CALENDAR permission. It is read-only, refreshes while the dashboard is visible and does not send calendar data over the network.
 - Local Reminders card supports creating, editing, completing and deleting reminders. Titles, due times and completion state persist in Preferences DataStore. Notifications use Android inexact alarms and are optional; Android 13+ asks for notification permission when the user first saves a reminder. If permission is denied, reminders remain visible in the dashboard without notifications. Alarm schedules may need to be recreated after a device reboot when WENOVA is next opened.
-- Network-backed weather remains a future integration.
+- Focus Session card is optional and fully offline. It offers 15, 25, 45 and 60-minute sessions, pause/resume/reset, and persists the end timestamp so the countdown remains accurate after leaving and reopening WENOVA. It does not block apps, run a foreground service or request notification permission; completion is shown when the dashboard is next visible.\n- Network-backed weather remains a future integration.
 
 ## 3. Shared features
 
@@ -78,7 +78,7 @@ This document describes intended behavior and marks what is implemented today. A
 | Profiles | P2 | Planned | Save mode, layout, theme and favourites presentation presets |
 | Backup/restore | P2 | Planned | Export user configuration; define backup scope |
 | Usage insights | Later | Not committed | Requires special permission and platform compatibility review |
-| Focus schedules | Later | Not committed | Do not imply OS-level app blocking |
+| Focus sessions | P1 | Implemented (initial) | Local countdown only; no app blocking or notification delivery |
 
 ## 4. Search behavior
 

@@ -86,6 +86,7 @@ fun HomeScreen() {
     val appOrder by preferences.appOrder.collectAsState(initial = emptyList())
     val dashboardCards by preferences.dashboardCards.collectAsState(initial = DEFAULT_DASHBOARD_CARDS)
     val reminders by preferences.reminders.collectAsState(initial = emptyList())
+    val focusSession by preferences.focusSession.collectAsState(initial = FocusSession())
     val minimalIconSize by preferences.minimalIconSize.collectAsState(initial = 56)
     val minimalCompact by preferences.minimalCompact.collectAsState(initial = false)
     val minimalShowLabels by preferences.minimalShowLabels.collectAsState(initial = true)
@@ -295,7 +296,7 @@ fun HomeScreen() {
         }
 
         if (mode == LauncherMode.SMART) {
-            SmartDashboard(favoriteApps = favoriteApps, cards = dashboardCards, onCardsChanged = { cards -> scope.launch { preferences.setDashboardCards(cards) } }, reminders = reminders, onRemindersChanged = { items -> scope.launch { preferences.setReminders(items) } }, onLaunch = ::launchApp, modifier = Modifier.weight(1f))
+            SmartDashboard(favoriteApps = favoriteApps, cards = dashboardCards, onCardsChanged = { cards -> scope.launch { preferences.setDashboardCards(cards) } }, reminders = reminders, onRemindersChanged = { items -> scope.launch { preferences.setReminders(items) } }, focusSession = focusSession, onFocusSessionChanged = { session -> scope.launch { preferences.setFocusSession(session) } }, onLaunch = ::launchApp, modifier = Modifier.weight(1f))
         } else {
         if (mode == LauncherMode.MINIMAL && query.isBlank()) {
             Spacer(Modifier.height(24.dp))
@@ -716,12 +717,15 @@ private fun SmartDashboard(
     onCardsChanged: (List<String>) -> Unit,
     reminders: List<LocalReminder>,
     onRemindersChanged: (List<LocalReminder>) -> Unit,
+    focusSession: FocusSession,
+    onFocusSessionChanged: (FocusSession) -> Unit,
     onLaunch: (InstalledApp) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var now by remember { mutableStateOf(java.time.LocalDateTime.now()) }
+    var focusNowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var batteryPercent by remember { mutableStateOf<Int?>(null) }
     var charging by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
@@ -770,6 +774,19 @@ private fun SmartDashboard(
         if (notificationsAllowed) reminders.filterNot(LocalReminder::completed)
             .filter { it.dueAtMillis > System.currentTimeMillis() }
             .forEach { ReminderNotifications.schedule(context, it) }
+    }
+    LaunchedEffect(focusSession.endsAtMillis) {
+        if (focusSession.endsAtMillis != null) {
+            while (true) {
+                focusNowMillis = System.currentTimeMillis()
+                val remaining = remainingFocusMillis(focusSession, focusNowMillis)
+                if (remaining <= 0L) {
+                    onFocusSessionChanged(focusSession.copy(endsAtMillis = null, remainingMillis = 0L))
+                    break
+                }
+                delay(minOf(1_000L, remaining))
+            }
+        }
     }
     LaunchedEffect("calendar" in cards, calendarPermissionGranted) {
         if ("calendar" in cards && calendarPermissionGranted) {
@@ -871,6 +888,21 @@ private fun SmartDashboard(
                         }
                     }
                 }
+                "focus" -> FocusSessionCard(
+                    session = focusSession,
+                    nowMillis = focusNowMillis,
+                    onDurationSelected = { minutes -> onFocusSessionChanged(FocusSession(durationMinutes = minutes)) },
+                    onStart = {
+                        val remaining = remainingFocusMillis(focusSession, System.currentTimeMillis()).takeIf { it > 0L }
+                            ?: focusSession.durationMinutes * 60_000L
+                        onFocusSessionChanged(focusSession.copy(endsAtMillis = System.currentTimeMillis() + remaining, remainingMillis = remaining))
+                    },
+                    onPause = {
+                        val remaining = remainingFocusMillis(focusSession, System.currentTimeMillis())
+                        onFocusSessionChanged(focusSession.copy(endsAtMillis = null, remainingMillis = remaining))
+                    },
+                    onReset = { onFocusSessionChanged(FocusSession(durationMinutes = focusSession.durationMinutes)) }
+                )
                 "reminders" -> ReminderDashboardCard(
                     reminders = reminders,
                     onAdd = { editingReminder = null; reminderTitle = ""; reminderDelayMinutes = 60; showReminderDialog = true },
@@ -907,7 +939,7 @@ private fun SmartDashboard(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Choose cards and change their order.")
-                listOf("day" to "Date & time", "battery" to "Battery", "favorites" to "Favourite apps", "calendar" to "Calendar (optional)", "reminders" to "Reminders (local)").forEach { (id, label) ->
+                listOf("day" to "Date & time", "battery" to "Battery", "favorites" to "Favourite apps", "calendar" to "Calendar (optional)", "reminders" to "Reminders (local)", "focus" to "Focus session (offline)").forEach { (id, label) ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = id in cards, onCheckedChange = { checked ->
                             if (id == "calendar" && checked && !calendarPermissionGranted) {
@@ -1004,6 +1036,75 @@ private fun ReminderDashboardCard(
             }
             val completed = reminders.count(LocalReminder::completed)
             if (completed > 0) Text("$completed completed", style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f))
+        }
+    }
+}
+
+@Composable
+private fun FocusSessionCard(
+    session: FocusSession,
+    nowMillis: Long,
+    onDurationSelected: (Int) -> Unit,
+    onStart: () -> Unit,
+    onPause: () -> Unit,
+    onReset: () -> Unit
+) {
+    val remaining = remainingFocusMillis(session, nowMillis)
+    val total = session.durationMinutes * 60_000L
+    val minutes = remaining / 60_000L
+    val seconds = (remaining / 1_000L) % 60L
+    val isRunning = session.endsAtMillis != null
+    val isComplete = !isRunning && remaining == 0L
+    Card(
+        Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("FOCUS SESSION", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary)
+                Text(if (isRunning) "IN PROGRESS" else if (isComplete) "COMPLETE" else "READY",
+                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+            }
+            Text(
+                "%02d:%02d".format(minutes, seconds),
+                style = MaterialTheme.typography.displayMedium,
+                fontWeight = FontWeight.Light,
+                fontFamily = FontFamily.Monospace
+            )
+            Text(
+                when {
+                    isRunning -> "Stay with one task. Your timer keeps its place if you leave WENOVA."
+                    isComplete -> "Session complete. Take a short break."
+                    remaining < total -> "Paused · pick up where you left off."
+                    else -> "A quiet block of time, just for you."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f)
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                listOf(15, 25, 45, 60).forEach { minutesPreset ->
+                    TextButton(
+                        enabled = !isRunning,
+                        onClick = { onDurationSelected(minutesPreset) },
+                        contentPadding = PaddingValues(horizontal = 9.dp, vertical = 4.dp)
+                    ) {
+                        Text("${minutesPreset}m",
+                            color = if (session.durationMinutes == minutesPreset) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Button(onClick = if (isRunning) onPause else onStart) {
+                    Text(if (isRunning) "Pause" else if (isComplete) "Start again" else if (remaining < total) "Resume" else "Start")
+                }
+                OutlinedButton(onClick = onReset) { Text("Reset") }
+            }
+            Text("Runs locally · no account, network or notification permission",
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f))
         }
     }
