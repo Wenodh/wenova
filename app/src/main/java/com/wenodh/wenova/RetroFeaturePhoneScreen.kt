@@ -5,7 +5,6 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.ContactsContract
 import android.widget.Toast
-import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -118,12 +117,12 @@ fun RetroFeaturePhoneScreen(
                     context.getSystemService(Vibrator::class.java)
                 }
                 if (vibrator?.hasVibrator() == true) {
-                    val effect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK)
+                    val pulse = if (vibrator.hasAmplitudeControl()) {
+                        VibrationEffect.createOneShot(30L, 200)
                     } else {
-                        VibrationEffect.createOneShot(28L, 180)
+                        VibrationEffect.createOneShot(30L, VibrationEffect.DEFAULT_AMPLITUDE)
                     }
-                    vibrator.vibrate(effect)
+                    vibrator.vibrate(pulse)
                 } else {
                     view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                 }
