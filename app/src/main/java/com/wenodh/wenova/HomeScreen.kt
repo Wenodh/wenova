@@ -1042,6 +1042,75 @@ private fun ReminderDashboardCard(
 }
 
 @Composable
+private fun FocusSessionCard(
+    session: FocusSession,
+    nowMillis: Long,
+    onDurationSelected: (Int) -> Unit,
+    onStart: () -> Unit,
+    onPause: () -> Unit,
+    onReset: () -> Unit
+) {
+    val remaining = remainingFocusMillis(session, nowMillis)
+    val total = session.durationMinutes * 60_000L
+    val minutes = remaining / 60_000L
+    val seconds = (remaining / 1_000L) % 60L
+    val isRunning = session.endsAtMillis != null
+    val isComplete = !isRunning && remaining == 0L
+    Card(
+        Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("FOCUS SESSION", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary)
+                Text(if (isRunning) "IN PROGRESS" else if (isComplete) "COMPLETE" else "READY",
+                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+            }
+            Text(
+                "%02d:%02d".format(minutes, seconds),
+                style = MaterialTheme.typography.displayMedium,
+                fontWeight = FontWeight.Light,
+                fontFamily = FontFamily.Monospace
+            )
+            Text(
+                when {
+                    isRunning -> "Stay with one task. Your timer keeps its place if you leave WENOVA."
+                    isComplete -> "Session complete. Take a short break."
+                    remaining < total -> "Paused · pick up where you left off."
+                    else -> "A quiet block of time, just for you."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f)
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                listOf(15, 25, 45, 60).forEach { minutesPreset ->
+                    TextButton(
+                        enabled = !isRunning,
+                        onClick = { onDurationSelected(minutesPreset) },
+                        contentPadding = PaddingValues(horizontal = 9.dp, vertical = 4.dp)
+                    ) {
+                        Text("${minutesPreset}m",
+                            color = if (session.durationMinutes == minutesPreset) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Button(onClick = if (isRunning) onPause else onStart) {
+                    Text(if (isRunning) "Pause" else if (isComplete) "Start again" else if (remaining < total) "Resume" else "Start")
+                }
+                OutlinedButton(onClick = onReset) { Text("Reset") }
+            }
+            Text("Runs locally · no account, network or notification permission",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f))
+        }
+    }
+}
+
+@Composable
 private fun AlphabetRail(letters: List<Char>, onLetterClick: (Char) -> Unit) {
     Column(
         modifier = Modifier.width(24.dp).fillMaxHeight().verticalScroll(rememberScrollState()),
