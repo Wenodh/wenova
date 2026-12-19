@@ -389,30 +389,77 @@ fun HomeScreen() {
             SmartDashboard(favoriteApps = favoriteApps, cards = dashboardCards, onCardsChanged = { cards -> scope.launch { preferences.setDashboardCards(cards) } }, reminders = reminders, onRemindersChanged = { items -> scope.launch { preferences.setReminders(items) } }, focusSession = focusSession, onFocusSessionChanged = { session -> scope.launch { preferences.setFocusSession(session) } }, weatherCity = weatherCity, onWeatherCityChanged = { city -> scope.launch { preferences.setWeatherCity(city) } }, onLaunch = ::launchApp, modifier = Modifier.weight(1f))
         } else {
         if (mode == LauncherMode.MINIMAL && query.isBlank()) {
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(36.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("FAVOURITES", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary)
-                if (favoriteApps.isNotEmpty()) TextButton(onClick = { showFavoriteManager = true }) {
-                    Text("MANAGE")
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("YOUR SPACE", style = MaterialTheme.typography.labelMedium,
+                        letterSpacing = 2.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("The essentials.", style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                 }
-            }
-            Spacer(Modifier.height(10.dp))
-            if (favoriteApps.isEmpty()) {
-                Text(
-                    "Your favourites will appear here. Long-press an app in All apps to pin it.",
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
-                )
-            } else {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(favoriteApps, key = InstalledApp::packageName) { app ->
-                        FavoriteChip(app, iconSize = minimalIconSize.dp, showLabel = minimalShowLabels, compact = minimalCompact) { launchApp(app) }
+                if (favoriteApps.isNotEmpty()) {
+                    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceVariant) {
+                        Text("${favoriteApps.size} pinned", Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
-            Spacer(Modifier.height(12.dp))
-            TextButton(onClick = { showAllApps = !showAllApps }) {
-                Text(if (showAllApps) "Hide app list" else "All apps")
+            Spacer(Modifier.height(22.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("FAVOURITES", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge,
+                    letterSpacing = 1.4.sp, color = MaterialTheme.colorScheme.primary)
+                TextButton(onClick = { showFavoriteManager = true }, enabled = favoriteApps.isNotEmpty()) {
+                    Text("EDIT")
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            if (favoriteApps.isEmpty()) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f)
+                ) {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Make this space yours", style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold)
+                        Text("Pin the apps you use most. Long-press any app in All apps to add it here.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        TextButton(onClick = { scope.launch { preferences.setMode(LauncherMode.FLOW) } }) {
+                            Text("Explore apps")
+                        }
+                    }
+                }
+            } else {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(3),
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp),
+                    contentPadding = PaddingValues(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    items(favoriteApps, key = InstalledApp::packageName) { app ->
+                        MinimalFavoriteTile(app, iconSize = minimalIconSize.dp,
+                            showLabel = minimalShowLabels, compact = minimalCompact) { launchApp(app) }
+                    }
+                }
+            }
+            Spacer(Modifier.height(18.dp))
+            FilledTonalButton(
+                onClick = { showAllApps = !showAllApps },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                contentPadding = PaddingValues(vertical = 14.dp)
+            ) {
+                Text(if (showAllApps) "Close app library" else "Open app library")
+            }
+            if (!showAllApps) {
+                Spacer(Modifier.height(12.dp))
+                Text("SWIPE UP TO BROWSE  ·  SWIPE DOWN TO SEARCH",
+                    modifier = Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.labelSmall,
+                    letterSpacing = 0.8.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
@@ -1682,6 +1729,38 @@ private fun FavoriteIcon(isFavorite: Boolean, label: String) {
         tint = if (isFavorite) MaterialTheme.colorScheme.primary
         else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
     )
+}
+
+@Composable
+private fun MinimalFavoriteTile(
+    app: InstalledApp,
+    iconSize: androidx.compose.ui.unit.Dp,
+    showLabel: Boolean,
+    compact: Boolean,
+    onClick: () -> Unit
+) {
+    val context = LocalContext.current
+    val icon = remember(app.packageName) {
+        runCatching { context.packageManager.getApplicationIcon(app.packageName).toBitmap(96, 96).asImageBitmap() }.getOrNull()
+    }
+    Surface(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f)
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = if (compact) 12.dp else 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            AppIcon(icon, app.label, Modifier.size(iconSize.coerceAtMost(60.dp)))
+            if (showLabel) {
+                Text(app.label, style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurface, maxLines = 2,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
+        }
+    }
 }
 
 @Composable

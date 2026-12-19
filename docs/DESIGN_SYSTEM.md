@@ -44,7 +44,7 @@ The first Flow polish pass establishes a clearer WENOVA identity without changin
 - Flow app icons sit in restrained tonal tiles, separating icon artwork from the wallpaper and improving grid rhythm.
 - Dark and light brand palettes use neutral surfaces with a restrained lime accent. Follow device continues to use Material You on supported Android versions.
 
-This is a foundation, not the finished redesign. Minimal, Retro and Smart still need their own visual passes. Concept illustrations remain concepts, not screenshots.
+The shared foundation is now paired with a first Minimal redesign: a spacious favourites grid, a helpful empty state, an explicit app-library action and gesture guidance. Retro and Smart still need their own visual passes. Concept illustrations remain concepts, not screenshots.
 
 ## Motion principles
 
@@ -94,6 +94,7 @@ Currently present in the initial UI:
 - Compact WENOVA wordmark, mode descriptor and contained appearance/mode controls.
 - Soft-surface app search with an explicit clear action.
 - Tonal Flow app-icon tiles and refined neutral brand surfaces.
+- Minimal favourites tiles, pinned-count context, an empty-state invitation and a full-width app-library action.
 - App icon and label.
 - Favourite chip and toggle.
 - Minimal's Manage favourites dialog with accessible Move up/Move down and Remove actions.
