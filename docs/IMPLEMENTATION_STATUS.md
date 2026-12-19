@@ -115,7 +115,7 @@ The LightOS-inspired experience is the design direction for **Minimal**. Minimal
 
 ## Theme system — Liquid Glass and selectable styles
 
-**Implementation:** in progress in the theme-system PR.
+**Implementation:** selectable themes are implemented; the Liquid Glass surface-refinement pass is now implemented in the current feature PR and awaiting merge/CI.
 
 - [x] Separate visual theme style from System / Light / Dark colour mode.
 - [x] Add Classic (default), Liquid Glass, AMOLED, Classic Pixel and Soft palettes.
@@ -124,9 +124,13 @@ The LightOS-inspired experience is the design direction for **Minimal**. Minimal
 - [x] Include theme style in backup export and restore; older schema-v1 backups without this field fall back to Classic.
 - [x] Add live theme selection in Settings → Appearance.
 - [x] Restore theme style when applying a saved launcher profile; legacy profiles default to Classic.
-- [ ] Refine true backdrop blur / material depth and per-component glass treatments after checking Android performance and compatibility.
-- [ ] Add dedicated visual previews and UI tests for every palette and colour-mode combination.
+- [x] Add layered translucent surface treatments, subtle specular edge highlights and depth to Smart dashboard cards and non-text-only app rows.
+- [x] Add compact visual theme previews in Appearance settings for all five styles.
+- [x] Animate key theme colour tokens during style/light-dark changes to avoid abrupt palette jumps.
+- [ ] Add automated contrast/accessibility coverage and test every palette in both colour modes.
+- [ ] Evaluate true backdrop blur only if a reliable, low-cost Android implementation is available; the current treatment intentionally avoids per-card blur.
 - [ ] Validate contrast, transparency, OLED appearance, TalkBack and large text on Nothing Phone (2).
-- [ ] Confirm Retro retains its LCD identity and pixel geometry in every theme.
+- [x] Keep the Retro LCD screen, keypad and pixel geometry outside the shared glass-surface treatment.
+- [ ] Confirm Retro readability and theme boundaries on Nothing Phone (2).
 
 **Design note:** the first Liquid Glass pass uses translucent palette surfaces and restrained outlines, not an expensive always-on blur layer. Android/Compose does not provide a universal backdrop-blur surface through the current dependency set; do not describe this pass as full native blur. Retro's LCD screen and control geometry remain intentionally distinct.
