@@ -66,6 +66,8 @@ fun RetroFeaturePhoneScreen(
     onLaunch: (InstalledApp) -> Unit,
     onToggleFavorite: (InstalledApp) -> Unit,
     onOpenSettings: () -> Unit,
+    numberShortcuts: Map<String, String> = emptyMap(),
+    onAssignNumberShortcut: (InstalledApp, String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
     val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
@@ -81,6 +83,7 @@ fun RetroFeaturePhoneScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var numericMode by rememberSaveable { mutableStateOf(false) }
     var recentPackages by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var contextualApp by remember { mutableStateOf<InstalledApp?>(null) }
     var clock by remember { mutableStateOf(LocalDateTime.now()) }
     val keypadFocusRequester = remember { FocusRequester() }
     val page = runCatching { RetroPage.valueOf(pageName) }.getOrDefault(RetroPage.HOME)
@@ -135,7 +138,28 @@ fun RetroFeaturePhoneScreen(
             else -> go(RetroPage.MENU)
         }
     }
-    BackHandler(enabled = page != RetroPage.HOME) { back() }
+    BackHandler(enabled = contextualApp != null || page != RetroPage.HOME) {
+        if (contextualApp != null) contextualApp = null else back()
+    }
+    contextualApp?.let { app ->
+        AlertDialog(
+            onDismissRequest = { contextualApp = null },
+            title = { Text(app.label, maxLines = 1) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = { contextualApp = null; launchSelected(app) }) { Text("Open app") }
+                    TextButton(onClick = { contextualApp = null; onToggleFavorite(app) }) { Text("Toggle favourite") }
+                    Text("Assign long-press shortcut")
+                    Row(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
+                        (1..9).forEach { digit ->
+                            TextButton(onClick = { onAssignNumberShortcut(app, digit.toString()); contextualApp = null }) { Text(digit.toString()) }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { contextualApp = null }) { Text("Close") } }
+        )
+    }
 
     fun enterSearch(digit: String) {
         if (page != RetroPage.SEARCH) {
@@ -233,7 +257,7 @@ fun RetroFeaturePhoneScreen(
                             fontSize = 13.sp, color = mutedText)
                         else favoriteApps.take(4).forEachIndexed { index, app ->
                             RetroListRow(app.label, selectedIndex == index, "APP",
-                                onClick = { launchSelected(app) }, onLongClick = { onToggleFavorite(app) },
+                                onClick = { launchSelected(app) }, onLongClick = { contextualApp = app },
                                 accent = accent, primaryText = primaryText, mutedText = mutedText,
                                 focusedColor = focusedColor)
                         }
@@ -281,7 +305,7 @@ fun RetroFeaturePhoneScreen(
                             RetroListRow(label, selectedIndex == index,
                                 if (favoriteApps.any { it.packageName == app?.packageName }) "★" else "APP",
                                 onClick = { selectedIndex = index; launchSelected(app) },
-                                onLongClick = { app?.let(onToggleFavorite) },
+                                onLongClick = { app?.let { contextualApp = it } },
                                 accent = accent, primaryText = primaryText, mutedText = mutedText,
                                 focusedColor = focusedColor)
                         }
@@ -354,7 +378,12 @@ fun RetroFeaturePhoneScreen(
                                     else -> enterSearch(digit)
                                 }
                             },
-                            onLongClick = { if (digit == "*") { query = ""; go(RetroPage.SEARCH) } })
+                            onLongClick = {
+                                if (digit == "*") { query = ""; go(RetroPage.SEARCH) }
+                                else numberShortcuts[digit]?.let { packageName ->
+                                    apps.firstOrNull { it.packageName == packageName }?.let(::launchSelected)
+                                }
+                            })
                     }
                 }
             }
