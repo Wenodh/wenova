@@ -1862,7 +1862,7 @@ The first runtime slice applies the core Minimal home hierarchy without introduc
 ### Deliberate boundaries
 
 - The shared grid/list preference is interpreted in reverse only while Minimal is active so the existing default produces a list in Minimal and a grid in the other modes. No new preference key or migration is introduced.
-- Minimal-specific icon-size, compact-spacing and label preferences remain relevant to its optional grid presentation; the text-first list always displays app names.
+- Minimal-specific icon-size and compact-spacing preferences remain relevant to its optional grid presentation; app names remain visible in both list and grid presentations.
 - The app catalogue and search remain installed-app-only. Contacts, notification content and cloud search are not added.
 - The date and time use Android locale and time-format settings. No network access or background service is required.
 
