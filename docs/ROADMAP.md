@@ -89,7 +89,8 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Local reminders card with create, edit, complete and delete; DataStore persistence and optional notifications.
 - [x] Optional Smart weather card using Open-Meteo, manual city entry and no location permission; disabled by default.
 - [x] Battery information card (live status while dashboard is visible).
-- [ ] Profiles and backup/restore.
+- [ ] Named launcher profiles.
+- [x] Versioned local backup/restore for launcher preferences using Android's document picker; import is validated and requires confirmation.
 
 **Exit criteria:** integrations are optional, permission-transparent and do not harm Home reliability.
 
@@ -132,3 +133,4 @@ A feature is complete only when:
 9. Validate optional weather card with no network, invalid city, refresh and city changes.
 10. Verify all four modes and dialogs at Android font scales of 1.0×, 1.3×, 1.5× and 2.0×; confirm no clipped actions or unreadable app names.
 11. Complete TalkBack navigation checks for app discovery, alphabet navigation, dashboard customization and reorder actions.
+12. Test backup export/import across devices or clean installs, including malformed and unsupported backup files.
