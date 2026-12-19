@@ -83,6 +83,8 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Refine the first Flow app-cell surface treatment and strengthen Smart's primary/supporting card elevation hierarchy.
 - [x] Improve Minimal favourite-tile contrast, touch feedback and launch semantics; enlarge Retro keypad targets and distinguish action keys.
 - [x] Give Flow's app library a clearer discovery heading and contextual guidance; expose an accessible app-search label and IME Search action.
+- [x] Keep app catalogue content full-width beside the alphabet rail; constrain the rail so it cannot crowd the app list on narrow phones.
+- [x] Bound Retro keypad keys to consistent responsive heights so the complete keypad remains compact and usable.
 - [x] Adapt Retro keypad row spacing and minimum key height to shorter displays without dropping below accessible touch-target sizing.
 - [ ] Refine each mode's typography, surface hierarchy and motion after reviewing physical-device screenshots.
 
