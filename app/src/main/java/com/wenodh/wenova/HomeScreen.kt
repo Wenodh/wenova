@@ -58,6 +58,7 @@ fun HomeScreen() {
     val favorites by preferences.favorites.collectAsState(initial = emptySet())
     val mode by preferences.mode.collectAsState(initial = LauncherMode.FLOW)
     val gridView by preferences.gridView.collectAsState(initial = true)
+    val dashboardCards by preferences.dashboardCards.collectAsState(initial = DEFAULT_DASHBOARD_CARDS)
     val scope = rememberCoroutineScope()
     var apps by remember { mutableStateOf<List<InstalledApp>>(emptyList()) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -184,7 +185,7 @@ fun HomeScreen() {
         }
 
         if (mode == LauncherMode.SMART) {
-            SmartDashboard(favoriteApps = favoriteApps, onLaunch = ::launchApp, modifier = Modifier.weight(1f))
+            SmartDashboard(favoriteApps = favoriteApps, cards = dashboardCards, onCardsChanged = { cards -> scope.launch { preferences.setDashboardCards(cards) } }, onLaunch = ::launchApp, modifier = Modifier.weight(1f))
         } else {
         if (mode == LauncherMode.MINIMAL && query.isBlank()) {
             Spacer(Modifier.height(24.dp))
@@ -359,6 +360,8 @@ private fun T9Keypad(
 @Composable
 private fun SmartDashboard(
     favoriteApps: List<InstalledApp>,
+    cards: List<String>,
+    onCardsChanged: (List<String>) -> Unit,
     onLaunch: (InstalledApp) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -366,119 +369,111 @@ private fun SmartDashboard(
     var now by remember { mutableStateOf(java.time.LocalDateTime.now()) }
     var batteryPercent by remember { mutableStateOf<Int?>(null) }
     var charging by remember { mutableStateOf(false) }
-
+    var showSettings by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        while (true) {
-            now = java.time.LocalDateTime.now()
-            delay(30_000)
-        }
+        while (true) { now = java.time.LocalDateTime.now(); delay(30_000) }
     }
-
     DisposableEffect(context) {
         val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
         fun updateBattery(intent: Intent?) {
             if (intent == null) return
             val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
             val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
-            batteryPercent = if (level >= 0 && scale > 0) (level * 100) / scale else null
+            batteryPercent = if (level >= 0 && scale > 0) level * 100 / scale else null
             val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
-            charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
-                status == BatteryManager.BATTERY_STATUS_FULL
+            charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
         }
         updateBattery(context.registerReceiver(null, filter))
         val receiver = object : BroadcastReceiver() {
-            override fun onReceive(receiverContext: Context?, intent: Intent?) {
-                updateBattery(intent)
-            }
+            override fun onReceive(receiverContext: Context?, intent: Intent?) { updateBattery(intent) }
         }
         ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         onDispose { runCatching { context.unregisterReceiver(receiver) } }
     }
+    val timeText = remember(now) { now.format(java.time.format.DateTimeFormatter.ofPattern("h:mm")) }
+    val dateText = remember(now) { now.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM")) }
 
-    val timeText = remember(now) {
-        now.format(java.time.format.DateTimeFormatter.ofPattern("h:mm"))
-    }
-    val dateText = remember(now) {
-        now.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM"))
-    }
-
-    Column(
-        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Spacer(Modifier.height(4.dp))
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-        ) {
-            Column(Modifier.padding(24.dp)) {
-                Text("YOUR DAY", style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f))
-                Text(timeText, style = MaterialTheme.typography.displayLarge,
-                    fontWeight = FontWeight.Light, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                Text(dateText, style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer)
-                Spacer(Modifier.height(8.dp))
-                Text("Make today count.", style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f))
+    Column(modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("YOUR SPACE", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text("Make it yours", style = MaterialTheme.typography.titleMedium)
             }
+            TextButton(onClick = { showSettings = true }) { Text("CUSTOMIZE") }
         }
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(18.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text("BATTERY", style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary)
-                    Text(
-                        batteryPercent?.let { "$it%" } ?: "Unavailable",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        when {
-                            batteryPercent == null -> "Battery status unavailable"
-                            charging -> "Charging"
-                            else -> "On battery"
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
-                    )
+        if (cards.isEmpty()) Card(Modifier.fillMaxWidth()) {
+            Text("Your dashboard is clear. Customize it to add cards.", Modifier.padding(18.dp))
+        }
+        cards.forEach { card ->
+            when (card) {
+                "day" -> Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                    Column(Modifier.padding(24.dp)) {
+                        Text("YOUR DAY", style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f))
+                        Text(timeText, style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Light,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text(dateText, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Spacer(Modifier.height(8.dp))
+                        Text("Make today count.", style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f))
+                    }
                 }
-                Text(if (charging) "⚡" else "▰", style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.primary)
-            }
-        }
-
-        Text("QUICK LAUNCH", style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary)
-        if (favoriteApps.isEmpty()) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-            ) {
-                Text(
-                    "Your favourite apps will appear here. Switch to Flow, long-press an app and add it to favourites.",
-                    modifier = Modifier.padding(18.dp),
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                )
-            }
-        } else {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(favoriteApps, key = InstalledApp::packageName) { app ->
-                    FavoriteChip(app) { onLaunch(app) }
+                "battery" -> Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                    Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("BATTERY", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                            Text(batteryPercent?.let { "$it%" } ?: "Unavailable",
+                                style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+                            Text(when { batteryPercent == null -> "Battery status unavailable"; charging -> "Charging"; else -> "On battery" },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
+                        }
+                        Text(if (charging) "⚡" else "▰", style = MaterialTheme.typography.headlineLarge,
+                            color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+                "favorites" -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("QUICK LAUNCH", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    if (favoriteApps.isEmpty()) Card(Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                        Text("Your favourite apps will appear here. Switch to Flow, long-press an app and add it to favourites.",
+                            Modifier.padding(18.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
+                    } else LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(favoriteApps, key = InstalledApp::packageName) { app -> FavoriteChip(app) { onLaunch(app) } }
+                    }
                 }
             }
         }
         Spacer(Modifier.height(12.dp))
     }
+    if (showSettings) AlertDialog(
+        onDismissRequest = { showSettings = false },
+        title = { Text("Customize dashboard") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Choose cards and change their order.")
+                listOf("day" to "Date & time", "battery" to "Battery", "favorites" to "Favourite apps").forEach { (id, label) ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = id in cards, onCheckedChange = { checked ->
+                            onCardsChanged(if (checked) cards + id else cards - id)
+                        })
+                        Text(label, Modifier.weight(1f))
+                        IconButton(enabled = id in cards && cards.indexOf(id) > 0, onClick = {
+                            val i = cards.indexOf(id); onCardsChanged(cards.toMutableList().also { it.add(i - 1, it.removeAt(i)) })
+                        }) { Text("↑") }
+                        IconButton(enabled = id in cards && cards.indexOf(id) < cards.lastIndex, onClick = {
+                            val i = cards.indexOf(id); onCardsChanged(cards.toMutableList().also { it.add(i + 1, it.removeAt(i)) })
+                        }) { Text("↓") }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { showSettings = false }) { Text("Done") } },
+        dismissButton = { TextButton(onClick = { onCardsChanged(DEFAULT_DASHBOARD_CARDS) }) { Text("Reset") } }
+    )
 }
 
 @Composable
