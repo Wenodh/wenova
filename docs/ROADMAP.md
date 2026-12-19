@@ -60,7 +60,8 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Persist System, Light and Dark appearance choices.
 - [x] Follow Android wallpaper-derived Material You colors on Android 12+ when System appearance is selected.
 - [x] Match status and navigation bar icon contrast to the active appearance.
-- [ ] Complete first-run setup and default-launcher onboarding.
+- [x] First-run setup introduces the four modes, saves a starting mode and links to Android Home settings.
+- [ ] Expand onboarding with optional guided customization after real-user feedback.
 - [ ] Add restrained native transitions and optional haptic feedback after device validation.
 - [ ] Validate appearance behavior on Nothing OS and other Android OEMs.
 
@@ -106,7 +107,7 @@ A feature is complete only when:
 
 ## Next engineering tasks
 
-1. Verify the latest main-branch CI build and install the debug APK.
+1. Install the latest debug APK on the Nothing Phone (2) and validate first-run setup, mode selection and default Home settings hand-off.
 2. Validate Home selection, package broadcasts, Minimal customization/gestures and grid/list persistence on a physical device.
 3. Validate custom app sorting and ordering persistence after package install/uninstall and process recreation.
 4. Validate refined Retro mode on physical devices, including external keyboards, keypad focus and accessibility.
