@@ -67,7 +67,7 @@ The generated debug APK is suitable for development testing, not production dist
 - The app catalogue currently deduplicates launchable activities by package name, so apps with multiple launcher activities appear once.
 - The alphabet rail supports tap-to-jump, not draggable fast scrolling.
 - Retro/T9 has an initial keypad; Smart has configurable date/time, battery and favourite-app cards plus an optional read-only calendar card and local reminders. Card visibility/order and reminder state persist locally. Advanced themes, widgets, media controls, icon packs, profiles and backup/restore remain unimplemented. Weather is optional, manually configured and network-backed.
-- Core launcher features do not require network access. The optional Smart Calendar card requests READ_CALENDAR only after the user enables it; it reads on-device events and does not upload them.
+- Core launcher features do not require network access. The optional Smart Calendar card requests READ_CALENDAR only after the user enables it; it reads on-device events and does not upload them.\n- The optional Weather card uses Open-Meteo after the user enables it and enters a city. The city name is sent to Open-Meteo for geocoding; WENOVA does not request or access device location. Weather requires internet and is unavailable offline.
 - Physical-device, accessibility and OEM-specific behavior still require validation.
 
 ## Device validation checklist
