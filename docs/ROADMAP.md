@@ -55,6 +55,17 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 
 **Exit criteria:** each mode is recognizable and functional, with shared favourites and preferences.
 
+## Milestone 3A — Native experience polish (P1)
+
+- [x] Persist System, Light and Dark appearance choices.
+- [x] Follow Android wallpaper-derived Material You colors on Android 12+ when System appearance is selected.
+- [x] Match status and navigation bar icon contrast to the active appearance.
+- [ ] Complete first-run setup and default-launcher onboarding.
+- [ ] Add restrained native transitions and optional haptic feedback after device validation.
+- [ ] Validate appearance behavior on Nothing OS and other Android OEMs.
+
+**Exit criteria:** WENOVA respects device appearance by default, remains readable in forced light/dark modes, and feels consistent with Android system surfaces.
+
 ## Milestone 4 — Integrations
 
 - [ ] Android widget hosting.
