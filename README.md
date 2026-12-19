@@ -34,7 +34,7 @@ The current Android app includes:
 - Adaptive app grid and vertical list views, with a compact alphabet rail that preserves the full-width app catalogue on narrow screens. Retro keypad buttons use bounded responsive heights rather than expanding to fill unused screen space.
 - Local search by app label and package name, ranked by exact match, label prefix, word prefix, package prefix and substring relevance; includes an accessible search label and keyboard Search action.
 - Flow keeps app discovery direct, without extra explanatory copy; Retro keypad spacing adapts to shorter displays.
-- Experimental Retro mode with an offline T9 keypad for app-label prefix matching.
+- Retro mode with an offline T9 keypad for app-label prefix matching and explicit result selection.
 - Smart dashboard with live time/date, battery status, favourite-app shortcuts, an optional read-only calendar card, a local reminders card, an offline focus timer and an optional city-based weather card; visibility and ordering are customizable and persisted locally. Weather is opt-in, uses Open-Meteo and does not request device location. Calendar access is requested only when the user enables that card.
 - A–Z rail that jumps to the first matching app initial.
 - Native Android widget host: browse installed widget providers, complete Android binding/configuration flows, display interactive widgets and remove them from the WIDGETS panel. Widget instances remain local to this device.
