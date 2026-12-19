@@ -253,6 +253,13 @@ fun HomeScreen() {
     val gridState = rememberLazyGridState()
     val listState = rememberLazyListState()
 
+    // New Minimal searches and destination changes should always show the first result.
+    LaunchedEffect(mode, query, showAllApps, displayGridView) {
+        if (mode == LauncherMode.MINIMAL) {
+            if (displayGridView) gridState.scrollToItem(0) else listState.scrollToItem(0)
+        }
+    }
+
     fun launchApp(app: InstalledApp) {
         try {
             val intent = context.packageManager.getLaunchIntentForPackage(app.packageName)
@@ -397,7 +404,13 @@ fun HomeScreen() {
                         )
                     }
                     if (query.isNotEmpty()) {
-                        IconButton(onClick = { query = "" }) {
+                        IconButton(
+                            onClick = {
+                                query = ""
+                                searchFocusRequester.requestFocus()
+                                keyboardController?.show()
+                            }
+                        ) {
                             Icon(Icons.Filled.Close, contentDescription = "Clear search")
                         }
                     }
@@ -597,12 +610,39 @@ fun HomeScreen() {
         } else if (mode == LauncherMode.MINIMAL && query.isBlank() && !showAllApps) {
             Spacer(Modifier.weight(1f))
         } else if (visibleApps.isEmpty()) {
-            Text(
-                if (mode == LauncherMode.RETRO && t9Query.isNotEmpty()) "No apps match this T9 sequence." else if (query.isNotBlank()) "No apps match “" + query + "”." else "No launchable apps found.",
-                Modifier.padding(top = 20.dp),
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
-            )
-            Spacer(Modifier.weight(1f))
+            Column(
+                modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    if (mode == LauncherMode.RETRO && t9Query.isNotEmpty()) {
+                        "No apps match this T9 sequence."
+                    } else if (query.isNotBlank()) {
+                        "No apps match “" + query + "”."
+                    } else {
+                        "No launchable apps found."
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                if (mode == LauncherMode.MINIMAL && query.isNotBlank()) {
+                    Text(
+                        "Check the spelling or clear your search to see all apps again.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    TextButton(
+                        onClick = {
+                            query = ""
+                            searchFocusRequester.requestFocus()
+                            keyboardController?.show()
+                        }
+                    ) { Text("CLEAR SEARCH") }
+                } else if (mode == LauncherMode.MINIMAL && showAllApps) {
+                    TextButton(onClick = { showAllApps = false }) { Text("BACK TO HOME") }
+                }
+                Spacer(Modifier.weight(1f))
+            }
         } else {
             Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
