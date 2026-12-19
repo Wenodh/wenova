@@ -462,7 +462,7 @@ Deliver in small testable increments. Reuse existing app catalogue, favourite st
 ### Phase 4 — Context actions and number shortcuts
 - Long-press app action sheet.
 - Configurable long-press digit assignments.
-- Shortcut management in Settings.
+- Shortcut assignment is available from the Retro app contextual dialog; a dedicated Settings overview/clear-all screen remains optional follow-up work.
 - Handle removed/unavailable apps.
 
 ### Phase 5 — Polish, accessibility and validation
