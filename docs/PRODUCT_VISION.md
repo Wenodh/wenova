@@ -22,7 +22,7 @@ WENOVA explores a different approach: a shared launcher foundation with distinct
 
 **One launcher. Three personalities. Your rules.**
 
-The four intended modes are:
+The three intended modes are:
 
 | Mode | Promise | Primary interaction | Current status |
 |---|---|---|---|
