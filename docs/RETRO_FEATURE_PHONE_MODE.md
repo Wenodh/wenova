@@ -47,30 +47,30 @@ The split is adaptive, not a fixed pixel rule. Use the upper/lower proportions a
 │                                      │
 │  MENU            OPEN          BACK  │
 ├──────────────────────────────────────┤
-│    ▲     ▼     ▶     ◀     OK         │
+│    ▲     ◀     OK     ▶     ▼         │
 │                                      │
 │       1       2       3              │
 │       4       5       6              │
 │       7       8       9              │
 │       *       0       #              │
 │                                      │
-│      MENU     OK      BACK           │
+│          CALL          END           │
 └──────────────────────────────────────┘
 ~~~
 
-Upper soft-key labels are contextual hints mapped positionally to the three lower soft keys: left, centre and right. The lower labels are always MENU, OK and BACK; the upper labels change with context (for example MENU / OPEN / BACK, OPTIONS / SELECT / BACK, or CANCEL / SAVE / DONE). Do not show different permanent actions on the upper and lower rows.
+Upper soft-key labels are contextual hints mapped positionally to the three lower soft keys: left, centre and right. The upper display's MENU / OPEN-or-SELECT / BACK hints are the actual clickable soft actions. The separate duplicate bottom soft-key row is intentionally omitted. The five navigation keys remain Up / Left / OK / Right / Down. A compact CALL action opens Android's dialler; END exits the current Retro flow to Home and does not terminate an active cellular call.
 
 ### 2.3 Navigation-row layout
 
-The five navigation actions (Up, Down, Left, Right and OK) share one horizontal row above the numeric keypad. They must never wrap into a cross-shaped D-pad on narrow portrait layouts. Each action receives an equal share of the available width, the same fixed height and consistent spacing. Keep labels/icons centred and preserve accessible touch targets. If space is constrained, reduce horizontal gaps before reducing key size; do not allow OK to become taller or shorter than its neighbours.
+The five navigation actions (Up, Left, OK, Right and Down) share one horizontal row above the numeric keypad. They must never wrap into a cross-shaped D-pad on narrow portrait layouts. Each action receives an equal share of the available width, the same fixed height and consistent spacing. Keep labels/icons centred and preserve accessible touch targets. If space is constrained, reduce horizontal gaps before reducing key size; do not allow OK to become taller or shorter than its neighbours.
 
 ### 2.4 Sizing guidance
 - Use available content height after system insets, not raw screen pixels.
 - Upper display: normally 46–50% of usable height.
 - Control deck: normally 50–54%.
-- Navigation controls: place Up, Down, Right, Left and OK in one horizontal row. All five controls use equal width and exactly the same height; keep consistent gaps and touch targets.
+- Navigation controls: place Up, Left, OK, Right and Down in one horizontal row. All five controls use equal width and exactly the same height; keep consistent gaps and touch targets.
 - Numeric keys: 3 columns × 4 rows, equal width and consistent height.
-- Soft keys: three equal-width actions along the bottom of the deck.
+- Soft actions: clickable MENU / OPEN-or-SELECT / BACK hints in the upper display; no duplicate bottom row. A compact CALL / END row sits between navigation and numeric keys.
 - Upper display scrolls independently when content exceeds its viewport. Keypad never scrolls with it.
 - On short windows, compact gaps and decorative spacing while preserving accessible touch targets.
 - Landscape/multi-window may use an adaptive composition if a vertical split cannot keep controls usable.
@@ -98,7 +98,7 @@ The five navigation actions (Up, Down, Left, Right and OK) share one horizontal 
 - **Centre soft key:** OK physically; its upper hint is OPEN / SELECT / SAVE / DONE according to focus.
 - **Right soft key:** BACK normally; DONE only when completing a clearly bounded flow.
 
-The lower deck's three labels never change from MENU / OK / BACK. The upper display is the only place where contextual hints change. Do not add a permanent Call key: Phone is an ordinary optional app in All Apps/Favourites, and opening it is left to Android.
+The upper display's MENU / OPEN-or-SELECT / BACK hints are clickable and invoke the same actions as their labels. The lower deck has no duplicate MENU / OK / BACK row. CALL opens the system dialler with ACTION_DIAL; it never places a call automatically. END returns the Retro interface to Home. Android's ordinary launcher permission model does not allow WENOVA to hang up an active cellular call, so END must not be represented as a call-termination control.
 
 Labels are hints for the lower deck's left, centre and right soft keys. Keep them short and update them whenever context changes.
 
@@ -534,3 +534,13 @@ The product direction is a modern feature-phone-inspired launcher with a persist
 ## Current implementation boundary
 
 The initial Retro shell, keypad/T9 interaction, menu/navigation, one-row navigation controls, contextual app actions and persistent 1–9 number shortcuts are implemented. The remaining Phase 5 work is refinement and evidence-based validation: it does not mean the Retro mode itself is unimplemented. Physical-device, TalkBack, external-keyboard and responsive checks remain open.
+
+
+## Control-deck refinement
+
+- Navigation order is Up / Left / OK / Right / Down, with OK in the visual centre.
+- The upper display's MENU / OPEN-or-SELECT / BACK hints are interactive; the duplicate bottom soft-key row is removed.
+- CALL opens Android's system dialler using ACTION_DIAL and does not place a call.
+- END clears the current Retro search/navigation context and returns to Retro Home. It does not hang up an active phone call.
+- All twelve numeric keys use the same fixed 54dp height, including digit 1 when it has no letter subtitle.
+- The deck uses the freed space for clear CALL and END actions without shrinking the numeric-key touch targets.
