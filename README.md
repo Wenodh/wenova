@@ -3,33 +3,41 @@
 <p align="center">
   <img src="docs/assets/wenova-hero.svg" alt="WENOVA — Your phone. Your experience." width="100%" />
 </p>
+<p align="center"><strong>A customizable Android launcher that brings minimalism, fast navigation, retro interaction and useful intelligence into one experience.</strong></p>
+<p align="center"><em>Your phone. Your experience.</em></p>
 
-<p align="center">
-  <strong>A customizable Android launcher that brings minimalism, fast navigation, retro interaction and useful intelligence into one experience.</strong>
-</p>
-
-<p align="center">
-  <em>Your phone. Your experience.</em>
-</p>
-
-> **Project status:** Product definition and documentation phase. WENOVA is not yet a functional launcher. Screens, flows and diagrams in this repository are design concepts, not screenshots of a working application.
-
----
+> **Project status:** Early Android implementation. The repository now contains an installable launcher foundation; the four-mode product vision remains a roadmap, not a claim that every mode is complete.
 
 ## The idea
 
 WENOVA combines four complementary launcher philosophies in one native Android application:
 
-- **Minimal** — a calm, distraction-conscious home screen inspired by minimalist launchers.
+- **Minimal** — a calm, distraction-conscious home screen.
 - **Flow** — fast, one-handed app discovery through a searchable vertical list.
 - **Retro** — keypad-inspired interaction, T9 search and nostalgic visual themes.
 - **Smart** — a practical dashboard for the day, with glanceable information and shortcuts.
 
-These are **four modes of one launcher**, not four separate apps. Users should be able to switch modes without losing their apps, favourites or preferences.
+These are four modes of one launcher, backed by shared app discovery, favourites and preferences.
 
-<p align="center">
-  <img src="docs/assets/modes-overview.svg" alt="WENOVA's four visual modes: Minimal, Flow, Retro and Smart" width="100%" />
-</p>
+<p align="center"><img src="docs/assets/modes-overview.svg" alt="WENOVA's four visual modes" width="100%" /></p>
+
+## Current implementation
+
+- Native Android HOME activity and regular app launcher entry.
+- Installed launchable-app discovery using PackageManager.
+- App launching.
+- Minimal and Flow presentation modes.
+- Local app search.
+- Persistent favourites and mode preference using Preferences DataStore.
+- GitHub Actions build, unit tests and debug APK artifact.
+
+**Not implemented yet:** Retro/T9, Smart dashboard, widgets, gesture customization, media controls, icon packs, drag-to-reorder favourites and package-change event handling.
+
+## Build and install
+
+See [Android development setup](docs/ANDROID_SETUP.md) for Android Studio setup, default launcher instructions and device validation.
+
+The CI workflow produces an unsigned debug APK named `app-debug.apk` for testing. It is not a Play Store release package.
 
 ## Product principles
 
@@ -41,64 +49,6 @@ These are **four modes of one launcher**, not four separate apps. Users should b
 6. **Composable:** modes share one app catalogue, settings model and launcher foundation.
 7. **Honest privacy:** request permissions only when a feature needs them; explain why.
 
-## Planned capabilities
-
-| Area | Direction |
-|---|---|
-| Home screen | Clock, date, favourites, shortcuts and optional widgets |
-| App discovery | Grid, vertical list, alphabetical index and categories |
-| Search | App search first; optional contacts/settings and T9 |
-| Personalization | Themes, typography, icon packs, spacing and layouts |
-| Interaction | Configurable gestures, long-press actions and shortcuts |
-| Smart dashboard | Calendar, reminders, weather and battery cards |
-| Music | System media-session controls and track information |
-| Wellbeing | Focus sessions, usage insights and user-configured app hiding |
-| Profiles | Personal, Work, Minimal, Retro and custom configurations |
-| Data | Local preferences, backup and restore |
-
-The detailed scope and release boundaries live in [FEATURES.md](docs/FEATURES.md) and [ROADMAP.md](docs/ROADMAP.md).
-
-## Design direction
-
-WENOVA should feel modern and quiet by default, while allowing expressive retro and high-contrast themes. The visual language is original; reference products are used only as inspiration for interaction patterns.
-
-<p align="center">
-  <img src="docs/assets/interaction-flow.svg" alt="Conceptual WENOVA navigation and gesture map" width="100%" />
-</p>
-
-Motion is purposeful: quick transitions for navigation, restrained feedback for taps, and reduced-motion support. See [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) for the motion principles and examples.
-
-## Technical direction
-
-The current preferred direction is:
-
-- **Language:** Kotlin
-- **Platform:** Android
-- **UI:** Jetpack Compose for suitable custom surfaces, with native Android APIs where launcher integration requires them
-- **Persistence:** DataStore for preferences; Room only where structured local data is justified
-- **Launcher role:** Android HOME activity and the relevant launcher contracts
-- **Build/release:** Gradle and GitHub Actions
-
-We will evaluate Android Launcher3 and existing open-source launcher components before committing to a foundation. Any reused code must be reviewed for its exact license, attribution and compatibility. No upstream project is assumed to be permissively licensed without verification.
-
-Read [ARCHITECTURE.md](docs/ARCHITECTURE.md) for the proposed module boundaries and [DECISIONS.md](docs/DECISIONS.md) for current technical decisions.
-
-## Development status
-
-WENOVA is in the planning stage. The first engineering milestone is a stable, installable launcher shell that can be selected as Android's default Home app, discovers installed apps, launches them, and persists favourites.
-
-- [ ] Repository and Android project scaffold
-- [ ] HOME activity and default-launcher flow
-- [ ] Installed-app catalogue and app launching
-- [ ] Favourites and basic home layout
-- [ ] Search and app drawer
-- [ ] Four presentation modes
-- [ ] Settings, themes and profiles
-- [ ] Widgets, media and wellbeing integrations
-- [ ] Automated APK build and release
-
-Do not interpret the roadmap as a claim that these features are already implemented.
-
 ## Documentation
 
 | Document | Purpose |
@@ -109,14 +59,9 @@ Do not interpret the roadmap as a claim that these features are already implemen
 | [Design system](docs/DESIGN_SYSTEM.md) | Visual language, modes, motion and accessibility |
 | [Roadmap](docs/ROADMAP.md) | Milestones, priorities and definition of done |
 | [Technical decisions](docs/DECISIONS.md) | Decisions, trade-offs and open questions |
+| [Android setup](docs/ANDROID_SETUP.md) | Build, install and device validation |
 | [Contributing](CONTRIBUTING.md) | Development workflow and contribution expectations |
-
-## Getting involved
-
-At this stage, the most useful contributions are product feedback, UX reviews, Android launcher research and architecture review. Implementation guidance will be added as the project scaffold lands.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-The repository's project license has not yet been selected. Until a license is added, do not assume the source or design assets are licensed for reuse. Third-party components will retain their own licenses and notices.
+The repository's project license has not yet been selected. Until a license is added, do not assume the source or design assets are licensed for reuse. Third-party components retain their own licenses and notices.

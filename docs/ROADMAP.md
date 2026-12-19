@@ -8,26 +8,27 @@ This roadmap is a sequence of outcomes, not calendar promises. Priorities may ch
 - [x] Document product vision, features, architecture and design direction.
 - [x] Define initial roadmap and decision log.
 - [ ] Select project license after deciding source and asset reuse policy.
-- [ ] Create Android project scaffold and CI.
+- [x] Create Android project scaffold and CI.
 
 **Exit criteria:** repository conventions and a reproducible Android build exist.
 
 ## Milestone 1 — Launcher shell (P0)
 
-- [ ] HOME activity and system default-launcher selection.
-- [ ] Installed-app catalogue.
-- [ ] App icon/label rendering.
-- [ ] Launch selected apps.
-- [ ] Basic home surface and favourites.
-- [ ] Persist favourites and settings.
-- [ ] Handle app install/uninstall/update.
+- [x] HOME activity and system default-launcher selection.
+- [x] Installed-app catalogue.
+- [x] App icon/label rendering.
+- [x] Launch selected apps.
+- [x] Basic home surface and favourites.
+- [x] Persist favourites and settings.
+- [ ] Handle app install/uninstall/update events.
 
 **Exit criteria:** install APK, set WENOVA as Home, launch apps, restart device and retain favourites.
 
 ## Milestone 2 — Search and core navigation (P1)
 
-- [ ] App search.
-- [ ] App drawer grid and list.
+- [x] App-label search.
+- [x] Flow vertical app list.
+- [ ] App drawer grid.
 - [ ] Alphabetical navigation.
 - [ ] Long-press app actions.
 - [ ] Gesture configuration.
@@ -37,12 +38,12 @@ This roadmap is a sequence of outcomes, not calendar promises. Priorities may ch
 
 ## Milestone 3 — Four modes
 
-- [ ] Minimal mode.
-- [ ] Flow mode.
+- [x] Minimal mode (initial surface).
+- [x] Flow mode (initial vertical list).
 - [ ] Retro keypad mode.
 - [ ] T9 search.
 - [ ] Smart dashboard shell.
-- [ ] Mode switching without losing shared data.
+- [x] Mode switching without losing shared favourites.
 
 **Exit criteria:** each mode is recognizable and functional, with shared favourites and preferences.
 
@@ -62,8 +63,8 @@ This roadmap is a sequence of outcomes, not calendar promises. Priorities may ch
 - [ ] Focus sessions.
 - [ ] Usage insights feasibility and permission review.
 - [ ] Performance and battery profiling.
+- [x] Initial GitHub Actions debug APK build and unit-test workflow.
 - [ ] Compatibility testing across Android versions and OEMs.
-- [ ] GitHub Actions APK build and release workflow.
 - [ ] Privacy policy and Play Store policy review if publishing.
 
 **Exit criteria:** release candidate passes documented functional, accessibility and performance checks.
@@ -79,6 +80,10 @@ A feature is complete only when:
 - It does not introduce avoidable network or background work.
 - Documentation and screenshots reflect the actual implementation.
 
-## First engineering task
+## Next engineering tasks
 
-Build the smallest reliable Android HOME application. Do not start with weather, AI, animations or complex dashboards. The launcher must first be excellent at being a launcher.
+1. Validate the launcher on a physical device and test HOME selection/navigation.
+2. Handle package install, removal and update broadcasts.
+3. Add app drawer grid, alphabetical index and long-press app actions.
+4. Improve Minimal layout and add drag-to-reorder favourites.
+5. Implement Retro/T9 and Smart as shared-data presentation modes.
