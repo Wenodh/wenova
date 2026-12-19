@@ -325,7 +325,7 @@ This milestone changes visual styling only. It does not change app navigation, k
 - [x] Introduce an independent theme-style setting alongside System / Light / Dark colour mode.
 - [x] Preserve Classic as the default and retain Android dynamic wallpaper colours for Classic + Follow device.
 - [x] Add Liquid Glass, AMOLED, Classic Pixel and Soft palettes.
-- [x] Persist theme style and include it in backup/restore with a backwards-compatible Classic default.
+- [x] Persist theme style, include it in backup/restore and saved launcher profiles with a backwards-compatible Classic default.
 - [x] Add immediate theme switching under Settings → Appearance.
 - [ ] Add per-surface glass depth, subtle highlights and carefully scoped blur only where supported and performant.
 - [ ] Add theme preview swatches and automated contrast/accessibility coverage.
