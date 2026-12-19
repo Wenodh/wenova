@@ -109,6 +109,24 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 
 **Exit criteria:** integrations are optional, permission-transparent and do not harm Home reliability. Native widget hosting is an initial implementation; provider compatibility, resize behavior, rotation and long-running host lifecycle still need physical-device validation. Widget instances are local and are not included in JSON settings backups. Media controls require the user to explicitly enable WENOVA in Android Notification access; WENOVA uses this only to discover media sessions and send transport commands, and does not inspect notification content. Session behavior varies by player and must be validated on-device.
 
+## Planned feature — Focus Delay (P1)
+
+A user-controlled pause before WENOVA launches selected apps, intended to interrupt automatic opening of games and social-media/entertainment apps without blocking them.
+
+- [ ] Add a master Focus Delay enable/disable switch in Settings; preserve the user's configuration when disabled.
+- [ ] Default delay: 5 seconds; configurable choices: 3, 5, 10 or 15 seconds.
+- [ ] Let users select individual installed apps and optionally start from suggested groups (Social, Games and Entertainment). Group suggestions must be editable; do not rely on Android app-category metadata as the only selection mechanism.
+- [ ] Show a themed countdown/interstitial with the app name, remaining time, Cancel and an optional immediate-bypass action.
+- [ ] Recommended launch behavior: automatically continue when the countdown reaches zero; allow users to configure whether immediate bypass is available.
+- [ ] Apply consistently to launches initiated inside WENOVA from Minimal, Retro and Smart, including favourites, search, app lists, recent apps and Retro numeric shortcuts.
+- [ ] Keep essential apps out of suggested groups by default (for example phone, dialler, Settings and maps); users may explicitly select any installed app.
+- [ ] Persist settings locally and include them in backup/restore; do not add an account or network dependency.
+- [ ] Handle app uninstall/update, rapid repeated taps, cancellation, process recreation and return-from-app behavior without launching the wrong app or leaving a stale countdown.
+- [ ] Explain the scope clearly: the initial feature can delay launches routed through WENOVA; it cannot reliably intercept launches initiated by notifications, other launchers or other apps. Do not introduce an Accessibility Service, persistent overlay or background service for the MVP.
+- [ ] Add unit/UI coverage for selection, timing, cancellation, bypass, disabled state and launch-source consistency; validate accessibility, reduced motion and real-device behavior.
+
+**Acceptance criteria:** with Focus Delay enabled, selected apps launched through any WENOVA mode show the configured pause and then open automatically unless cancelled. Unselected apps and all apps when the master switch is off launch normally. The behavior is local, transparent and does not claim system-wide app blocking.
+
 ## Milestone 5 — Wellbeing and release readiness
 
 - [x] Offline Smart focus-session card with 15/25/45/60-minute presets, pause/resume/reset and persisted countdown state.
