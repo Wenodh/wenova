@@ -12,7 +12,9 @@ This document defines the intended design language. It is not a claim that every
 - Tagline: **Your phone. Your experience.**
 - Personality: calm, adaptive, playful, practical.
 - Current UI foundation: Jetpack Compose and Material 3 components.
-- Intended direction: dark-neutral or system-following surfaces, clear typography and one restrained accent.
+- System appearance uses Android wallpaper-derived Material You colors on Android 12+; older Android versions use WENOVA's restrained brand palettes.
+- Users can force Light or Dark independently of the device theme; Follow device is the default.
+- System status/navigation bars and icon contrast follow the selected palette.
 - Retro mode may use LCD-inspired palettes; those colors must not leak into other modes unless selected.
 
 ## Mode design language and status
@@ -91,7 +93,8 @@ Planned:
 - Retro keypad key and T9 result display.
 - Dashboard cards for time/date, battery and favourite shortcuts, with an accessible customization dialog.
 - Mode/profile selector.
-- Theme and typography controls.
+- Global Appearance control for Follow device, Light and Dark.
+- Android widget container.
 - Android widget container.
 
 ## Motion implementation note
