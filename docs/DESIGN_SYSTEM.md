@@ -149,3 +149,8 @@ These are three presentations within one launcher. A redesign or theme direction
 ## Retro adaptive layout
 
 The Retro upper display owns the remaining vertical space after the control deck. The keypad is content-sized rather than assigned a percentage of the screen. All Apps hides only the numeric keypad, retaining navigation, CALL / END and the header toggle. The display header exposes an accessible KEYPAD / HIDE action. Standard-height numeric keys are 56dp; compact windows use 48dp to preserve the display without reducing below a practical touch target.
+
+
+## Retro pixel-era component treatment
+
+Retro uses crisp geometry rather than the rounded-card language of the other modes. The display frame uses a 4dp corner radius and a subtle accent outline. List selection states use a squared surface and a clear accent border. Navigation, phone-action and numeric keys use 3dp corners with restrained outlines. Monospaced typography, uppercase labels and the existing green LCD palette remain. The visual treatment must not reduce the 48dp directional touch targets or the responsive numeric-key heights. Avoid scanline overlays, flashing effects and decorative infinite animations; any future pixel texture must be optional and respect reduced-motion/accessibility preferences.
