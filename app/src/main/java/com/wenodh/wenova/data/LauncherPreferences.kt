@@ -34,6 +34,8 @@ private val SwipeDownToSearchKey = booleanPreferencesKey("minimal_swipe_down_to_
 private val ProfilesKey = stringPreferencesKey("launcher_profiles")
 private val ActiveProfileKey = stringPreferencesKey("active_launcher_profile")
 private val RetroNumberShortcutsKey = stringPreferencesKey("retro_number_shortcuts")
+private val RetroKeySoundsKey = booleanPreferencesKey("retro_key_sounds_enabled")
+private val RetroKeyHapticsKey = booleanPreferencesKey("retro_key_haptics_enabled")
 val DEFAULT_DASHBOARD_CARDS = listOf("day", "battery", "favorites")
 val SUPPORTED_DASHBOARD_CARDS = DEFAULT_DASHBOARD_CARDS + listOf("calendar", "reminders", "focus", "weather")
 
@@ -70,6 +72,8 @@ class LauncherPreferences(private val context: Context) {
             .put("profiles", prefs[ProfilesKey].orEmpty())
             .put("activeProfile", prefs[ActiveProfileKey].orEmpty())
             .put("retroNumberShortcuts", prefs[RetroNumberShortcutsKey].orEmpty())
+            .put("retroKeySounds", prefs[RetroKeySoundsKey] ?: false)
+            .put("retroKeyHaptics", prefs[RetroKeyHapticsKey] ?: false)
         return JSONObject()
             .put("format", "wenova-backup")
             .put("schemaVersion", 1)
@@ -142,6 +146,8 @@ class LauncherPreferences(private val context: Context) {
             prefs[SwipeDownToSearchKey] = swipeDown
             prefs[ProfilesKey] = values.optString("profiles", "")
             prefs[RetroNumberShortcutsKey] = values.optString("retroNumberShortcuts", "")
+            prefs[RetroKeySoundsKey] = values.optBoolean("retroKeySounds", false)
+            prefs[RetroKeyHapticsKey] = values.optBoolean("retroKeyHaptics", false)
             values.optString("activeProfile").takeIf { it.isNotBlank() }?.let { prefs[ActiveProfileKey] = it }
         }
     }
@@ -157,6 +163,8 @@ class LauncherPreferences(private val context: Context) {
     }
 
     val retroNumberShortcuts: Flow<Map<String, String>> = context.launcherDataStore.data.map { decodeRetroShortcuts(it[RetroNumberShortcutsKey].orEmpty()) }
+    val retroKeySoundsEnabled: Flow<Boolean> = context.launcherDataStore.data.map { it[RetroKeySoundsKey] ?: false }
+    val retroKeyHapticsEnabled: Flow<Boolean> = context.launcherDataStore.data.map { it[RetroKeyHapticsKey] ?: false }
     val profiles: Flow<List<LauncherProfile>> = context.launcherDataStore.data.map {
         LauncherProfileCodec.decode(it[ProfilesKey].orEmpty())
     }
@@ -201,6 +209,9 @@ class LauncherPreferences(private val context: Context) {
     val onboardingCompleted: Flow<Boolean?> = context.launcherDataStore.data.map {
         it[OnboardingCompletedKey] ?: false
     }
+    suspend fun setRetroKeySoundsEnabled(enabled: Boolean) { context.launcherDataStore.edit { it[RetroKeySoundsKey] = enabled } }
+    suspend fun setRetroKeyHapticsEnabled(enabled: Boolean) { context.launcherDataStore.edit { it[RetroKeyHapticsKey] = enabled } }
+
     suspend fun setRetroNumberShortcut(digit: String, packageName: String?) {
         require(digit in "123456789")
         context.launcherDataStore.edit { prefs ->
