@@ -9,7 +9,7 @@ WENOVA's app drawer makes a large installed-app collection quick to scan without
 - **Search:** matches app labels and package names, ignoring case and trimming surrounding whitespace.
 - **Alphabet rail:** tap a visible A–Z initial to jump to the first matching app.
 - **Favourite toggle:** pin or unpin an app from the list; the same favourite state is used by Minimal mode.
-- **Favourite order:** Minimal's Manage dialog supports drag-and-drop reordering, accessible Move up/Move down controls and Remove actions; order is saved locally and also used by Smart quick launch. The same favourites are shared across all four modes.
+- **Favourite order:** Minimal's Manage dialog supports drag-and-drop reordering, accessible Move up/Move down controls and Remove actions; order is saved locally and also used by Smart quick launch. The same favourites are shared across all three modes.
 - **App sorting:** Minimal's All apps view offer A–Z, Z–A and a custom order. Custom order is managed with accessible move controls and saved locally; newly installed apps are appended alphabetically.
 - **Long press:** opens app actions:
   - Add to favourites or remove from favourites.
