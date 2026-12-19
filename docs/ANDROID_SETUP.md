@@ -42,7 +42,7 @@ The exact settings screen can vary by Android version and device manufacturer.
 - Local search by app label and package name.
 - A–Z navigation rail for visible app initials.
 - Long-press actions for favourite toggle, Android App info and system uninstall request.
-- Preferences DataStore persistence for favourites, mode, grid/list choice and Smart dashboard card visibility/order.
+- Preferences DataStore persistence for favourites, mode and grid/list choice.
 - Package-added, package-removed, package-replaced and package-changed refresh handling while the Home screen is active.
 - JVM unit tests and a GitHub Actions debug APK build workflow.
 
@@ -65,7 +65,7 @@ The generated debug APK is suitable for development testing, not production dist
 - Package broadcasts are observed only while the Home screen is composed. The catalogue is also loaded when the screen starts.
 - The app catalogue currently deduplicates launchable activities by package name, so apps with multiple launcher activities appear once.
 - The alphabet rail supports tap-to-jump, not draggable fast scrolling.
-- Retro/T9 has an initial keypad; Smart has configurable date/time, battery and favourite-app cards. Card visibility and order persist locally. Advanced themes, widgets, gestures, media controls, icon packs, profiles and backup/restore remain unimplemented.
+- Retro/T9 has an initial keypad; Smart has time/date, battery and favourite shortcuts. Advanced themes, widgets, gestures, media controls, icon packs, profiles and backup/restore remain unimplemented.
 - The current app does not request runtime permissions or require network access.
 - Physical-device, accessibility and OEM-specific behavior still require validation.
 
@@ -78,7 +78,6 @@ The generated debug APK is suitable for development testing, not production dist
 - [ ] Switch between Minimal, Flow, Retro and Smart; confirm the mode survives restart.
 - [ ] In Retro, verify T9 digit mapping, result filtering, clear and backspace.
 - [ ] In Smart, verify local time/date updates, battery/charging changes and favourite app shortcuts.
-- [ ] In Smart, hide/show cards, reorder them, reset the layout and verify it survives force-stop/restart.
 - [ ] Switch between grid and list; confirm the choice survives restart.
 - [ ] Search by partial app labels and package names, including mixed case.
 - [ ] Install, update and uninstall an app while WENOVA is open; verify the catalogue refreshes.

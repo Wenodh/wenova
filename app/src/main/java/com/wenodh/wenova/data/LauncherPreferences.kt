@@ -24,8 +24,8 @@ class LauncherPreferences(private val context: Context) {
     }
     val gridView: Flow<Boolean> = context.launcherDataStore.data.map { it[GridViewKey] ?: true }
     val dashboardCards: Flow<List<String>> = context.launcherDataStore.data.map { prefs ->
-        val saved = prefs[DashboardCardsKey]?.split(",")?.filter { it in DEFAULT_DASHBOARD_CARDS }?.distinct()
-        saved?.let { it + DEFAULT_DASHBOARD_CARDS.filterNot(it::contains) } ?: DEFAULT_DASHBOARD_CARDS
+        if (DashboardCardsKey !in prefs) DEFAULT_DASHBOARD_CARDS
+        else prefs[DashboardCardsKey].orEmpty().split(",").filter { it in DEFAULT_DASHBOARD_CARDS }.distinct()
     }
     val mode: Flow<LauncherMode> = context.launcherDataStore.data.map {
         runCatching { LauncherMode.valueOf(it[ModeKey] ?: LauncherMode.FLOW.name) }
