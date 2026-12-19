@@ -12,6 +12,7 @@ import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -43,6 +44,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -443,6 +446,10 @@ private fun FavoriteManagerDialog(
     onRemove: (InstalledApp) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val listState = rememberLazyListState()
+    var dragOffset by remember { mutableStateOf(0f) }
+    val latestApps by rememberUpdatedState(apps)
+    val latestOnMove by rememberUpdatedState(onMove)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Manage favourites") },
@@ -451,17 +458,55 @@ private fun FavoriteManagerDialog(
                 Text("No favourites yet. Add apps from All apps.")
             } else {
                 Column(Modifier.heightIn(max = 420.dp)) {
-                    Text("Change the order or remove an app. Changes are saved automatically.",
+                    Text("Drag the handle to reorder, or use the accessible move buttons. Changes save automatically.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
-                    LazyColumn {
+                    LazyColumn(state = listState) {
                         items(apps, key = InstalledApp::packageName) { app ->
-                            val index = apps.indexOf(app)
+                            val index = apps.indexOfFirst { it.packageName == app.packageName }
                             Column(
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                                 verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
-                                Text(app.label, maxLines = 2, style = MaterialTheme.typography.bodyMedium)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(app.label, modifier = Modifier.weight(1f), maxLines = 2,
+                                        style = MaterialTheme.typography.bodyMedium)
+                                    Text(
+                                        "⠿",
+                                        modifier = Modifier
+                                            .semantics { contentDescription = "Drag to reorder ${app.label}" }
+                                            .pointerInput(app.packageName) {
+                                                detectDragGestures(
+                                                    onDragStart = { dragOffset = 0f },
+                                                    onDragEnd = { dragOffset = 0f },
+                                                    onDragCancel = { dragOffset = 0f },
+                                                    onDrag = { change, amount ->
+                                                        change.consume()
+                                                        dragOffset += amount.y
+                                                        val draggedInfo = listState.layoutInfo.visibleItemsInfo
+                                                            .firstOrNull { it.key == app.packageName }
+                                                        if (draggedInfo != null) {
+                                                            val center = draggedInfo.offset + draggedInfo.size / 2f + dragOffset
+                                                            val targetInfo = listState.layoutInfo.visibleItemsInfo.firstOrNull { item ->
+                                                                item.key != app.packageName &&
+                                                                    center >= item.offset && center <= item.offset + item.size
+                                                            }
+                                                            val targetPackage = targetInfo?.key as? String
+                                                            val from = latestApps.indexOfFirst { it.packageName == app.packageName }
+                                                            val to = latestApps.indexOfFirst { it.packageName == targetPackage }
+                                                            if (from >= 0 && to >= 0 && from != to) {
+                                                                latestOnMove(from, to - from)
+                                                                dragOffset = 0f
+                                                            }
+                                                        }
+                                                    }
+                                                )
+                                            }
+                                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                                        style = MaterialTheme.typography.titleLarge,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
                                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                     TextButton(enabled = index > 0, onClick = { onMove(index, -1) }) { Text("Move up") }
                                     TextButton(enabled = index < apps.lastIndex, onClick = { onMove(index, 1) }) { Text("Move down") }
