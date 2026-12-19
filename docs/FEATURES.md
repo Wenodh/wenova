@@ -194,6 +194,14 @@ The MVP is ready for external testing only when:
 Minimal, Retro and Smart have initial runtime implementations. The LightOS-inspired text-first experience is the design direction for Minimal. The three modes share installed-app discovery and favourite state; they differ in presentation and primary interaction. Use [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for the consolidated list of merged behavior and [ROADMAP.md](ROADMAP.md) for validation and release work.
 
 
+### Retro Now Playing
+
+- Menu → Now Playing displays metadata and album artwork supplied by Android media sessions.
+- Previous, Play/Pause and Next controls are enabled only when supported by the active media app.
+- Requires the user to enable WENOVA under Android Notification access; the launcher provides a direct settings shortcut and a clear no-access state.
+- Session observation is scoped to the visible/resumed Now Playing destination and is released when leaving it.
+- WENOVA controls playback through Android media sessions. It is not a music player and does not stream, download or store audio.
+
 ### Retro pixel-era visual identity
 
 - Squared LCD display frame with a subtle accent outline.
