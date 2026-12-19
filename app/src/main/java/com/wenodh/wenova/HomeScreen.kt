@@ -315,6 +315,132 @@ fun HomeScreen() {
     }
 }
 
+
+@Composable
+private fun SmartDashboard(
+    favoriteApps: List<InstalledApp>,
+    onLaunch: (InstalledApp) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    var now by remember { mutableStateOf(java.time.LocalDateTime.now()) }
+    var batteryPercent by remember { mutableStateOf<Int?>(null) }
+    var charging by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = java.time.LocalDateTime.now()
+            delay(30_000)
+        }
+    }
+
+    DisposableEffect(context) {
+        val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+        fun updateBattery(intent: Intent?) {
+            if (intent == null) return
+            val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+            val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
+            batteryPercent = if (level >= 0 && scale > 0) (level * 100) / scale else null
+            val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+            charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+                status == BatteryManager.BATTERY_STATUS_FULL
+        }
+        updateBattery(context.registerReceiver(null, filter))
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(receiverContext: Context?, intent: Intent?) {
+                updateBattery(intent)
+            }
+        }
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        onDispose { runCatching { context.unregisterReceiver(receiver) } }
+    }
+
+    val timeText = remember(now) {
+        now.format(java.time.format.DateTimeFormatter.ofPattern("h:mm"))
+    }
+    val dateText = remember(now) {
+        now.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM"))
+    }
+
+    Column(
+        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Spacer(Modifier.height(4.dp))
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(28.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        ) {
+            Column(Modifier.padding(24.dp)) {
+                Text("YOUR DAY", style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f))
+                Text(timeText, style = MaterialTheme.typography.displayLarge,
+                    fontWeight = FontWeight.Light, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(dateText, style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Spacer(Modifier.height(8.dp))
+                Text("Make today count.", style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f))
+            }
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(18.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("BATTERY", style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        batteryPercent?.let { "$it%" } ?: "Unavailable",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        when {
+                            batteryPercent == null -> "Battery status unavailable"
+                            charging -> "Charging"
+                            else -> "On battery"
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
+                    )
+                }
+                Text(if (charging) "⚡" else "▰", style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.primary)
+            }
+        }
+
+        Text("QUICK LAUNCH", style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary)
+        if (favoriteApps.isEmpty()) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            ) {
+                Text(
+                    "Your favourite apps will appear here. Switch to Flow, long-press an app and add it to favourites.",
+                    modifier = Modifier.padding(18.dp),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                )
+            }
+        } else {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(favoriteApps, key = InstalledApp::packageName) { app ->
+                    FavoriteChip(app) { onLaunch(app) }
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+    }
+}
+
 @Composable
 private fun AlphabetRail(letters: List<Char>, onLetterClick: (Char) -> Unit) {
     Column(
