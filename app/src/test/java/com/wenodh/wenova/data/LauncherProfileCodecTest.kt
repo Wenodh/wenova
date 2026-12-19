@@ -10,6 +10,7 @@ class LauncherProfileCodecTest {
         name = "Work",
         mode = LauncherMode.MINIMAL,
         themeMode = ThemeMode.DARK,
+        themeStyle = ThemeStyle.LIQUID_GLASS,
         gridView = false,
         appSortMode = AppSortMode.CUSTOM,
         appOrder = listOf("com.example.mail", "com.example.calendar"),
@@ -24,6 +25,11 @@ class LauncherProfileCodecTest {
 
     @Test fun profileCodecRoundTripsPresentationSettings() {
         assertEquals(listOf(profile), LauncherProfileCodec.decode(LauncherProfileCodec.encode(listOf(profile))))
+    }
+
+    @Test fun legacyProfilesDefaultToClassicThemeStyle() {
+        val legacy = """[{"id":"old","name":"Old","mode":"MINIMAL","theme":"SYSTEM","grid":true,"sort":"NAME_ASC"}]"""
+        assertEquals(ThemeStyle.CLASSIC, LauncherProfileCodec.decode(legacy).single().themeStyle)
     }
 
     @Test fun malformedProfileDataFallsBackToEmptyList() {
@@ -42,6 +48,7 @@ class LauncherProfileCodecTest {
         val decoded = LauncherProfileCodec.decode(legacy)
         assertEquals(1, decoded.size)
         assertEquals(LauncherMode.MINIMAL, decoded.single().mode)
+        assertEquals(ThemeStyle.CLASSIC, decoded.single().themeStyle)
     }
 
 }

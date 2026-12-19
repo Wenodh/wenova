@@ -14,7 +14,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val preferences = remember { LauncherPreferences(applicationContext) }
             val themeMode by preferences.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
-            WenovaTheme(themeMode = themeMode) {
+            val themeStyle by preferences.themeStyle.collectAsState(initial = com.wenodh.wenova.data.ThemeStyle.CLASSIC)
+            WenovaTheme(themeMode = themeMode, themeStyle = themeStyle) {
                 HomeScreen()
             }
         }

@@ -20,6 +20,7 @@ private val AppOrderKey = stringPreferencesKey("app_package_order")
 private val AppSortModeKey = stringPreferencesKey("app_sort_mode")
 private val ModeKey = stringPreferencesKey("launcher_mode")
 private val ThemeModeKey = stringPreferencesKey("theme_mode")
+private val ThemeStyleKey = stringPreferencesKey("theme_style")
 private val OnboardingCompletedKey = booleanPreferencesKey("onboarding_completed")
 private val GridViewKey = booleanPreferencesKey("app_drawer_grid_view")
 private val DashboardCardsKey = stringPreferencesKey("smart_dashboard_cards")
@@ -47,6 +48,7 @@ val SUPPORTED_DASHBOARD_CARDS = DEFAULT_DASHBOARD_CARDS + listOf("calendar", "re
 enum class LauncherMode { MINIMAL, RETRO, SMART }
 enum class AppSortMode { NAME_ASC, NAME_DESC, CUSTOM }
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
+enum class ThemeStyle { CLASSIC, LIQUID_GLASS, AMOLED, CLASSIC_PIXEL, SOFT }
 
 private fun decodeRetroShortcuts(raw: String): Map<String, String> = runCatching {
     val json = JSONObject(raw)
@@ -63,6 +65,7 @@ class LauncherPreferences(private val context: Context) {
             .put("appSortMode", prefs[AppSortModeKey] ?: AppSortMode.NAME_ASC.name)
             .put("mode", prefs[ModeKey] ?: LauncherMode.MINIMAL.name)
             .put("themeMode", prefs[ThemeModeKey] ?: ThemeMode.SYSTEM.name)
+            .put("themeStyle", prefs[ThemeStyleKey] ?: ThemeStyle.CLASSIC.name)
             .put("onboardingCompleted", prefs[OnboardingCompletedKey] ?: false)
             .put("gridView", prefs[GridViewKey] ?: true)
             .put("dashboardCards", prefs[DashboardCardsKey] ?: DEFAULT_DASHBOARD_CARDS.joinToString(","))
@@ -123,6 +126,8 @@ class LauncherPreferences(private val context: Context) {
             .getOrDefault(LauncherMode.MINIMAL)
         val themeMode = runCatching { ThemeMode.valueOf(requiredString("themeMode")) }
             .getOrElse { error("Invalid appearance setting.") }
+        val themeStyle = runCatching { ThemeStyle.valueOf(values.optString("themeStyle", ThemeStyle.CLASSIC.name)) }
+            .getOrDefault(ThemeStyle.CLASSIC)
         val cards = requiredString("dashboardCards").split(",")
             .filter { it in SUPPORTED_DASHBOARD_CARDS }.distinct()
         val reminders = ReminderCodec.decode(requiredString("reminders")).take(200)
@@ -151,6 +156,7 @@ class LauncherPreferences(private val context: Context) {
             prefs[AppSortModeKey] = sortMode.name
             prefs[ModeKey] = launcherMode.name
             prefs[ThemeModeKey] = themeMode.name
+            prefs[ThemeStyleKey] = themeStyle.name
             prefs[OnboardingCompletedKey] = onboarding
             prefs[GridViewKey] = grid
             prefs[DashboardCardsKey] = cards.joinToString(",")
@@ -232,6 +238,10 @@ class LauncherPreferences(private val context: Context) {
         runCatching { LauncherMode.valueOf(it[ModeKey] ?: LauncherMode.MINIMAL.name) }
             .getOrDefault(LauncherMode.MINIMAL)
     }
+    val themeStyle: Flow<ThemeStyle> = context.launcherDataStore.data.map {
+        runCatching { ThemeStyle.valueOf(it[ThemeStyleKey] ?: ThemeStyle.CLASSIC.name) }
+            .getOrDefault(ThemeStyle.CLASSIC)
+    }
     val themeMode: Flow<ThemeMode> = context.launcherDataStore.data.map {
         runCatching { ThemeMode.valueOf(it[ThemeModeKey] ?: ThemeMode.SYSTEM.name) }
             .getOrDefault(ThemeMode.SYSTEM)
@@ -267,6 +277,7 @@ class LauncherPreferences(private val context: Context) {
             name = cleanName,
             mode = runCatching { LauncherMode.valueOf(current[ModeKey] ?: LauncherMode.MINIMAL.name) }.getOrDefault(LauncherMode.MINIMAL),
             themeMode = runCatching { ThemeMode.valueOf(current[ThemeModeKey] ?: ThemeMode.SYSTEM.name) }.getOrDefault(ThemeMode.SYSTEM),
+            themeStyle = runCatching { ThemeStyle.valueOf(current[ThemeStyleKey] ?: ThemeStyle.CLASSIC.name) }.getOrDefault(ThemeStyle.CLASSIC),
             gridView = current[GridViewKey] ?: true,
             appSortMode = runCatching { AppSortMode.valueOf(current[AppSortModeKey] ?: AppSortMode.NAME_ASC.name) }.getOrDefault(AppSortMode.NAME_ASC),
             appOrder = current[AppOrderKey].orEmpty().split(",").filter(String::isNotBlank).distinct().take(500),
@@ -291,6 +302,7 @@ class LauncherPreferences(private val context: Context) {
         context.launcherDataStore.edit { prefs ->
             prefs[ModeKey] = profile.mode.name
             prefs[ThemeModeKey] = profile.themeMode.name
+            prefs[ThemeStyleKey] = profile.themeStyle.name
             prefs[GridViewKey] = profile.gridView
             prefs[AppSortModeKey] = profile.appSortMode.name
             prefs[AppOrderKey] = profile.appOrder.joinToString(",")
@@ -384,6 +396,9 @@ class LauncherPreferences(private val context: Context) {
     }
     suspend fun setThemeMode(mode: ThemeMode) {
         context.launcherDataStore.edit { it[ThemeModeKey] = mode.name }
+    }
+    suspend fun setThemeStyle(style: ThemeStyle) {
+        context.launcherDataStore.edit { it[ThemeStyleKey] = style.name }
     }
     suspend fun setOnboardingCompleted(completed: Boolean) {
         context.launcherDataStore.edit { it[OnboardingCompletedKey] = completed }

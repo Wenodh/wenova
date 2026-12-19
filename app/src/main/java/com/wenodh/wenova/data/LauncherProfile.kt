@@ -8,6 +8,7 @@ data class LauncherProfile(
     val name: String,
     val mode: LauncherMode,
     val themeMode: ThemeMode,
+    val themeStyle: ThemeStyle = ThemeStyle.CLASSIC,
     val gridView: Boolean,
     val appSortMode: AppSortMode,
     val appOrder: List<String>,
@@ -28,6 +29,7 @@ object LauncherProfileCodec {
                 .put("name", profile.name.take(32))
                 .put("mode", profile.mode.name)
                 .put("theme", profile.themeMode.name)
+                .put("themeStyle", profile.themeStyle.name)
                 .put("grid", profile.gridView)
                 .put("sort", profile.appSortMode.name)
                 .put("appOrder", JSONArray(profile.appOrder.take(500)))
@@ -58,6 +60,7 @@ object LauncherProfileCodec {
                     name = name,
                     mode = runCatching { LauncherMode.valueOf(item.getString("mode")) }.getOrDefault(LauncherMode.MINIMAL),
                     themeMode = ThemeMode.valueOf(item.getString("theme")),
+                    themeStyle = runCatching { ThemeStyle.valueOf(item.optString("themeStyle", ThemeStyle.CLASSIC.name)) }.getOrDefault(ThemeStyle.CLASSIC),
                     gridView = item.optBoolean("grid", true),
                     appSortMode = AppSortMode.valueOf(item.getString("sort")),
                     appOrder = strings("appOrder").filter { it.matches(Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+")) }.distinct(),

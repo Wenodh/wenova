@@ -111,3 +111,22 @@ The three modes are present in the current repository; none is a placeholder or 
 | Smart | Glanceable daily dashboard | Configurable cards, battery, optional calendar, reminders, focus timer and optional city weather | Device validation, permission/recovery checks and visual refinement |
 
 The LightOS-inspired experience is the design direction for **Minimal**. Minimal, Retro and Smart share the same installed-app catalogue and core launcher settings; mode-specific presentation does not imply separate app data.
+
+
+## Theme system — Liquid Glass and selectable styles
+
+**Implementation:** in progress in the theme-system PR.
+
+- [x] Separate visual theme style from System / Light / Dark colour mode.
+- [x] Add Classic (default), Liquid Glass, AMOLED, Classic Pixel and Soft palettes.
+- [x] Keep Classic + Follow device behavior, including Android dynamic wallpaper colours on supported devices.
+- [x] Persist the selected style in Preferences DataStore and saved launcher profiles.
+- [x] Include theme style in backup export and restore; older schema-v1 backups without this field fall back to Classic.
+- [x] Add live theme selection in Settings → Appearance.
+- [x] Restore theme style when applying a saved launcher profile; legacy profiles default to Classic.
+- [ ] Refine true backdrop blur / material depth and per-component glass treatments after checking Android performance and compatibility.
+- [ ] Add dedicated visual previews and UI tests for every palette and colour-mode combination.
+- [ ] Validate contrast, transparency, OLED appearance, TalkBack and large text on Nothing Phone (2).
+- [ ] Confirm Retro retains its LCD identity and pixel geometry in every theme.
+
+**Design note:** the first Liquid Glass pass uses translucent palette surfaces and restrained outlines, not an expensive always-on blur layer. Android/Compose does not provide a universal backdrop-blur surface through the current dependency set; do not describe this pass as full native blur. Retro's LCD screen and control geometry remain intentionally distinct.
