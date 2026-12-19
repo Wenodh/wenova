@@ -12,7 +12,7 @@ This document describes intended behavior and marks what is implemented today. A
 
 | Feature | Priority | Status | Current behavior / acceptance |
 |---|---:|---|---|
-| Android HOME role | P0 | Implemented (initial) | HOME/DEFAULT intent filter; user selects WENOVA through Android Home settings |
+| Android HOME role | P0 | Implemented (initial) | HOME/DEFAULT intent filter; first-run setup and the persistent home-screen action open Android Home settings so the user selects WENOVA |
 | Installed-app catalogue | P0 | Implemented (initial) | PackageManager query for launchable activities; deduplicated by package |
 | Launch application | P0 | Implemented (initial) | Opens package launch intent when available |
 | Favourites | P0 | Implemented (initial) | Add/remove package names; custom order persists locally; accessible move controls in Minimal's Manage dialog |
@@ -67,6 +67,15 @@ This document describes intended behavior and marks what is implemented today. A
 - Optional Weather card uses Open-Meteo current conditions for a city entered manually by the user. It is disabled by default, refreshes every 30 minutes while visible, and supports manual refresh and city changes. It does not request GPS or any location permission. Network failures and unknown cities are shown in the card; weather is not available offline. Weather requests require the Android INTERNET permission. The entered city name is sent to Open-Meteo for geocoding; no device coordinates are accessed or stored.
 
 
+## First-run setup
+
+- Shown once when WENOVA is first opened, including after an upgrade for existing installations.
+- Explains the four modes and lets the user choose Flow, Minimal, Retro or Smart as the starting experience; Flow remains the default recommendation.
+- **Start using WENOVA** saves the selected mode and completes setup.
+- **Set as default launcher** opens Android's Home app settings; WENOVA does not attempt to silently change the system default.
+- **Not now** skips setup. The user can still set WENOVA as default later using the persistent home-screen action.
+- Setup completion and mode choice are stored locally in Preferences DataStore. No account or new permission is required.
+
 ## 3. Shared features
 
 | Feature | Priority | Status | Notes |
@@ -117,7 +126,7 @@ Planned:
 - Profiles with named presentation preferences.
 - Duplicate, rename and delete custom profiles.
 - Persist the active profile.
-- Keep first-run setup skippable.
+- First-run setup is skippable; users can choose a mode immediately or set WENOVA as default later.
 
 ## 6. Privacy and permissions
 
