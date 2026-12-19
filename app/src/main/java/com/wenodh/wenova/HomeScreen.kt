@@ -13,6 +13,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
+import android.os.Build
 import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
@@ -728,13 +729,17 @@ private fun SmartDashboard(
     var reminderTitle by remember { mutableStateOf("") }
     var reminderDelayMinutes by remember { mutableIntStateOf(60) }
     var pendingReminder by remember { mutableStateOf<LocalReminder?>(null) }
+    var editingReminder by remember { mutableStateOf<LocalReminder?>(null) }
     var notificationsAllowed by remember { mutableStateOf(Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) }
     val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         notificationsAllowed = granted
         pendingReminder?.let { reminder ->
-            onRemindersChanged((reminders + reminder).sortedBy(LocalReminder::dueAtMillis))
+            val updated = if (editingReminder == null) reminders + reminder else reminders.map { if (it.id == editingReminder?.id) reminder else it }
+            onRemindersChanged(updated.sortedBy(LocalReminder::dueAtMillis))
+            ReminderNotifications.cancel(context, reminder.id)
             if (granted) ReminderNotifications.schedule(context, reminder)
             pendingReminder = null
+            editingReminder = null
         }
     }
     var calendarPermissionGranted by remember {
@@ -860,7 +865,8 @@ private fun SmartDashboard(
                 }
                 "reminders" -> ReminderDashboardCard(
                     reminders = reminders,
-                    onAdd = { showReminderDialog = true },
+                    onAdd = { editingReminder = null; reminderTitle = ""; reminderDelayMinutes = 60; showReminderDialog = true },
+                    onEdit = { reminder -> editingReminder = reminder; reminderTitle = reminder.title; reminderDelayMinutes = ((reminder.dueAtMillis - System.currentTimeMillis()) / 60_000L).toInt().coerceAtLeast(15); showReminderDialog = true },
                     onComplete = { reminder ->
                         ReminderNotifications.cancel(context, reminder.id)
                         onRemindersChanged(reminders.map { if (it.id == reminder.id) it.copy(completed = !it.completed) else it })
@@ -913,7 +919,7 @@ private fun SmartDashboard(
     )
     if (showReminderDialog) AlertDialog(
         onDismissRequest = { showReminderDialog = false },
-        title = { Text("New reminder") },
+        title = { Text(if (editingReminder == null) "New reminder" else "Edit reminder") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(value = reminderTitle, onValueChange = { reminderTitle = it },
@@ -931,7 +937,7 @@ private fun SmartDashboard(
         },
         confirmButton = {
             TextButton(enabled = reminderTitle.isNotBlank(), onClick = {
-                val reminder = LocalReminder(title = reminderTitle.trim(), dueAtMillis = System.currentTimeMillis() + reminderDelayMinutes * 60_000L)
+                val reminder = editingReminder?.copy(title = reminderTitle.trim(), dueAtMillis = System.currentTimeMillis() + reminderDelayMinutes * 60_000L)\n                    ?: LocalReminder(title = reminderTitle.trim(), dueAtMillis = System.currentTimeMillis() + reminderDelayMinutes * 60_000L)
                 showReminderDialog = false
                 reminderTitle = ""
                 if (Build.VERSION.SDK_INT >= 33 && !notificationsAllowed) {
@@ -973,7 +979,7 @@ private fun ReminderDashboardCard(
                         Text(java.time.Instant.ofEpochMilli(reminder.dueAtMillis).atZone(java.time.ZoneId.systemDefault()).format(formatter),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
                     }
-                    TextButton(onClick = { onDelete(reminder) }) { Text("Delete") }
+                    TextButton(onClick = { onEdit(reminder) }) { Text("Edit") }\n                    TextButton(onClick = { onDelete(reminder) }) { Text("Delete") }
                 }
             }
             val completed = reminders.count(LocalReminder::completed)
