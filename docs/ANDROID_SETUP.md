@@ -66,8 +66,8 @@ The generated debug APK is suitable for development testing, not production dist
 - Package broadcasts are observed only while the Home screen is composed. The catalogue is also loaded when the screen starts.
 - The app catalogue currently deduplicates launchable activities by package name, so apps with multiple launcher activities appear once.
 - The alphabet rail supports tap-to-jump, not draggable fast scrolling.
-- Retro/T9 has an initial keypad; Smart has configurable date/time, battery and favourite-app cards. Card visibility and order persist locally. Advanced themes, widgets, gestures, media controls, icon packs, profiles and backup/restore remain unimplemented.
-- The current app does not request runtime permissions or require network access.
+- Retro/T9 has an initial keypad; Smart has configurable date/time, battery and favourite-app cards plus an optional read-only calendar card. Card visibility and order persist locally. Advanced themes, widgets, gestures, media controls, icon packs, profiles and backup/restore remain unimplemented.
+- Core launcher features do not require network access. The optional Smart Calendar card requests READ_CALENDAR only after the user enables it; it reads on-device events and does not upload them.
 - Physical-device, accessibility and OEM-specific behavior still require validation.
 
 ## Device validation checklist
@@ -81,6 +81,7 @@ The generated debug APK is suitable for development testing, not production dist
 - [ ] In Retro, verify T9 digit mapping, result filtering, clear and backspace.
 - [ ] In Smart, verify local time/date updates, battery/charging changes and favourite app shortcuts.
 - [ ] In Smart, hide/show cards, reorder them, reset the layout and verify it survives force-stop/restart.
+- [ ] Enable the optional Calendar card, grant/deny READ_CALENDAR, verify upcoming events and verify the card handles revoked permission.
 - [ ] Switch between grid and list; confirm the choice survives restart.
 - [ ] Search by partial app labels and package names, including mixed case.
 - [ ] Install, update and uninstall an app while WENOVA is open; verify the catalogue refreshes.
