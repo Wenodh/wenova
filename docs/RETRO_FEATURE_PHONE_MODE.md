@@ -599,6 +599,17 @@ The Retro shell uses a restrained pixel-era visual language while preserving its
 This is the first visual pass. A persistent Classic Pixel / Clean Retro preference and optional texture treatment are deferred until the visual direction has been checked on a physical device.
 
 
+## Now Playing and music controls
+
+- Open **Menu → Now Playing** to see the current media session inside the Retro display.
+- Show album artwork when published by the media app, track title, artist/album fallback, source app and playback state.
+- Provide Previous, Play/Pause and Next controls, enabled only when the active session advertises the matching action.
+- Support music and podcast apps that publish Android media sessions; WENOVA does not play, stream, download or store audio.
+- Android Notification access is required to discover active media sessions. If it is not enabled, show a clear explanation and a direct link to Android settings; the user grants access manually.
+- Observe media sessions only while the Now Playing destination is active and resumed; unregister listeners when leaving or pausing the screen.
+- Android and the media app remain responsible for audio focus, playback, lock-screen controls and external app behavior.
+- If no supported session is active, show a calm empty state and keep the rest of Retro navigation available.
+
 ## Motion and keypad transitions
 
 The Retro control deck keeps its existing geometry and behavior while adding restrained motion:
