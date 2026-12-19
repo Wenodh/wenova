@@ -35,7 +35,7 @@ This document describes intended behavior and marks what is implemented today. A
 - Swipe up opens All apps; swipe down focuses search. Both gestures can be disabled independently.
 - Gestures are active only on the collapsed Minimal home surface so app-list scrolling remains unaffected.
 - Shares favourites, search and app catalogue with Flow.
-- Configurable clock/date, widgets and focus presentation are planned.
+- Minimal displays a locale-aware clock/date and ordered text-first favourites. Native widgets are hosted through the shared Widgets settings panel; focus sessions are provided by the Smart dashboard rather than the Minimal home.
 
 ### Flow — initial implementation
 
@@ -99,7 +99,7 @@ This document describes intended behavior and marks what is implemented today. A
 
 ### Appearance and system integration
 
-- A global Appearance control is available from the home header in all four modes.
+- A single Settings entry is available from the home surface in all four modes. Appearance, mode selection and secondary tools are managed inside Settings rather than occupying a persistent multi-control home header.
 - **Follow device** is the default. On Android 12+, WENOVA uses the system's wallpaper-derived dynamic color palette and follows the device light/dark setting.
 - **Light** and **Dark** force WENOVA's brand palettes independently of the device setting.
 - On Android versions before 12, Follow device uses WENOVA's brand palette in the current system light/dark mode.
@@ -123,7 +123,7 @@ Planned:
 ## 5. Profiles and mode switching
 
 Current:
-- Minimal, Flow, Retro and the initial Smart mode can be switched.
+- Minimal, Flow, Retro and Smart can be switched.
 - Favourites remain shared across all modes.
 - Mode selection persists locally.
 
@@ -149,7 +149,7 @@ The MVP is ready for external testing only when:
 - Grid/list selection persists after restart.
 - Search returns correct app results.
 - Package changes refresh the app catalogue reliably.
-- Minimal and Flow are initial usable surfaces; Retro has an initial keypad/T9 implementation; Smart has time/date, battery and favourite shortcuts.
+- All four modes have initial usable implementations: Minimal is text-first and favourites-focused, Flow is app-discovery-focused, Retro provides keypad/T9 navigation, and Smart provides a configurable dashboard.
 - Core flows work without mandatory network access or an account.
 - Core flows pass TalkBack and large-font checks.
 - Process recreation, OEM behavior and Home navigation are validated on physical devices.
@@ -166,15 +166,15 @@ The MVP is ready for external testing only when:
 ## Responsive layout behavior
 
 - Home content gutters adapt to compact, standard and wide screen widths.
-- Header branding and mode switching stay on the primary row; STYLE, media, widgets and appearance actions occupy a separate horizontally scrollable row to prevent narrow-screen overflow.
-- Minimal favourites use adaptive-width columns instead of a fixed three-column grid.
+- The shared home header is intentionally reduced to the WENOVA identity and a single Settings entry; mode selection, appearance, media, widgets and backup are accessed from Settings.
+- Minimal home favourites use a text-first vertical list; its optional app-library grid adapts to available width.
 - The app drawer and A–Z navigation retain adaptive grid sizing and a separate list layout.
 - Large text remains governed by Android font scaling; long device, landscape, split-screen and foldable combinations remain part of physical-device validation.
 
 
 ### Named launcher profiles
 
-- Open **PROFILES** from the home header to save the current presentation as a named profile.
+- Open **Profiles** from Settings to save the current presentation as a named profile.
 - Apply a saved profile to restore its mode, appearance, grid/list choice, app sorting/order, favourite ordering, Smart dashboard card order and Minimal appearance/gesture preferences.
 - Rename or delete saved profiles. Up to 12 profiles are stored locally in Preferences DataStore.
 - Profiles intentionally do not snapshot installed apps, actual favourite membership, reminders, focus-session progress, weather city, calendar data or widget instances. These remain shared or device-local so switching a work/personal presentation cannot silently remove apps or personal data.
@@ -189,10 +189,14 @@ The MVP is ready for external testing only when:
 - Automated unit coverage protects the width breakpoints and spacing tokens. Landscape, foldable posture, large-font and physical OEM checks remain required before release.
 
 
-### Accessibility refinement — in progress
+### Accessibility foundations — implemented (initial); validation pending
 
 - App grid/list items expose a single clear TalkBack action label and favourite state.
 - Retro keypad controls announce their digit/action and act as buttons.
 - Profile actions wrap to additional lines on narrow windows and at larger font scales.
 - Reminder actions move below reminder content when needed, avoiding cramped single-row controls.
 - Full TalkBack traversal, switch access, contrast and font-scale validation remains a release requirement.
+
+## Four-mode status and scope boundary
+
+Minimal, Flow, Retro and Smart all have initial runtime implementations. The LightOS-inspired text-first experience is the current design direction for Minimal, not a fifth mode. The four modes share installed-app discovery and favourite state; they differ in presentation and primary interaction. Use [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for the consolidated list of merged behavior and [ROADMAP.md](ROADMAP.md) for validation and release work.

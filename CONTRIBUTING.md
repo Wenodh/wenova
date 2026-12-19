@@ -1,6 +1,6 @@
 # Contributing to WENOVA
 
-Thanks for your interest in WENOVA. The repository contains an early, installable native Android launcher foundation. Minimal and Flow have initial implementations; Retro and Smart are still product and engineering work in progress.
+Thanks for your interest in WENOVA. The repository contains an installable native Android launcher with four initial implementations: Minimal, Flow, Retro and Smart. Each mode is functional at an initial level; comprehensive device, accessibility and release validation remain in progress.
 
 ## Before contributing
 
@@ -17,8 +17,8 @@ Current high-value areas include:
 - Physical-device validation on Nothing Phone (2) and other Android devices.
 - Launcher lifecycle, HOME selection and package-change reliability.
 - Accessibility, TalkBack and large-font support.
-- Favourite ordering and gesture behavior.
-- Retro/T9 implementation and Smart dashboard foundations.
+- Mode-specific usability, responsive layouts and navigation consistency.
+- Retro/T9 refinement and Smart dashboard reliability.
 - Unit/UI tests, performance profiling and documentation.
 
 ## Development expectations
@@ -45,7 +45,7 @@ A good pull request should:
 
 ## CI behavior
 
-The Android GitHub Actions workflow is intentionally configured to run on pushes to `main`, not on every feature-branch commit or pull-request update. A merge to `main` triggers unit tests, debug APK assembly and artifact upload. Until then, contributors should run the relevant Gradle tasks locally when possible and report the exact validation performed.
+The Android GitHub Actions workflow is intentionally configured for pull requests closed against `main`, with the build job gated to `merged == true`. It does not run build/test jobs on feature-branch pushes or before merge. A merged pull request triggers unit tests, debug APK assembly and artifact upload. This saves runner usage but means there is no pre-merge CI gate; contributors should run the relevant Gradle tasks locally when possible and report the exact validation performed.
 
 ## Visual assets and inspiration
 
@@ -54,3 +54,7 @@ Use original WENOVA assets or assets with compatible, documented licenses. Refer
 ## Current project license
 
 The project license is not yet selected. Until a license is added, contributions and reuse are subject to the repository owner's terms; do not assume an open-source license.
+
+## Documentation source of truth
+
+Keep the mode boundaries consistent across documentation: WENOVA has exactly four modes (Minimal, Flow, Retro and Smart), and the LightOS-inspired experience is the design direction for Minimal only. Use [IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) for the merged implementation snapshot and [ROADMAP.md](docs/ROADMAP.md) for outstanding work. Do not describe an implemented mode as unstarted merely because its device or accessibility validation remains open.

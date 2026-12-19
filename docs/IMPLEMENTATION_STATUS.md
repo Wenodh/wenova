@@ -29,8 +29,8 @@ This is the consolidated source of truth for what is implemented, what remains c
 
 ## Remaining implementation work
 
-These are optional enhancements, not prerequisites for validating the existing core launcher:
-- [ ] Duplicate and reorder saved profiles.
+All four modes have initial implementations. The items below are follow-up product enhancements; they are not evidence that any of the four modes is unimplemented:
+- [ ] Duplicate and reorder saved profiles. Save, apply, rename and delete are already supported; duplication and explicit profile ordering are not.
 - [ ] Android icon-pack support, after selecting a compatible icon-pack convention and license approach.
 - [ ] Guided onboarding beyond initial mode/default-launcher setup.
 - [ ] Additional Retro themes and richer per-mode motion treatments.
@@ -75,3 +75,16 @@ These tasks cannot honestly be marked complete from source changes or JVM unit t
 - Permission-denied and external-integration failure states are graceful.
 - Licence, privacy, signing and distribution decisions are resolved.
 - A debug/release artifact has been installed and smoke-tested on the target device.
+
+## Four-mode product boundary
+
+The four modes are all present in the current repository; none is a placeholder or a fifth-mode proposal:
+
+| Mode | Current user-facing purpose | What is already implemented | Main remaining work |
+|---|---|---|---|
+| Minimal | Calm, text-first home | Locale-aware clock/date, ordered favourites, search, All apps, list-first library and responsive clock sizing | Device validation, TalkBack/large-font audit and visual refinement |
+| Flow | Fast app discovery | Search, adaptive grid/list, A–Z navigation, sorting and app shortcuts | Device validation, accessibility audit and visual refinement |
+| Retro | Deliberate feature-phone interaction | Persistent display/keypad, T9, explicit selection, menu/navigation, contextual actions and persistent 1–9 shortcuts | Device validation, accessibility audit, external-keyboard checks and visual refinement |
+| Smart | Glanceable daily dashboard | Configurable cards, battery, optional calendar, reminders, focus timer and optional city weather | Device validation, permission/recovery checks and visual refinement |
+
+The LightOS-inspired experience is the design direction for **Minimal**, not a separate launcher mode. All four modes share the same installed-app catalogue and core launcher settings; mode-specific presentation does not imply separate app data.

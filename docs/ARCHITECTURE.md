@@ -74,7 +74,7 @@ Currently implemented:
 - **ThemeMode:** System, Light or Dark appearance preference; System uses Android dynamic colors on Android 12+ and brand palettes on older versions.
 - **First-run setup:** completion flag and selected launcher mode are stored in Preferences DataStore; the Android Home role remains user-controlled.
 
-Planned domain concepts:
+Current domain concepts and persistence responsibilities:
 - **Favourite:** package identifier plus user-defined ordering, persisted as a compact package-name sequence in Preferences DataStore.
 - **App ordering:** installed package identifiers in a user-defined sequence, with alphabetical fallback for newly installed apps.
 - **DashboardCard:** the Smart dashboard uses stable IDs (`day`, `battery`, `favorites`, optional `calendar`, `reminders` and `focus`) and persists visible-card order in Preferences DataStore; rendering remains in the Home UI for the MVP.
@@ -131,11 +131,7 @@ Avoid putting package scanning, database operations or permission flows inside r
 Current:
 - JVM unit tests for app-label/package-name matching, favourite ordering and ranked T9 search.
 
-Planned:
-- Unit tests for sorting, ranked T9 matching and profile serialization.
-- Instrumentation tests for HOME role, package discovery and app launch.
-- UI tests for mode switching, search, favourites and large fonts.
-- Manual device matrix for Android versions, navigation modes, foldable/large screens and OEM behavior.
+Implemented test coverage includes JVM tests for app matching, search ranking, favourite ordering, T9 matching, app sorting and responsive clock sizing, with additional focused unit coverage for reminder scheduling. Still planned: instrumentation tests for HOME role/package discovery/app launch, Compose UI tests for mode switching/search/favourites/large fonts, and a recorded manual device matrix for Android versions, navigation modes, foldable/large screens and OEM behavior.
 
 
 ## Implemented Minimal presentation
@@ -148,3 +144,9 @@ Minimal's default app-library presentation is a text-only list. Its existing sha
 ## Minimal search navigation behavior
 
 Minimal search results and the All apps catalogue start at the first result after a query, destination or list/grid presentation change. The empty-search-result state offers a visible recovery action. Clearing the query retains input focus and requests the software keyboard, reducing the steps needed to try another search. The app catalogue remains local and uses the existing shared ranking function.
+
+## Four-mode runtime boundary
+
+The application has four presentation modes—Minimal, Flow, Retro and Smart—inside one Android HOME application. They share the installed-app catalogue, launch behavior and local preference store. LightOS-inspired Minimal is a redesign of the Minimal presentation, not a fifth mode or a separate activity. Keep mode-specific interaction state scoped to its screen while shared user data (notably favourites and launcher preferences) remains consistent across modes.
+
+The current architecture is intentionally a single-module Compose implementation. Do not describe proposed ViewModel/repository/domain layers as existing code until they are introduced and tested.

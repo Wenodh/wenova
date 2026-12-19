@@ -9,7 +9,7 @@ WENOVA's app drawer makes a large installed-app collection quick to scan without
 - **Search:** matches app labels and package names, ignoring case and trimming surrounding whitespace.
 - **Alphabet rail:** tap a visible A–Z initial to jump to the first matching app.
 - **Favourite toggle:** pin or unpin an app from the list; the same favourite state is used by Minimal mode.
-- **Favourite order:** Minimal's Manage dialog supports drag-and-drop reordering, accessible Move up/Move down controls and Remove actions; order is saved locally and also used by Smart quick launch.
+- **Favourite order:** Minimal's Manage dialog supports drag-and-drop reordering, accessible Move up/Move down controls and Remove actions; order is saved locally and also used by Smart quick launch. The same favourites are shared across all four modes.
 - **App sorting:** Flow and Minimal's All apps view offer A–Z, Z–A and a custom order. Custom order is managed with accessible move controls and saved locally; newly installed apps are appended alphabetically.
 - **Long press:** opens app actions:
   - Add to favourites or remove from favourites.
@@ -41,7 +41,7 @@ This is an in-process, screen-lifecycle-scoped receiver, not a permanent backgro
 - Multiple launcher activities belonging to one package are currently collapsed into one app entry.
 - App info and uninstall are delegated to Android. System apps, device policy or OEM restrictions may prevent removal; Android owns the final confirmation and result.
 - The alphabet rail displays A–Z initials only and jumps to the first matching item. It is not a draggable fast-scroll control.
-- Custom app ordering applies to Flow and the app drawer; it is independent of Minimal favourites ordering. App sort mode and custom order persist in Preferences DataStore.
+- Custom app ordering applies to Flow and the app drawer (including Minimal's All apps destination); it is independent of Minimal home-favourites ordering. App sort mode and custom order persist in Preferences DataStore.
 - Physical-device accessibility and large-font validation is still required.
 
 
@@ -50,3 +50,7 @@ This is an in-process, screen-lifecycle-scoped receiver, not a permanent backgro
 Minimal resets its app-list/grid scroll position to the beginning whenever the query, destination or presentation changes. A no-results query presents a direct Clear search action; clearing retains search focus and requests the keyboard so another query can be entered immediately. An empty All apps view offers a return-to-Home action.
 
 Search matching and ranking remain shared with the existing installed-app catalogue. No contacts, notification content, cloud results or additional permissions are introduced.
+
+## Mode boundaries
+
+The app catalogue is shared by Minimal, Flow and Retro, while Smart exposes its configured quick-launch favourites. Minimal's LightOS-inspired text-first home is a presentation choice, not a separate catalogue or mode. Search remains local and installed-app-focused across the launcher; it does not silently expand into contacts, web or other providers.

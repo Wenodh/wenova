@@ -10,19 +10,19 @@ This log records accepted implementation choices and unresolved questions. Revis
 Use Kotlin and Android APIs as the foundation. WENOVA is a real HOME application and integrates with Android launcher contracts. Jetpack Compose is used for the current Home UI.
 
 ### DEC-002 — One application with four modes
-**Status:** Accepted; partially implemented
+**Status:** Accepted; initial implementations merged
 
-Minimal, Flow, Retro and Smart are presentation modes backed by shared app discovery, favourites and preferences. They are not separate applications. Minimal, Flow, Retro and Smart have initial implementations; each still requires refinement and physical-device validation.
+Minimal, Flow, Retro and Smart are presentation modes backed by shared app discovery, favourites and preferences. They are not separate applications. All four have initial runtime implementations. Their remaining work is mode-specific refinement, accessibility checks and physical-device validation—not building the modes from scratch.
 
 ### DEC-003 — Offline-first core
 **Status:** Accepted
 
-Core Home, app discovery, app launch, favourites and local search do not require network access or account creation. Optional data providers may use the network in the future.
+Core Home, app discovery, app launch, favourites and local search do not require network access or account creation. Optional Smart weather uses the network only after the user enables it and enters a city; other local dashboard features remain on-device.
 
 ### DEC-004 — Local-first persistence
 **Status:** Implemented for current preferences
 
-Preferences DataStore stores favourite package names and order, the selected launcher mode, app drawer grid/list preference and Smart dashboard card visibility/order. Calendar data is read on demand from Android's local Calendar Provider only after explicit runtime permission; event data is not persisted by WENOVA. Cloud sync is not part of the initial scope.
+Preferences DataStore stores favourites and their order, selected mode, appearance, app grid/list and sorting preferences, Minimal settings/gestures, Smart card layout, reminders/focus state, named profiles and Retro digit shortcuts. Calendar events are read on demand from Android's local Calendar Provider only after explicit permission; event data is not uploaded. Cloud sync is not part of the current scope.
 
 ### DEC-005 — Upstream code requires license review
 **Status:** Accepted
@@ -42,7 +42,7 @@ The app module currently uses minSdk 26, compileSdk 35 and targetSdk 35. Revisit
 ### DEC-008 — Persistence implementation
 **Status:** DataStore implemented for simple preferences
 
-Preferences DataStore is used for favourites, mode and grid/list preference. Room remains deferred until structured data and queries justify a database.
+Preferences DataStore is used for the launcher's current local settings and lightweight structured state, including profiles, reminders and keypad assignments. Room remains deferred until query complexity, data volume or transactional needs justify a database.
 
 ### DEC-013 — Minimal presentation and gestures
 **Status:** Initial implementation
@@ -62,9 +62,9 @@ Show a one-time, skippable welcome after the first preference read. Let users se
 ## Open decisions
 
 ### DEC-009 — Weather provider
-**Status:** Open
+**Status:** Initial implementation accepted; provider review remains open
 
-Prefer no-key or user-configurable providers only after reviewing reliability, terms, privacy and rate limits. Weather is not a core launcher dependency.
+The optional Smart Weather card currently uses Open-Meteo with a manually entered city. It is disabled by default, does not request device location and requires network access. Revisit provider reliability, terms, privacy and rate limits before a production release; weather is not a core launcher dependency.
 
 ### DEC-010 — Usage access and app blocking
 **Status:** Open
@@ -83,7 +83,7 @@ The current Home composable collects preference flows and owns screen-local stat
 
 ## Build and CI convention
 
-The Android workflow uses JDK 17 and Gradle 8.9 and runs on pushes to `main` only. It runs JVM unit tests, assembles a debug APK and uploads the artifact. Pull-request commits do not trigger CI by design.
+The Android workflow uses JDK 17 and Gradle 8.9. It listens for pull requests closed against `main`, and the build job runs only when the pull request was merged. It checks out the merge commit, runs JVM unit tests, assembles a debug APK and uploads the artifact. Feature-branch pushes and pre-merge pull-request updates do not run Android CI by design; this saves runner usage but removes the pre-merge CI gate.
 
 ## Decision review checklist
 
@@ -99,3 +99,8 @@ Before accepting a technical decision, record:
 **Status:** Initial implementation
 
 Use Android's `LauncherApps` API to discover up to four enabled dynamic, manifest or pinned shortcuts for the app being long-pressed. Show them ahead of WENOVA's existing favourite, App info and uninstall actions, and launch the selected `ShortcutInfo` directly. Query only while the menu is open; keep discovery on-device, permission-free and best-effort because Android may restrict access until WENOVA is the active Home app. Apps without available shortcuts retain the original menu behavior.
+
+### DEC-017 — LightOS-inspired experience belongs to Minimal
+**Status:** Accepted; implemented direction
+
+The LightOS-inspired text-first experience is the design direction for the existing Minimal mode. WENOVA retains exactly four modes: Minimal, Flow, Retro and Smart. Do not add a fifth LightOS mode or duplicate app/favourite state. Reuse the shared catalogue, search and preferences, and keep device/accessibility validation separate from implementation status.

@@ -6,7 +6,7 @@
 <p align="center"><strong>A customizable native Android launcher combining minimalism, fast app discovery, retro interaction and useful intelligence.</strong></p>
 <p align="center"><em>Your phone. Your experience.</em></p>
 
-> **Project status:** Early, installable Android launcher foundation. Four distinct modes, a configurable Smart dashboard, local reminders/focus, native Android widget hosting, media-session controls, and local settings backup/restore are implemented at an initial level. Physical-device validation and release hardening remain outstanding.
+> **Project status:** Installable native Android launcher with four implemented presentation modes (Minimal, Flow, Retro and Smart) and shared app discovery, favourites, settings, profiles and backup/restore. Core functionality is present at an initial level; comprehensive device/accessibility validation and release hardening remain outstanding.
 
 ## The idea
 
@@ -30,11 +30,11 @@ The current Android app includes:
 - App icon and label display, plus app launching.
 - Four presentation modes with a deliberately quiet shared header; Minimal keeps the focus on favourites, Flow on app discovery, Retro on T9 search and Smart on useful daily information.
 - A single Settings entry keeps mode selection, appearance, profiles, widgets, media controls and backup out of the everyday home surface.
-- Retro is being redesigned as a feature-phone experience: an upper display changes between Home, Menu, app lists and T9 results while a fixed D-pad, numeric keypad and MENU / OK / BACK controls remain visible below.
+- Retro provides a feature-phone experience: an upper display changes between Home, Menu, app lists and T9 results while a fixed keypad/control deck remains visible below. It includes T9 search, explicit result selection, contextual app actions and persistent long-press shortcuts on digits 1–9.
 - Adaptive app grid and vertical list views, with a compact alphabet rail that preserves the full-width app catalogue on narrow screens. Retro keypad buttons use bounded responsive heights rather than expanding to fill unused screen space.
 - Local search by app label and package name, ranked by exact match, label prefix, word prefix, package prefix and substring relevance; includes an accessible search label and keyboard Search action.
 - Flow keeps app discovery direct, without extra explanatory copy; Retro keypad spacing adapts to shorter displays.
-- Experimental Retro mode with an offline T9 keypad for app-label prefix matching.
+- Retro mode with an offline T9 keypad for app-label prefix matching and explicit result selection.
 - Smart dashboard with live time/date, battery status, favourite-app shortcuts, an optional read-only calendar card, a local reminders card, an offline focus timer and an optional city-based weather card; visibility and ordering are customizable and persisted locally. Weather is opt-in, uses Open-Meteo and does not request device location. Calendar access is requested only when the user enables that card.
 - A–Z rail that jumps to the first matching app initial.
 - Native Android widget host: browse installed widget providers, complete Android binding/configuration flows, display interactive widgets and remove them from the WIDGETS panel. Widget instances remain local to this device.
@@ -66,7 +66,7 @@ Retro now includes persistent long-press number shortcuts (1–9), contextual ap
 
 See [Android development setup](docs/ANDROID_SETUP.md) for requirements, Android Studio setup, Home selection and device validation.
 
-The GitHub Actions workflow runs on pull requests and pushes to `main` (including merges). It runs JVM unit tests, assembles `app-debug.apk`, and uploads it as the `wenova-debug-apk` artifact. The debug APK is for testing and is not a release-ready Play Store package.
+The GitHub Actions workflow runs only after a pull request targeting `main` is closed as merged. It runs JVM unit tests, assembles `app-debug.apk`, and uploads it as the `wenova-debug-apk` artifact. There are intentionally no pre-merge Android CI checks. The debug APK is for testing and is not a release-ready Play Store package.
 
 ## Product principles
 
@@ -87,6 +87,7 @@ The GitHub Actions workflow runs on pull requests and pushes to `main` (includin
 | [Architecture](docs/ARCHITECTURE.md) | Current code structure and target architecture |
 | [Design system](docs/DESIGN_SYSTEM.md) | Visual language, mode concepts, motion and accessibility |
 | [Roadmap](docs/ROADMAP.md) | Milestones, priorities and definition of done |
+| [Implementation status](docs/IMPLEMENTATION_STATUS.md) | Consolidated implemented features, remaining work, validation and release gates |
 | [Technical decisions](docs/DECISIONS.md) | Accepted choices, trade-offs and open questions |
 | [App drawer](docs/APP_DRAWER.md) | Implemented app discovery and navigation behavior |
 | [Android setup](docs/ANDROID_SETUP.md) | Build, install and device validation |
@@ -99,4 +100,8 @@ The repository's project license has not yet been selected. Until a license is a
 
 ## Responsive layouts
 
-WENOVA adapts its home surface to compact phones, standard phones and wider displays. The shared header stays intentionally compact with a single Settings entry; mode selection and secondary tools live inside Settings. Content gutters and app-grid sizing adapt to available width; Minimal favourites use adaptive columns rather than a fixed three-column layout. The app library continues to use adaptive grid cells and a scrollable list option. Dialogs use Material 3's bounded dialog sizing. Physical validation is still required for landscape, split-screen, foldables and Android font scaling.
+WENOVA adapts its home surface to compact phones, standard phones and wider displays. The shared header stays intentionally compact with a single Settings entry; mode selection and secondary tools live inside Settings. Content gutters and app-grid sizing adapt to available width; Minimal home favourites use a text-first vertical list; its optional app-library grid remains adaptive rather than fixed to three columns. The app library continues to use adaptive grid cells and a scrollable list option. Dialogs use Material 3's bounded dialog sizing. Physical validation is still required for landscape, split-screen, foldables and Android font scaling.
+
+## Four-mode status
+
+All four modes have initial runtime implementations. LightOS-inspired design applies to Minimal only; it is not a fifth mode. The [implementation status](docs/IMPLEMENTATION_STATUS.md) separates implemented behavior from optional enhancements and validation that still requires real Android devices.
