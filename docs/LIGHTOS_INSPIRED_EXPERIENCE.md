@@ -17,7 +17,7 @@ WENOVA will remain a full Android launcher. It will not attempt to become a Ligh
 
 - A quiet home screen with a strong clock and a small number of useful entry points.
 - Text-led navigation instead of a dense wall of colourful app icons.
-- Immediate search that helps users get to an app, contact or supported launcher destination.
+- Immediate search that helps users get to an installed app or supported WENOVA destination.
 - A deliberately organised favourites list.
 - A predictable, alphabetically browsable app library.
 - Consistent back, home and selection behaviour.
@@ -156,14 +156,14 @@ This is a layout specification, not a screenshot or exact pixel measurement.
 
 ```text
 ┌──────────────────────────────────┐
-│ SATURDAY, 19 DECEMBER       9:41 │
+│ SATURDAY, 19 DECEMBER            │
 │                                  │
 │ 09:41                            │
 │                                  │
 │ ──────────────────────────────── │
 │                                  │
 │ Search                           │
-│ [ Find apps, contacts…        ]  │
+│ [ Find apps…                   ] │
 │                                  │
 │ FAVOURITES                       │
 │                                  │
