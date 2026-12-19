@@ -1,6 +1,6 @@
 # WENOVA implementation status
 
-Last reconciled: 2026-12-19
+Last reconciled: 2026-12-20
 
 This is the consolidated source of truth for what is implemented, what remains code work, and what requires an external device/account/product decision. A merged code change is not the same as physical-device validation.
 
