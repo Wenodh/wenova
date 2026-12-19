@@ -1,26 +1,22 @@
 package com.wenodh.wenova
 
-import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import com.wenodh.wenova.data.LauncherPreferences
+import com.wenodh.wenova.data.ThemeMode
 
 class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme(
-                colorScheme = darkColorScheme(
-                    primary = Color(0xFFA8EE65),
-                    onPrimary = Color(0xFF172018),
-                    background = Color(0xFF0C1115),
-                    surface = Color(0xFF172128),
-                    onSurface = Color(0xFFF3F6F2),
-                    secondary = Color(0xFF8DBD72)
-                )
-            ) { HomeScreen() }
+            val preferences = remember { LauncherPreferences(applicationContext) }
+            val themeMode by preferences.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
+            WenovaTheme(themeMode = themeMode) {
+                HomeScreen()
+            }
         }
     }
 }

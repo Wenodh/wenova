@@ -44,6 +44,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.*
@@ -83,6 +84,7 @@ fun HomeScreen() {
     val favorites by preferences.favorites.collectAsState(initial = emptySet())
     val favoriteOrder by preferences.favoriteOrder.collectAsState(initial = emptyList())
     val mode by preferences.mode.collectAsState(initial = LauncherMode.FLOW)
+    val themeMode by preferences.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
     val gridView by preferences.gridView.collectAsState(initial = true)
     val appSortMode by preferences.appSortMode.collectAsState(initial = AppSortMode.NAME_ASC)
     val appOrder by preferences.appOrder.collectAsState(initial = emptyList())
@@ -105,6 +107,7 @@ fun HomeScreen() {
     var showAllApps by rememberSaveable { mutableStateOf(false) }
     var showFavoriteManager by rememberSaveable { mutableStateOf(false) }
     var showMinimalSettings by rememberSaveable { mutableStateOf(false) }
+    var showAppearanceSettings by rememberSaveable { mutableStateOf(false) }
     var showAppSortDialog by rememberSaveable { mutableStateOf(false) }
     var showAppOrderManager by rememberSaveable { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
@@ -246,6 +249,9 @@ fun HomeScreen() {
                 )
             }
             if (mode == LauncherMode.MINIMAL) TextButton(onClick = { showMinimalSettings = true }) { Text("STYLE") }
+            IconButton(onClick = { showAppearanceSettings = true }) {
+                Icon(Icons.Filled.Settings, contentDescription = "Appearance settings")
+            }
             TextButton(onClick = {
                 val nextMode = when (mode) {
                     LauncherMode.FLOW -> LauncherMode.MINIMAL
@@ -443,6 +449,13 @@ fun HomeScreen() {
         }
         Spacer(Modifier.height(12.dp))
     }
+    if (showAppearanceSettings) {
+        ThemeSettingsDialog(
+            selected = themeMode,
+            onSelect = { selected -> scope.launch { preferences.setThemeMode(selected) } },
+            onDismiss = { showAppearanceSettings = false }
+        )
+    }
     if (showMinimalSettings) {
         MinimalCustomizationDialog(
             iconSize = minimalIconSize, compact = minimalCompact, showLabels = minimalShowLabels,
@@ -487,6 +500,50 @@ fun HomeScreen() {
 }
 
 
+
+@Composable
+private fun ThemeSettingsDialog(
+    selected: ThemeMode,
+    onSelect: (ThemeMode) -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Appearance") },
+        text = {
+            Column(
+                modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf(
+                    Triple(
+                        ThemeMode.SYSTEM,
+                        "Follow device",
+                        "Use Android wallpaper colors when available and follow your device's light or dark setting."
+                    ),
+                    Triple(ThemeMode.LIGHT, "Light", "Use WENOVA's light color palette."),
+                    Triple(ThemeMode.DARK, "Dark", "Use WENOVA's dark color palette.")
+                ).forEach { (theme, label, description) ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clickable { onSelect(theme) },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = selected == theme, onClick = { onSelect(theme) })
+                        Column(Modifier.weight(1f)) {
+                            Text(label, style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                description,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f)
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } }
+    )
+}
 
 @Composable
 private fun AppSortDialog(

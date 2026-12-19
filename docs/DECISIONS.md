@@ -49,6 +49,11 @@ Preferences DataStore is used for favourites, mode and grid/list preference. Roo
 
 Keep first-pass Minimal customization local and lightweight: icon size, compact spacing and label visibility plus two optional vertical gestures. Persist settings with Preferences DataStore. Limit gesture recognition to the collapsed Minimal home surface to avoid competing with app-list scrolling. Revisit gesture affordances after physical-device testing.
 
+### DEC-014 — System-aware appearance
+**Status:** Implemented (initial)
+
+Default to **Follow device**. On Android 12 and newer, use the platform's wallpaper-derived dynamic color palette and follow the system light/dark setting. Offer explicit Light and Dark WENOVA brand palettes for users who prefer a fixed appearance. Persist the selection locally in Preferences DataStore. Do not add a network dependency or request permissions for appearance.
+
 ## Open decisions
 
 ### DEC-009 — Weather provider

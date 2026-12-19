@@ -15,7 +15,7 @@ WENOVA is currently a single-module Kotlin Android application using Jetpack Com
 | App launch | PackageManager launch intent from the Home UI |
 | Package changes | BroadcastReceiver registered for the Home screen lifecycle |
 | Preferences | `data/LauncherPreferences` using Preferences DataStore |
-| Persisted values | Favourite package names/order, app sort mode/custom app order, launcher mode, app drawer grid/list choice, Minimal appearance/gesture settings, Smart dashboard card visibility/order (including opt-in calendar, local reminders, focus sessions and city-based weather) |
+| Persisted values | Favourite package names/order, app sort mode/custom app order, launcher mode, app drawer grid/list choice, Minimal appearance/gesture settings, system/light/dark theme preference, Smart dashboard card visibility/order (including opt-in calendar, local reminders, focus sessions and city-based weather) |
 | UI toolkit | Jetpack Compose and Material 3 |
 | Tests | JVM unit tests for app matching, favourites ordering and ranked T9/app sorting |
 | CI | GitHub Actions on pushes to `main`; unit tests, debug APK assembly and artifact upload |
@@ -26,6 +26,7 @@ The current app does not yet use separate Gradle modules, a ViewModel/repository
 
 - Kotlin and Android SDK.
 - Jetpack Compose for custom launcher surfaces.
+- Material 3 dynamic color APIs on Android 12+ when the user follows system appearance; brand palettes provide the fallback and forced Light/Dark modes.
 - Native Android APIs for HOME integration, package discovery, app launching, widget hosting and media sessions.
 - DataStore for simple preferences.
 - Room only when structured local data and queries justify a database.
@@ -68,13 +69,13 @@ These are proposed logical boundaries; they do not all need to become separate G
 Currently implemented:
 - **InstalledApp:** package name and display label.
 - **LauncherMode:** Minimal, Flow, Retro and Smart.
+- **ThemeMode:** System, Light or Dark appearance preference; System uses Android dynamic colors on Android 12+ and brand palettes on older versions.
 
 Planned domain concepts:
 - **Favourite:** package identifier plus user-defined ordering, persisted as a compact package-name sequence in Preferences DataStore.
 - **App ordering:** installed package identifiers in a user-defined sequence, with alphabetical fallback for newly installed apps.
 - **DashboardCard:** the Smart dashboard uses stable IDs (`day`, `battery`, `favorites`, optional `calendar`, `reminders` and `focus`) and persists visible-card order in Preferences DataStore; rendering remains in the Home UI for the MVP.
 - **Profile:** named presentation configuration and active mode.
-- **Theme:** color, typography, icon and spacing configuration.
 
 Do not persist transient Android objects such as Activity, Context, Drawable or Intent instances. Persist stable identifiers and reconstruct platform objects when needed.
 
@@ -96,7 +97,7 @@ Package changes are observed while the Home screen is active and trigger a catal
 
 | Data | Current or target storage |
 |---|---|
-| Mode, grid/list choice and simple preferences | DataStore — implemented |
+| Mode, grid/list choice, appearance mode and simple preferences | DataStore — implemented |
 | Favourite package names | DataStore — implemented |
 | Favourite ordering | Preferences DataStore — implemented; accessible move controls in Minimal mode |
 | App sort mode and custom app ordering | Preferences DataStore — implemented for Flow and the app drawer |

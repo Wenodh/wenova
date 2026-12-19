@@ -42,7 +42,8 @@ The exact settings screen can vary by Android version and device manufacturer.
 - Local search by app label and package name.
 - A–Z navigation rail for visible app initials.
 - Long-press actions for favourite toggle, Android App info and system uninstall request.
-- Preferences DataStore persistence for favourites, mode, grid/list choice, Minimal icon size/spacing/labels and swipe gesture toggles, plus Smart dashboard card visibility/order, local reminders, offline focus sessions and the optional city-based weather card.
+- Preferences DataStore persistence for favourites, mode, System/Light/Dark appearance, grid/list choice, Minimal icon size/spacing/labels and swipe gesture toggles, plus Smart dashboard card visibility/order, local reminders, offline focus sessions and the optional city-based weather card.
+- Material You wallpaper-derived colors on Android 12+ when Follow device is selected; forced Light and Dark brand palettes are also available from the global Appearance control.
 - Package-added, package-removed, package-replaced and package-changed refresh handling while the Home screen is active.
 - JVM unit tests and a GitHub Actions debug APK build workflow.
 - Initial large-text support: long settings dialogs scroll, app-grid labels wrap without a fixed line limit, the A–Z rail uses larger touch targets with spoken labels, and focus presets can scroll horizontally.
@@ -76,6 +77,8 @@ The generated debug APK is suitable for development testing, not production dist
 
 - [ ] Install the debug APK on the Nothing Phone (2).
 - [ ] Set WENOVA as the default Home app and verify Home navigation.
+- [ ] Verify Follow device changes with Android's light/dark setting and wallpaper palette on Android 12+.
+- [ ] Force Light and Dark modes, restart WENOVA and confirm the selection persists and system-bar icons remain readable.
 - [ ] Verify app icons, labels and app launching.
 - [ ] Pin and unpin favourites; force-stop and reopen WENOVA.
 - [ ] In Minimal, manage favourites, move apps up/down, remove one and verify the saved order after restart.
