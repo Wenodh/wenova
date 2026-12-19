@@ -9,6 +9,7 @@ WENOVA's app drawer makes a large installed-app collection quick to scan without
 - **Search:** matches app labels and package names, ignoring case and trimming surrounding whitespace.
 - **Alphabet rail:** tap a visible A–Z initial to jump to the first matching app.
 - **Favourite toggle:** pin or unpin an app from the list; the same favourite state is used by Minimal mode.
+- **Favourite order:** Minimal's Manage dialog provides accessible Move up/Move down controls and Remove actions; order is saved locally and also used by Smart quick launch.
 - **Long press:** opens app actions:
   - Add to favourites or remove from favourites.
   - App info, using Android's application-details settings screen.
@@ -18,7 +19,7 @@ WENOVA's app drawer makes a large installed-app collection quick to scan without
 
 The selected grid/list layout is stored in Preferences DataStore under `app_drawer_grid_view`. Grid view is the default when no value has been saved. The preference is shared between Flow and Minimal's All apps view.
 
-Favourites and the selected Minimal/Flow mode are also stored locally using Preferences DataStore.
+Favourite package names, their custom order and the selected launcher mode are stored locally using Preferences DataStore.
 
 ## Package catalogue refresh
 
