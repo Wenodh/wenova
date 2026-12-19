@@ -9,7 +9,7 @@ WENOVA is currently a single-module Kotlin Android application using Jetpack Com
 | Area | Current implementation |
 |---|---|
 | Android entry point | `MainActivity`, declared for HOME/DEFAULT and regular LAUNCHER intents |
-| Home UI | `HomeScreen` composable; Minimal now has a locale-aware clock/date, text-first favourites, a quiet search row and a list-first app library |
+| Home UI | `HomeScreen` composable; Minimal now has a locale-aware clock/date, text-first favourites, a quiet search row and a list-first app library; Retro keeps Up/Down/Left/Right/OK in one equal-width horizontal row above the numeric keypad |
 | App discovery | `data/AppCatalog`, using PackageManager launcher-activity queries |
 | App model | `data/InstalledApp`, package name and display label |
 | App launch | PackageManager launch intent from the Home UI |
