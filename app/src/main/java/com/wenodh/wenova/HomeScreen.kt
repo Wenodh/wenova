@@ -9,6 +9,7 @@ import android.os.BatteryManager
 import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
+import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -43,14 +44,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusable
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.nativeKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import com.wenodh.wenova.data.*
@@ -74,6 +81,7 @@ fun HomeScreen() {
     val swipeUpToApps by preferences.swipeUpToApps.collectAsState(initial = true)
     val swipeDownToSearch by preferences.swipeDownToSearch.collectAsState(initial = true)
     val searchFocusRequester = remember { FocusRequester() }
+    val retroFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()
     var apps by remember { mutableStateOf<List<InstalledApp>>(emptyList()) }
@@ -89,6 +97,7 @@ fun HomeScreen() {
         loading = false
     }
     LaunchedEffect(Unit) { refreshApps() }
+    LaunchedEffect(mode) { if (mode == LauncherMode.RETRO) retroFocusRequester.requestFocus() }
 
     DisposableEffect(context) {
         val filter = android.content.IntentFilter().apply {
@@ -162,6 +171,31 @@ fun HomeScreen() {
 
     Column(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+            .focusRequester(retroFocusRequester)
+            .focusable(enabled = mode == LauncherMode.RETRO)
+            .onPreviewKeyEvent { event ->
+                if (mode != LauncherMode.RETRO || event.type != KeyEventType.KeyDown) false
+                else {
+                    val code = event.nativeKeyEvent.keyCode
+                    when (code) {
+                        in AndroidKeyEvent.KEYCODE_0..AndroidKeyEvent.KEYCODE_9 -> {
+                            if (t9Query.length < 16) t9Query += (code - AndroidKeyEvent.KEYCODE_0).toString()
+                            true
+                        }
+                        in AndroidKeyEvent.KEYCODE_NUMPAD_0..AndroidKeyEvent.KEYCODE_NUMPAD_9 -> {
+                            if (t9Query.length < 16) t9Query += (code - AndroidKeyEvent.KEYCODE_NUMPAD_0).toString()
+                            true
+                        }
+                        AndroidKeyEvent.KEYCODE_DEL -> { if (t9Query.isNotEmpty()) t9Query = t9Query.dropLast(1); true }
+                        AndroidKeyEvent.KEYCODE_FORWARD_DEL, AndroidKeyEvent.KEYCODE_ESCAPE -> { t9Query = ""; true }
+                        AndroidKeyEvent.KEYCODE_ENTER, AndroidKeyEvent.KEYCODE_NUMPAD_ENTER -> {
+                            t9Apps.firstOrNull()?.let(::launchApp)
+                            true
+                        }
+                        else -> false
+                    }
+                }
+            }
             .windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 20.dp)
             .pointerInput(mode, showAllApps, swipeUpToApps, swipeDownToSearch) {
                 if (mode == LauncherMode.MINIMAL && !showAllApps) {
@@ -217,14 +251,33 @@ fun HomeScreen() {
 
         if (mode == LauncherMode.RETRO) {
             Spacer(Modifier.height(14.dp))
-            Text("RETRO SEARCH", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-            Text(if (t9Query.isEmpty()) "Tap the keypad to find an app" else "T9 · $t9Query", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
-            Spacer(Modifier.height(8.dp))
-            T9Keypad(
-                onDigit = { digit -> if (t9Query.length < 16) t9Query += digit },
-                onBackspace = { if (t9Query.isNotEmpty()) t9Query = t9Query.dropLast(1) },
-                onClear = { t9Query = "" }
-            )
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                    Text("RETRO SEARCH", style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary, letterSpacing = 2.sp)
+                    Spacer(Modifier.height(8.dp))
+                    Text(t9Query.ifEmpty { "— — — —" },
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            fontFamily = FontFamily.Monospace, letterSpacing = 3.sp
+                        ), color = MaterialTheme.colorScheme.onSurface)
+                    Text(
+                        if (t9Query.isEmpty()) "Tap a key or use your keyboard"
+                        else "T9 · ${t9Query.length} digits · Enter to open first result",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f)
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    T9Keypad(
+                        onDigit = { digit -> if (t9Query.length < 16) t9Query += digit },
+                        onBackspace = { if (t9Query.isNotEmpty()) t9Query = t9Query.dropLast(1) },
+                        onClear = { t9Query = "" }
+                    )
+                }
+            }
         }
 
         if (mode == LauncherMode.SMART) {
@@ -538,7 +591,7 @@ private fun T9Keypad(
         keys.forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { (digit, letters) ->
-                    OutlinedButton(
+                    FilledTonalButton(
                         onClick = {
                             when (digit) {
                                 "*" -> onClear()
@@ -546,11 +599,12 @@ private fun T9Keypad(
                                 else -> onDigit(digit)
                             }
                         },
-                        modifier = Modifier.weight(1f).height(48.dp),
+                        modifier = Modifier.weight(1f).height(54.dp),
+                        shape = RoundedCornerShape(12.dp),
                         contentPadding = PaddingValues(2.dp)
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(digit, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text(digit, style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace), fontWeight = FontWeight.Bold)
                             if (letters.isNotEmpty()) Text(letters, style = MaterialTheme.typography.labelSmall)
                         }
                     }
