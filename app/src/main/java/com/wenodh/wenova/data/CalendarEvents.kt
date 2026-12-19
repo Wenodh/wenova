@@ -14,18 +14,18 @@ data class CalendarEvent(
     val allDay: Boolean,
     val location: String
 ) {
-    fun displayTime(zoneId: ZoneId = ZoneId.systemDefault()): String {
+    fun displayTime(zoneId: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault()): String {
         val start = Instant.ofEpochMilli(beginMillis).atZone(zoneId)
         if (allDay) {
-            return "All day · " + start.format(DateTimeFormatter.ofPattern("EEE, d MMM", Locale.getDefault()))
+            return "All day · " + start.format(DateTimeFormatter.ofPattern("EEE, d MMM", locale))
         }
         val end = Instant.ofEpochMilli(endMillis).atZone(zoneId)
-        val day = start.format(DateTimeFormatter.ofPattern("EEE, d MMM", Locale.getDefault()))
-        val startTime = start.format(DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault()))
+        val day = start.format(DateTimeFormatter.ofPattern("EEE, d MMM", locale))
+        val startTime = start.format(DateTimeFormatter.ofPattern("h:mm a", locale))
         val endTime = if (start.toLocalDate() == end.toLocalDate()) {
-            end.format(DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault()))
+            end.format(DateTimeFormatter.ofPattern("h:mm a", locale))
         } else {
-            end.format(DateTimeFormatter.ofPattern("EEE, d MMM · h:mm a", Locale.getDefault()))
+            end.format(DateTimeFormatter.ofPattern("EEE, d MMM · h:mm a", locale))
         }
         return "$day · $startTime – $endTime"
     }
