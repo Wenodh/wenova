@@ -73,6 +73,7 @@ fun HomeScreen() {
 
     Column(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+            .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(horizontal = 20.dp)
     ) {
         Spacer(Modifier.height(28.dp))
@@ -125,12 +126,12 @@ fun HomeScreen() {
 
         if (loading) {
             Text("Loading apps…", Modifier.padding(top = 20.dp))
+        } else if (mode == LauncherMode.MINIMAL && query.isBlank() && !showAllApps) {
+            Spacer(Modifier.height(4.dp))
+            Text("Pin apps with the star, or open All apps to browse.")
         } else if (visibleApps.isEmpty()) {
             Text(if (query.isNotBlank()) "No apps match “$query”." else "No launchable apps found.",
                 Modifier.padding(top = 20.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
-        } else if (mode == LauncherMode.MINIMAL && query.isBlank() && !showAllApps) {
-            Spacer(Modifier.height(4.dp))
-            Text("Switch to Flow or open All apps to browse your apps.")
         } else {
             LazyColumn(
                 modifier = Modifier.weight(1f),
