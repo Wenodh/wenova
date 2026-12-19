@@ -70,7 +70,7 @@ The generated debug APK is suitable for development testing, not production dist
 - Package broadcasts are observed only while the Home screen is composed. The catalogue is also loaded when the screen starts.
 - The app catalogue currently deduplicates launchable activities by package name, so apps with multiple launcher activities appear once.
 - The alphabet rail supports tap-to-jump, not draggable fast scrolling.
-- Retro/T9 has an initial keypad; Smart has configurable date/time, battery and favourite-app cards plus an optional read-only calendar card and local reminders. Card visibility/order and reminder state persist locally. Android widgets, media controls, icon packs and named profiles remain unimplemented. Backup/restore is implemented in its first version. Weather is optional, manually configured and network-backed.
+- Retro/T9 has an initial keypad; Smart has configurable date/time, battery and favourite-app cards plus an optional read-only calendar card and local reminders. Card visibility/order and reminder state persist locally. Native Android widget hosting and initial media-session controls are implemented; icon packs and named profiles remain unimplemented. Media controls require explicit Android Notification access. Backup/restore is implemented in its first version. Weather is optional, manually configured and network-backed.
 - Core launcher features do not require network access. The optional Smart Calendar card requests READ_CALENDAR only after the user enables it; it reads on-device events and does not upload them.
 - The optional Weather card uses Open-Meteo after the user enables it and enters a city. The city name is sent to Open-Meteo for geocoding; WENOVA does not request or access device location. Weather requires internet and is unavailable offline.
 - Physical-device, accessibility and OEM-specific behavior still require validation.
@@ -96,6 +96,10 @@ The generated debug APK is suitable for development testing, not production dist
 - [ ] Start, pause, resume and reset each focus duration; verify countdown accuracy after backgrounding and force-stop/restart.
 - [ ] Verify reminder notification delivery and document reboot behavior on the Nothing Phone (2).
 - [ ] Enable Weather, enter a city, test refresh/city changes and confirm graceful offline/unknown-city states.
+- [ ] Open Media controls without notification access; verify the explanation and Android Notification access hand-off.
+- [ ] Enable WENOVA in Notification access, return to WENOVA and verify active media sessions are discovered.
+- [ ] Test play/pause, previous and next with at least two media apps; verify unsupported actions are disabled and metadata/state update on track changes.
+- [ ] Disable Notification access and verify WENOVA returns to the access explanation without crashing.
 - [ ] Switch between grid and list; confirm the choice survives restart.
 - [ ] Search by partial app labels and package names, including mixed case.
 - [ ] Install, update and uninstall an app while WENOVA is open; verify the catalogue refreshes.

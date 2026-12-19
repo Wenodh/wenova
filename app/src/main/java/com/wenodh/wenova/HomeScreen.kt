@@ -49,6 +49,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
@@ -120,6 +121,7 @@ fun HomeScreen() {
     var showMinimalSettings by rememberSaveable { mutableStateOf(false) }
     var showAppearanceSettings by rememberSaveable { mutableStateOf(false) }
     var showWidgets by rememberSaveable { mutableStateOf(false) }
+    var showMediaControls by rememberSaveable { mutableStateOf(false) }
     var showFirstRunSetup by rememberSaveable { mutableStateOf(false) }
     var firstRunMode by rememberSaveable { mutableStateOf(LauncherMode.FLOW.name) }
     var showAppSortDialog by rememberSaveable { mutableStateOf(false) }
@@ -326,6 +328,9 @@ fun HomeScreen() {
             }
             if (mode == LauncherMode.MINIMAL) {
                 TextButton(onClick = { showMinimalSettings = true }) { Text("STYLE") }
+            }
+            IconButton(onClick = { showMediaControls = true }) {
+                Icon(Icons.Filled.MusicNote, contentDescription = "Media controls")
             }
             TextButton(onClick = { showWidgets = true }) { Text("WIDGETS") }
             Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant) {
@@ -691,6 +696,9 @@ fun HomeScreen() {
     }
     if (showWidgets) {
         WidgetsDialog(onDismiss = { showWidgets = false })
+    }
+    if (showMediaControls) {
+        MediaControlsDialog(onDismiss = { showMediaControls = false })
     }
     if (pendingBackupRestore != null) {
         AlertDialog(
