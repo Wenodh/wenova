@@ -1,0 +1,39 @@
+package com.wenodh.wenova.data
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class LauncherProfileCodecTest {
+    private val profile = LauncherProfile(
+        id = "profile-1",
+        name = "Work",
+        mode = LauncherMode.FLOW,
+        themeMode = ThemeMode.DARK,
+        gridView = false,
+        appSortMode = AppSortMode.CUSTOM,
+        appOrder = listOf("com.example.mail", "com.example.calendar"),
+        favoriteOrder = listOf("com.example.mail"),
+        dashboardCards = listOf("day", "battery", "focus"),
+        minimalIconSize = 64,
+        minimalCompact = true,
+        minimalShowLabels = false,
+        swipeUpToApps = false,
+        swipeDownToSearch = true
+    )
+
+    @Test fun profileCodecRoundTripsPresentationSettings() {
+        assertEquals(listOf(profile), LauncherProfileCodec.decode(LauncherProfileCodec.encode(listOf(profile))))
+    }
+
+    @Test fun malformedProfileDataFallsBackToEmptyList() {
+        assertTrue(LauncherProfileCodec.decode("not-json").isEmpty())
+    }
+
+    @Test fun codecLimitsProfilesAndSanitizesPresentationValues() {
+        val profiles = (1..15).map { profile.copy(id = "id-$it", name = "Profile $it", minimalIconSize = 200) }
+        val decoded = LauncherProfileCodec.decode(LauncherProfileCodec.encode(profiles))
+        assertEquals(12, decoded.size)
+        assertEquals(72, decoded.first().minimalIconSize)
+    }
+}
