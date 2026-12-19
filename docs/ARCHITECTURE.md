@@ -143,3 +143,8 @@ Planned:
 The first LightOS-inspired runtime slice is implemented inside the existing `HomeScreen` rather than a new activity or mode. Minimal reuses the shared PackageManager catalogue, ranked search, favourite package/order flows, launch intents, contextual app actions, package-change receiver and DataStore preferences.
 
 Minimal's default app-library presentation is a text-only list. Its existing shared grid/list preference is interpreted so Minimal defaults to list while Flow retains its existing grid default. The optional Minimal grid continues to use the existing icon-size and compact-spacing preferences; app labels remain visible. This is a presentation change only; it does not change app discovery, package identity or stored favourite data.
+
+
+## Minimal search navigation behavior
+
+Minimal search results and the All apps catalogue start at the first result after a query, destination or list/grid presentation change. The empty-search-result state offers a visible recovery action. Clearing the query retains input focus and requests the software keyboard, reducing the steps needed to try another search. The app catalogue remains local and uses the existing shared ranking function.
