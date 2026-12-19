@@ -86,6 +86,7 @@ fun HomeScreen() {
     val appOrder by preferences.appOrder.collectAsState(initial = emptyList())
     val dashboardCards by preferences.dashboardCards.collectAsState(initial = DEFAULT_DASHBOARD_CARDS)
     val reminders by preferences.reminders.collectAsState(initial = emptyList())
+    val focusSession by preferences.focusSession.collectAsState(initial = FocusSession())
     val minimalIconSize by preferences.minimalIconSize.collectAsState(initial = 56)
     val minimalCompact by preferences.minimalCompact.collectAsState(initial = false)
     val minimalShowLabels by preferences.minimalShowLabels.collectAsState(initial = true)
@@ -295,7 +296,7 @@ fun HomeScreen() {
         }
 
         if (mode == LauncherMode.SMART) {
-            SmartDashboard(favoriteApps = favoriteApps, cards = dashboardCards, onCardsChanged = { cards -> scope.launch { preferences.setDashboardCards(cards) } }, reminders = reminders, onRemindersChanged = { items -> scope.launch { preferences.setReminders(items) } }, onLaunch = ::launchApp, modifier = Modifier.weight(1f))
+            SmartDashboard(favoriteApps = favoriteApps, cards = dashboardCards, onCardsChanged = { cards -> scope.launch { preferences.setDashboardCards(cards) } }, reminders = reminders, onRemindersChanged = { items -> scope.launch { preferences.setReminders(items) } }, focusSession = focusSession, onFocusSessionChanged = { session -> scope.launch { preferences.setFocusSession(session) } }, onLaunch = ::launchApp, modifier = Modifier.weight(1f))
         } else {
         if (mode == LauncherMode.MINIMAL && query.isBlank()) {
             Spacer(Modifier.height(24.dp))
@@ -716,12 +717,15 @@ private fun SmartDashboard(
     onCardsChanged: (List<String>) -> Unit,
     reminders: List<LocalReminder>,
     onRemindersChanged: (List<LocalReminder>) -> Unit,
+    focusSession: FocusSession,
+    onFocusSessionChanged: (FocusSession) -> Unit,
     onLaunch: (InstalledApp) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var now by remember { mutableStateOf(java.time.LocalDateTime.now()) }
+    var focusNowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var batteryPercent by remember { mutableStateOf<Int?>(null) }
     var charging by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
@@ -770,6 +774,19 @@ private fun SmartDashboard(
         if (notificationsAllowed) reminders.filterNot(LocalReminder::completed)
             .filter { it.dueAtMillis > System.currentTimeMillis() }
             .forEach { ReminderNotifications.schedule(context, it) }
+    }
+    LaunchedEffect(focusSession.endsAtMillis) {
+        if (focusSession.endsAtMillis != null) {
+            while (true) {
+                focusNowMillis = System.currentTimeMillis()
+                val remaining = remainingFocusMillis(focusSession, focusNowMillis)
+                if (remaining <= 0L) {
+                    onFocusSessionChanged(focusSession.copy(endsAtMillis = null, remainingMillis = 0L))
+                    break
+                }
+                delay(minOf(1_000L, remaining))
+            }
+        }
     }
     LaunchedEffect("calendar" in cards, calendarPermissionGranted) {
         if ("calendar" in cards && calendarPermissionGranted) {
@@ -871,6 +888,21 @@ private fun SmartDashboard(
                         }
                     }
                 }
+                "focus" -> FocusSessionCard(
+                    session = focusSession,
+                    nowMillis = focusNowMillis,
+                    onDurationSelected = { minutes -> onFocusSessionChanged(FocusSession(durationMinutes = minutes)) },
+                    onStart = {
+                        val remaining = remainingFocusMillis(focusSession, System.currentTimeMillis()).takeIf { it > 0L }
+                            ?: focusSession.durationMinutes * 60_000L
+                        onFocusSessionChanged(focusSession.copy(endsAtMillis = System.currentTimeMillis() + remaining, remainingMillis = remaining))
+                    },
+                    onPause = {
+                        val remaining = remainingFocusMillis(focusSession, System.currentTimeMillis())
+                        onFocusSessionChanged(focusSession.copy(endsAtMillis = null, remainingMillis = remaining))
+                    },
+                    onReset = { onFocusSessionChanged(FocusSession(durationMinutes = focusSession.durationMinutes)) }
+                )
                 "reminders" -> ReminderDashboardCard(
                     reminders = reminders,
                     onAdd = { editingReminder = null; reminderTitle = ""; reminderDelayMinutes = 60; showReminderDialog = true },
@@ -907,7 +939,7 @@ private fun SmartDashboard(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Choose cards and change their order.")
-                listOf("day" to "Date & time", "battery" to "Battery", "favorites" to "Favourite apps", "calendar" to "Calendar (optional)", "reminders" to "Reminders (local)").forEach { (id, label) ->
+                listOf("day" to "Date & time", "battery" to "Battery", "favorites" to "Favourite apps", "calendar" to "Calendar (optional)", "reminders" to "Reminders (local)", "focus" to "Focus session (offline)").forEach { (id, label) ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = id in cards, onCheckedChange = { checked ->
                             if (id == "calendar" && checked && !calendarPermissionGranted) {
