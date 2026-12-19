@@ -25,7 +25,7 @@ private val MinimalShowLabelsKey = booleanPreferencesKey("minimal_show_labels")
 private val SwipeUpToAppsKey = booleanPreferencesKey("minimal_swipe_up_to_apps")
 private val SwipeDownToSearchKey = booleanPreferencesKey("minimal_swipe_down_to_search")
 val DEFAULT_DASHBOARD_CARDS = listOf("day", "battery", "favorites")
-val SUPPORTED_DASHBOARD_CARDS = DEFAULT_DASHBOARD_CARDS + "calendar"
+val SUPPORTED_DASHBOARD_CARDS = DEFAULT_DASHBOARD_CARDS + listOf("calendar", "reminders")
 
 enum class LauncherMode { MINIMAL, FLOW, RETRO, SMART }
 enum class AppSortMode { NAME_ASC, NAME_DESC, CUSTOM }
