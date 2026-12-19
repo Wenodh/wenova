@@ -74,6 +74,8 @@ fun HomeScreen() {
     val favoriteOrder by preferences.favoriteOrder.collectAsState(initial = emptyList())
     val mode by preferences.mode.collectAsState(initial = LauncherMode.FLOW)
     val gridView by preferences.gridView.collectAsState(initial = true)
+    val appSortMode by preferences.appSortMode.collectAsState(initial = AppSortMode.NAME_ASC)
+    val appOrder by preferences.appOrder.collectAsState(initial = emptyList())
     val dashboardCards by preferences.dashboardCards.collectAsState(initial = DEFAULT_DASHBOARD_CARDS)
     val minimalIconSize by preferences.minimalIconSize.collectAsState(initial = 56)
     val minimalCompact by preferences.minimalCompact.collectAsState(initial = false)
@@ -90,6 +92,8 @@ fun HomeScreen() {
     var showAllApps by rememberSaveable { mutableStateOf(false) }
     var showFavoriteManager by rememberSaveable { mutableStateOf(false) }
     var showMinimalSettings by rememberSaveable { mutableStateOf(false) }
+    var showAppSortDialog by rememberSaveable { mutableStateOf(false) }
+    var showAppOrderManager by rememberSaveable { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
 
     suspend fun refreshApps() {
@@ -119,7 +123,8 @@ fun HomeScreen() {
         onDispose { runCatching { context.unregisterReceiver(receiver) } }
     }
 
-    val filteredApps = remember(apps, query) { apps.filter { it.matches(query) } }
+    val orderedApps = remember(apps, appSortMode, appOrder) { sortInstalledApps(apps, appSortMode, appOrder) }
+    val filteredApps = remember(orderedApps, query) { orderedApps.filter { it.matches(query) } }
     val t9Apps = remember(apps, t9Query) { T9Engine.filter(apps, t9Query) }
     val favoriteApps = remember(apps, favorites, favoriteOrder) {
         val orderedPackages = orderedFavoritePackages(favorites, favoriteOrder, apps.map { it.packageName })
@@ -333,6 +338,9 @@ fun HomeScreen() {
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
+                if (mode == LauncherMode.FLOW || (mode == LauncherMode.MINIMAL && showAllApps)) {
+                    TextButton(onClick = { showAppSortDialog = true }) { Text("SORT") }
+                }
                 TextButton(onClick = { scope.launch { preferences.setGridView(!gridView) } }) {
                     Text(if (gridView) "LIST VIEW" else "GRID VIEW")
                 }
@@ -434,6 +442,24 @@ fun HomeScreen() {
             onDismiss = { showMinimalSettings = false }
         )
     }
+    if (showAppSortDialog) {
+        AppSortDialog(
+            selected = appSortMode,
+            onSelect = { selected -> scope.launch { preferences.setAppSortMode(selected) } },
+            onManageCustomOrder = { showAppSortDialog = false; showAppOrderManager = true },
+            onDismiss = { showAppSortDialog = false }
+        )
+    }
+    if (showAppOrderManager) {
+        AppOrderManagerDialog(
+            apps = orderedApps,
+            onMove = { index, offset ->
+                val updated = moveItem(orderedApps.map { it.packageName }, index, offset)
+                scope.launch { preferences.setAppOrder(updated) }
+            },
+            onDismiss = { showAppOrderManager = false }
+        )
+    }
     if (showFavoriteManager) {
         FavoriteManagerDialog(
             apps = favoriteApps,
@@ -448,6 +474,66 @@ fun HomeScreen() {
 }
 
 
+
+@Composable
+private fun AppSortDialog(
+    selected: AppSortMode,
+    onSelect: (AppSortMode) -> Unit,
+    onManageCustomOrder: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Sort apps") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf(
+                    AppSortMode.NAME_ASC to "Name · A to Z",
+                    AppSortMode.NAME_DESC to "Name · Z to A",
+                    AppSortMode.CUSTOM to "Custom order"
+                ).forEach { (mode, label) ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = selected == mode, onClick = { onSelect(mode) })
+                        Text(label, Modifier.weight(1f))
+                    }
+                }
+                if (selected == AppSortMode.CUSTOM) {
+                    TextButton(onClick = onManageCustomOrder) { Text("MANAGE CUSTOM ORDER") }
+                    Text("Use Move up and Move down to arrange apps. New apps are added alphabetically at the end.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } }
+    )
+}
+
+@Composable
+private fun AppOrderManagerDialog(
+    apps: List<InstalledApp>,
+    onMove: (Int, Int) -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Custom app order") },
+        text = {
+            if (apps.isEmpty()) Text("No launchable apps found.")
+            else LazyColumn(Modifier.heightIn(max = 440.dp)) {
+                items(apps, key = InstalledApp::packageName) { app ->
+                    val index = apps.indexOfFirst { it.packageName == app.packageName }
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(app.label, Modifier.weight(1f), maxLines = 2, style = MaterialTheme.typography.bodyMedium)
+                        TextButton(enabled = index > 0, onClick = { onMove(index, -1) }) { Text("↑") }
+                        TextButton(enabled = index < apps.lastIndex, onClick = { onMove(index, 1) }) { Text("↓") }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } }
+    )
+}
 
 @Composable
 private fun MinimalCustomizationDialog(
