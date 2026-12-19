@@ -1893,3 +1893,7 @@ This follow-up slice improves the transition between the Minimal home, search an
 - Flow and Retro search behavior is intentionally unchanged.
 
 Validation still required: CI, keyboard/IME behavior on physical Android devices, TalkBack announcement order, large font scales and regression checks for all four modes.
+
+## Responsive clock and large text
+
+The Minimal clock now derives its base text size from the available window width and Android's configured font scale. It stays on one line in narrow windows and reduces its base size as system text scaling increases, while remaining large on standard and wide layouts. This is an initial layout safeguard, not a substitute for full device testing at 1.0×–2.0× font scales.
