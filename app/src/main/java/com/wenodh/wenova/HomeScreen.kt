@@ -14,6 +14,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
@@ -76,6 +77,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -111,7 +113,13 @@ fun HomeScreen() {
     val favoriteOrder by preferences.favoriteOrder.collectAsState(initial = emptyList())
     val mode by preferences.mode.collectAsState(initial = LauncherMode.FLOW)
     val themeMode by preferences.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
-    val activity = context as? android.app.Activity
+    val activity = remember(context) {
+        var current: Context? = context
+        while (current != null && current !is android.app.Activity && current is ContextWrapper) {
+            current = current.baseContext
+        }
+        current as? android.app.Activity
+    }
     val isLightAppearance = MaterialTheme.colorScheme.background.luminance() > 0.5f
 
     DisposableEffect(activity, mode) {
