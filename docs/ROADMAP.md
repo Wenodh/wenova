@@ -31,6 +31,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Adaptive app drawer grid.
 - [x] Alphabetical tap-to-jump navigation.
 - [x] Long-press app actions (favourite toggle, App info, uninstall request).
+- [x] Show and launch app-published Android shortcuts from the long-press menu when the system exposes them to WENOVA.
 - [x] Persist grid/list preference across restarts.
 - [x] Minimal-mode swipe-up to All apps and swipe-down to focus search, with independent local toggles.
 - [x] Initial accessibility and large-text improvements: scrollable settings dialogs, larger alphabet-rail targets and labels that can use additional lines.
@@ -106,6 +107,8 @@ A feature is complete only when:
 - Relevant physical-device behavior has been validated or clearly marked unverified.
 
 ## Next engineering tasks
+
+1. Validate app shortcuts on Nothing Phone (2) after setting WENOVA as the default launcher; compare apps with and without published shortcuts and confirm fallback actions remain available.
 
 1. Install the latest debug APK on the Nothing Phone (2) and validate first-run setup, mode selection and default Home settings hand-off.
 2. Validate Home selection, package broadcasts, Minimal customization/gestures and grid/list persistence on a physical device.
