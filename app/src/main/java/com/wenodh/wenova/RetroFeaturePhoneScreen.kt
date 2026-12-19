@@ -1,0 +1,410 @@
+package com.wenodh.wenova
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.wenodh.wenova.data.InstalledApp
+import com.wenodh.wenova.data.T9Engine
+import com.wenodh.wenova.data.rankAppSearch
+import kotlinx.coroutines.delay
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+
+private enum class RetroPage { HOME, MENU, ALL_APPS, FAVOURITES, RECENTS, SEARCH, SETTINGS }
+
+private val RetroDark = Color(0xFF101714)
+private val RetroDarkSurface = Color(0xFF1C2921)
+private val RetroDarkKey = Color(0xFF26362B)
+private val RetroDarkFocus = Color(0xFF344A39)
+private val RetroDarkAccent = Color(0xFFB9E8C0)
+private val RetroDarkText = Color(0xFFE5F5E7)
+private val RetroDarkMuted = Color(0xFFA7C9AE)
+private val RetroLight = Color(0xFFF1F5F0)
+private val RetroLightKey = Color(0xFFE1E9E0)
+private val RetroLightFocus = Color(0xFFCBDCCB)
+private val RetroLightAccent = Color(0xFF245533)
+private val RetroLightText = Color(0xFF17231A)
+private val RetroLightMuted = Color(0xFF526455)
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun RetroFeaturePhoneScreen(
+    apps: List<InstalledApp>,
+    favoriteApps: List<InstalledApp>,
+    loading: Boolean,
+    onLaunch: (InstalledApp) -> Unit,
+    onToggleFavorite: (InstalledApp) -> Unit,
+    onOpenSettings: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isLight = MaterialTheme.colorScheme.isLight
+    val background = if (isLight) RetroLight else RetroDark
+    val keyColor = if (isLight) RetroLightKey else RetroDarkKey
+    val focusedColor = if (isLight) RetroLightFocus else RetroDarkFocus
+    val accent = if (isLight) RetroLightAccent else RetroDarkAccent
+    val primaryText = if (isLight) RetroLightText else RetroDarkText
+    val mutedText = if (isLight) RetroLightMuted else RetroDarkMuted
+    var pageName by rememberSaveable { mutableStateOf(RetroPage.HOME.name) }
+    var selectedIndex by rememberSaveable { mutableIntStateOf(0) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var numericMode by rememberSaveable { mutableStateOf(false) }
+    var recentPackages by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var clock by remember { mutableStateOf(LocalDateTime.now()) }
+    val page = runCatching { RetroPage.valueOf(pageName) }.getOrDefault(RetroPage.HOME)
+    LaunchedEffect(Unit) {
+        while (true) {
+            clock = LocalDateTime.now()
+            delay(30_000)
+        }
+    }
+
+    val orderedApps = remember(apps) { apps.sortedBy { it.label.lowercase() } }
+    val searchResults = remember(apps, query, numericMode) {
+        if (numericMode) rankAppSearch(apps, query) else T9Engine.filter(apps, query)
+    }
+    val recents = remember(apps, recentPackages) {
+        val byPackage = apps.associateBy(InstalledApp::packageName)
+        recentPackages.mapNotNull(byPackage::get)
+    }
+    val pageItems = when (page) {
+        RetroPage.MENU -> listOf("All Apps", "Favourites", "Recent Apps", "Search", "Settings")
+        RetroPage.ALL_APPS -> orderedApps.map(InstalledApp::label)
+        RetroPage.FAVOURITES -> favoriteApps.map(InstalledApp::label)
+        RetroPage.RECENTS -> recents.map(InstalledApp::label)
+        RetroPage.SEARCH -> searchResults.map(InstalledApp::label)
+        RetroPage.SETTINGS -> listOf("Launcher Settings", "Help")
+        RetroPage.HOME -> emptyList()
+    }
+    val selectedApp = when (page) {
+        RetroPage.ALL_APPS -> orderedApps.getOrNull(selectedIndex)
+        RetroPage.FAVOURITES -> favoriteApps.getOrNull(selectedIndex)
+        RetroPage.RECENTS -> recents.getOrNull(selectedIndex)
+        RetroPage.SEARCH -> searchResults.getOrNull(selectedIndex)
+        else -> null
+    }
+
+    fun go(next: RetroPage) {
+        pageName = next.name
+        selectedIndex = 0
+        if (next != RetroPage.SEARCH) {
+            query = ""
+            numericMode = false
+        }
+    }
+    fun back() {
+        when (page) {
+            RetroPage.HOME -> Unit
+            RetroPage.MENU, RetroPage.SEARCH -> go(RetroPage.HOME)
+            else -> go(RetroPage.MENU)
+        }
+    }
+    fun enterSearch(digit: String) {
+        if (page != RetroPage.SEARCH) {
+            pageName = RetroPage.SEARCH.name
+            query = ""
+            numericMode = false
+            selectedIndex = 0
+        }
+        if (query.length < 24) query += digit
+        selectedIndex = 0
+    }
+    fun launchSelected(app: InstalledApp?) {
+        if (app != null) {
+            recentPackages = (listOf(app.packageName) + recentPackages.filterNot { it == app.packageName }).take(12)
+            onLaunch(app)
+        }
+    }
+    fun activate() {
+        when (page) {
+            RetroPage.HOME -> if (favoriteApps.isNotEmpty()) launchSelected(favoriteApps.first())
+            RetroPage.MENU -> when (selectedIndex) {
+                0 -> go(RetroPage.ALL_APPS)
+                1 -> go(RetroPage.FAVOURITES)
+                2 -> go(RetroPage.RECENTS)
+                3 -> go(RetroPage.SEARCH)
+                4 -> go(RetroPage.SETTINGS)
+            }
+            RetroPage.SETTINGS -> if (selectedIndex == 0) onOpenSettings()
+            RetroPage.SEARCH, RetroPage.ALL_APPS, RetroPage.FAVOURITES, RetroPage.RECENTS -> launchSelected(selectedApp)
+        }
+    }
+    fun moveSelection(delta: Int) {
+        val count = when (page) {
+            RetroPage.MENU -> 5
+            RetroPage.SETTINGS -> 2
+            RetroPage.ALL_APPS -> orderedApps.size
+            RetroPage.FAVOURITES -> favoriteApps.size
+            RetroPage.RECENTS -> recents.size
+            RetroPage.SEARCH -> searchResults.size
+            RetroPage.HOME -> favoriteApps.size
+        }
+        if (count > 0) selectedIndex = (selectedIndex + delta).coerceIn(0, count - 1)
+    }
+
+    Column(
+        modifier = modifier.fillMaxSize().background(background).padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Column(
+            modifier = Modifier.weight(0.46f).fillMaxWidth()
+                .background(if (isLight) Color.White else RetroDarkSurface, RoundedCornerShape(22.dp))
+                .padding(horizontal = 16.dp, vertical = 12.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("WENOVA", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 2.sp, color = accent, modifier = Modifier.weight(1f))
+                Text(clock.format(DateTimeFormatter.ofPattern("EEE, d MMM")),
+                    fontSize = 11.sp, color = mutedText, fontFamily = FontFamily.Monospace)
+            }
+            Spacer(Modifier.height(8.dp))
+            Column(
+                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                when (page) {
+                    RetroPage.HOME -> {
+                        Text(clock.format(DateTimeFormatter.ofPattern("HH:mm")),
+                            fontSize = 42.sp, lineHeight = 46.sp, fontWeight = FontWeight.Light,
+                            fontFamily = FontFamily.Monospace, color = primaryText)
+                        Text("READY", fontSize = 10.sp, letterSpacing = 2.sp,
+                            color = mutedText, fontFamily = FontFamily.Monospace)
+                        Text("FAVOURITES", fontSize = 10.sp, letterSpacing = 1.5.sp,
+                            color = accent, fontWeight = FontWeight.Bold)
+                        if (favoriteApps.isEmpty()) Text("Your favourite apps will appear here.",
+                            fontSize = 13.sp, color = mutedText)
+                        else favoriteApps.take(4).forEachIndexed { index, app ->
+                            RetroListRow(app.label, selectedIndex == index, "APP",
+                                onClick = { launchSelected(app) }, onLongClick = { onToggleFavorite(app) },
+                                accent = accent, primaryText = primaryText, mutedText = mutedText,
+                                focusedColor = focusedColor)
+                        }
+                    }
+                    RetroPage.MENU, RetroPage.SETTINGS -> {
+                        Text(if (page == RetroPage.MENU) "MAIN MENU" else "SETTINGS",
+                            fontSize = 19.sp, fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.Monospace, color = primaryText)
+                        pageItems.forEachIndexed { index, label ->
+                            RetroListRow(label, selectedIndex == index, "›",
+                                onClick = { selectedIndex = index; activate() }, accent = accent,
+                                primaryText = primaryText, mutedText = mutedText, focusedColor = focusedColor)
+                        }
+                    }
+                    RetroPage.ALL_APPS, RetroPage.FAVOURITES, RetroPage.RECENTS, RetroPage.SEARCH -> {
+                        Text(when (page) {
+                            RetroPage.ALL_APPS -> "ALL APPS"
+                            RetroPage.FAVOURITES -> "FAVOURITES"
+                            RetroPage.RECENTS -> "RECENT APPS"
+                            else -> if (numericMode) "NUMBER SEARCH" else "T9 SEARCH"
+                        }, fontSize = 17.sp, fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.Monospace, color = primaryText)
+                        if (page == RetroPage.SEARCH) {
+                            Text(query.ifBlank { "········" }, fontSize = 24.sp,
+                                letterSpacing = 3.sp, fontFamily = FontFamily.Monospace, color = accent)
+                            Text(if (query.isBlank()) "TYPE TO FIND AN APP" else "${pageItems.size} MATCHES",
+                                fontSize = 10.sp, color = mutedText, fontFamily = FontFamily.Monospace)
+                        }
+                        if (loading && page == RetroPage.ALL_APPS) Text("Loading apps…", color = mutedText)
+                        else if (pageItems.isEmpty()) {
+                            Text(when (page) {
+                                RetroPage.FAVOURITES -> "No favourites yet. Add apps from All Apps."
+                                RetroPage.RECENTS -> "Apps you open here will appear in Recent Apps."
+                                RetroPage.SEARCH -> "No apps found. Edit or clear the search."
+                                else -> "No apps available."
+                            }, color = mutedText, fontSize = 12.sp)
+                        } else pageItems.forEachIndexed { index, label ->
+                            val app = when (page) {
+                                RetroPage.ALL_APPS -> orderedApps.getOrNull(index)
+                                RetroPage.FAVOURITES -> favoriteApps.getOrNull(index)
+                                RetroPage.RECENTS -> recents.getOrNull(index)
+                                RetroPage.SEARCH -> searchResults.getOrNull(index)
+                                else -> null
+                            }
+                            RetroListRow(label, selectedIndex == index,
+                                if (favoriteApps.any { it.packageName == app?.packageName }) "★" else "APP",
+                                onClick = { selectedIndex = index; launchSelected(app) },
+                                onLongClick = { app?.let(onToggleFavorite) },
+                                accent = accent, primaryText = primaryText, mutedText = mutedText,
+                                focusedColor = focusedColor)
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(when (page) {
+                    RetroPage.HOME -> "MENU"
+                    RetroPage.MENU -> "SELECT"
+                    RetroPage.SETTINGS -> "OPTIONS"
+                    else -> if (page == RetroPage.SEARCH) "DELETE" else "OPTIONS"
+                }, color = mutedText, fontSize = 10.sp, fontFamily = FontFamily.Monospace,
+                    modifier = Modifier.weight(1f))
+                Text(when (page) {
+                    RetroPage.SEARCH -> if (selectedApp != null) "OPEN" else "OK"
+                    RetroPage.HOME -> "OPEN"
+                    else -> "SELECT"
+                }, color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                Text("BACK", color = mutedText, fontSize = 10.sp,
+                    fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+            }
+        }
+
+        Column(
+            modifier = Modifier.weight(0.54f).fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                RetroDirectionKey("↑", "Move up", keyColor, focusedColor, primaryText) { moveSelection(-1) }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                RetroDirectionKey("←", "Move left", keyColor, focusedColor, primaryText) { moveSelection(-1) }
+                Spacer(Modifier.width(8.dp))
+                RetroDirectionKey("OK", "Select", keyColor, focusedColor, accent,
+                    onClick = ::activate, emphasized = true)
+                Spacer(Modifier.width(8.dp))
+                RetroDirectionKey("→", "Move right", keyColor, focusedColor, primaryText) { moveSelection(1) }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                RetroDirectionKey("↓", "Move down", keyColor, focusedColor, primaryText) { moveSelection(1) }
+            }
+            Spacer(Modifier.height(2.dp))
+            val keypadRows = listOf(
+                listOf("1" to "", "2" to "ABC", "3" to "DEF"),
+                listOf("4" to "GHI", "5" to "JKL", "6" to "MNO"),
+                listOf("7" to "PQRS", "8" to "TUV", "9" to "WXYZ"),
+                listOf("*" to "DELETE", "0" to "SPACE", "#" to if (numericMode) "T9" else "123")
+            )
+            keypadRows.forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { (digit, letters) ->
+                        RetroNumericKey(digit, letters, keyColor, focusedColor, primaryText,
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                when (digit) {
+                                    "*" -> {
+                                        if (page != RetroPage.SEARCH) go(RetroPage.SEARCH)
+                                        if (query.isNotEmpty()) query = query.dropLast(1)
+                                    }
+                                    "0" -> if (page == RetroPage.SEARCH && !numericMode && query.length < 24) query += "0"
+                                    "#" -> { numericMode = !numericMode; selectedIndex = 0 }
+                                    else -> enterSearch(digit)
+                                }
+                            },
+                            onLongClick = { if (digit == "*") { query = ""; go(RetroPage.SEARCH) } })
+                    }
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                RetroSoftKey("MENU", keyColor, primaryText, Modifier.weight(1f)) { go(RetroPage.MENU) }
+                RetroSoftKey("OK", focusedColor, accent, Modifier.weight(1f), enabled = when (page) {
+                    RetroPage.SEARCH -> selectedApp != null
+                    RetroPage.ALL_APPS -> orderedApps.isNotEmpty()
+                    RetroPage.FAVOURITES -> favoriteApps.isNotEmpty()
+                    RetroPage.RECENTS -> recents.isNotEmpty()
+                    else -> true
+                }, onClick = ::activate)
+                RetroSoftKey("BACK", keyColor, primaryText, Modifier.weight(1f)) { back() }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RetroListRow(
+    label: String,
+    selected: Boolean,
+    detail: String,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit = {},
+    accent: Color,
+    primaryText: Color,
+    mutedText: Color,
+    focusedColor: Color
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().combinedClickable(role = Role.Button,
+            onClick = onClick, onLongClick = onLongClick),
+        shape = RoundedCornerShape(10.dp),
+        color = if (selected) focusedColor else Color.Transparent
+    ) {
+        Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(label, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                fontSize = 13.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                color = if (selected) accent else primaryText)
+            Text(detail, fontSize = 9.sp, color = mutedText, fontFamily = FontFamily.Monospace)
+        }
+    }
+}
+
+@Composable
+private fun RetroDirectionKey(
+    label: String, description: String, keyColor: Color, focusedColor: Color,
+    textColor: Color, emphasized: Boolean = false, onClick: () -> Unit
+) {
+    Surface(Modifier.size(width = 64.dp, height = 36.dp).clickable(role = Role.Button, onClick = onClick)
+        .semantics { contentDescription = description },
+        shape = RoundedCornerShape(10.dp), color = if (emphasized) focusedColor else keyColor) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(label, color = textColor, fontSize = if (emphasized) 12.sp else 16.sp,
+                fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun RetroNumericKey(
+    digit: String, letters: String, keyColor: Color, focusedColor: Color,
+    primaryText: Color, modifier: Modifier = Modifier, onClick: () -> Unit, onLongClick: () -> Unit
+) {
+    Surface(Modifier.then(modifier).heightIn(min = 48.dp).combinedClickable(
+        role = Role.Button, onClick = onClick, onLongClick = onLongClick
+    ).semantics { contentDescription = if (letters.isBlank()) digit else "$digit, $letters" },
+        shape = RoundedCornerShape(12.dp), color = if (digit == "5") focusedColor else keyColor) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Text(digit, fontSize = 19.sp, color = primaryText, fontWeight = FontWeight.SemiBold,
+                fontFamily = FontFamily.Monospace)
+            if (letters.isNotBlank()) Text(letters, fontSize = 8.sp, color = primaryText.copy(alpha = 0.72f),
+                letterSpacing = 1.sp, fontFamily = FontFamily.Monospace)
+        }
+    }
+}
+
+@Composable
+private fun RetroSoftKey(
+    label: String, keyColor: Color, textColor: Color, modifier: Modifier = Modifier,
+    enabled: Boolean = true, onClick: () -> Unit
+) {
+    Surface(Modifier.then(modifier).heightIn(min = 48.dp).clickable(
+        enabled = enabled, role = Role.Button, onClick = onClick
+    ).semantics { contentDescription = label },
+        shape = RoundedCornerShape(12.dp), color = keyColor, contentColor = textColor) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(label, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                letterSpacing = 1.sp, fontFamily = FontFamily.Monospace)
+        }
+    }
+}

@@ -321,6 +321,19 @@ fun HomeScreen() {
                 }
             }
     ) {
+        if (mode == LauncherMode.RETRO) {
+            RetroFeaturePhoneScreen(
+                apps = apps,
+                favoriteApps = favoriteApps,
+                loading = loading,
+                onLaunch = ::launchApp,
+                onToggleFavorite = { app ->
+                    scope.launch { preferences.toggleFavorite(app.packageName, favorites) }
+                },
+                onOpenSettings = { showLauncherSettings = true },
+                modifier = Modifier.weight(1f).fillMaxWidth()
+            )
+        } else {
         Spacer(Modifier.height(22.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -617,6 +630,7 @@ fun HomeScreen() {
         }
 
         Spacer(Modifier.height(12.dp))
+        }
     }
     if (showFirstRunSetup) {
         FirstRunSetupDialog(

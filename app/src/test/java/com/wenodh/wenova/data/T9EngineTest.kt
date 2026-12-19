@@ -7,24 +7,34 @@ import org.junit.Test
 
 class T9EngineTest {
     @Test fun encodesLettersUsingClassicT9Mapping() {
-        assertEquals("4663", T9Engine.encode("Good"))
+        assertEquals("4663", T9Engine.encode("Home"))
         assertEquals("74663", T9Engine.encode("Phone"))
-        assertEquals("936", T9Engine.encode("Wen"))
+        assertEquals("968", T9Engine.encode("You"))
     }
 
-    @Test fun matchesPrefixOfFullLabelAndIndividualWords() {
+    @Test fun encodesWordsWithZeroSeparators() {
+        assertEquals("46630277", T9Engine.encodeWords("Home Apps"))
+        assertEquals("9683068742", T9Engine.encodeWords("You Music"))
+    }
+
+    @Test fun matchesExactFullNameAndPrefixes() {
+        assertEquals(0, T9Engine.score("Home", "4663"))
+        assertEquals(1, T9Engine.score("Homescreen", "4663"))
+        assertEquals(2, T9Engine.score("My Home", "4663"))
         assertTrue(T9Engine.matches("Google Photos", "4664"))
         assertTrue(T9Engine.matches("Phone", "746"))
         assertFalse(T9Engine.matches("Google Photos", "999"))
     }
 
-    @Test fun ranksFullLabelThenWordThenSubstringMatches() {
-        val labels = listOf("XGoogle Photos", "My Google Photos", "Google Photos")
-        assertEquals(listOf("Google Photos", "My Google Photos", "XGoogle Photos"),
+    @Test fun ranksExactThenPrefixThenWordThenPartialMatches() {
+        val labels = listOf("XGoogle Photos", "My Google Photos", "Google Photos", "Google")
+        assertEquals(listOf("Google", "Google Photos", "My Google Photos", "XGoogle Photos"),
             T9Engine.filter(labels, "4664") { it })
-        assertEquals(0, T9Engine.score("Google Photos", "4664"))
-        assertEquals(1, T9Engine.score("My Google Photos", "4664"))
-        assertEquals(2, T9Engine.score("XGoogle Photos", "4664"))
+    }
+
+    @Test fun supportsZeroAsWordSeparator() {
+        assertTrue(T9Engine.matches("Home Apps", "466302"))
+        assertFalse(T9Engine.matches("Home Apps", "466300"))
     }
 
     @Test fun emptyQueryReturnsEveryItemInOriginalOrder() {

@@ -45,16 +45,19 @@ This document describes intended behavior and marks what is implemented today. A
 - Offers A–Z, Z–A and a locally persisted custom app order; the custom order manager provides accessible Move up/Move down controls.
 - Configurable density and additional gestures are planned.
 
-### Retro — initial implementation
+### Retro — feature-phone shell (first implementation phase)
 
-- Four-row touch keypad with 0–9, clear and backspace controls.
-- Live T9 matches update as digits are entered; a clearly labelled OPEN action launches the best match, and tapping any result launches it directly.
-- Physical keyboard Enter continues to launch the top match.
-- Offline T9 matching against installed-app labels, including individual words and substring matches.
-- Results rank full-label prefixes first, then word prefixes, then substring matches; ties are deterministic.
-- Physical keyboard supports number-row/numpad digits, Backspace, Escape/Delete to clear, and Enter to launch the top result while Retro is focused.
-- A restrained LCD-inspired readout and tactile keypad treatment distinguish Retro without changing other modes.
-- Optional haptics and deeper palette customization remain planned.
+- Persistent upper display and fixed lower control deck replace the old stacked search panel/app catalogue.
+- Fixed lower soft keys: MENU / OK / BACK; contextual hints appear in the upper display.
+- Main Menu opens All Apps, Favourites, Recent Apps, Search and Settings.
+- Home shows a clock and a compact favourites list; All Apps, Favourites, Recent Apps and T9 results render in the upper display.
+- D-pad moves the selected result; OK launches only the explicitly selected app. Results never auto-launch.
+- Numeric keys start live T9 search; `*` deletes (long-press clears), `0` inserts a word separator and `#` toggles literal numeric search.
+- Predictive T9 uses telephone-keypad digit signatures, exact/prefix/word/partial ranking and deterministic ties. Search remains offline.
+- Recent Apps tracks launches initiated through the current Retro session; no usage-access permission is requested.
+- Settings opens the existing launcher settings panel. Configurable number shortcuts, persistent recent history, first-use guide and device validation remain follow-up work.
+- Physical keyboard Enter opens the selected result; number-row/numpad input remains supported.
+
 
 ### Smart — initial implementation
 
