@@ -82,8 +82,10 @@ The generated debug APK is suitable for development testing, not production dist
 - [ ] In Smart, verify local time/date updates, battery/charging changes and favourite app shortcuts.
 - [ ] In Smart, hide/show cards, reorder them, reset the layout and verify it survives force-stop/restart.
 - [ ] Enable the optional Calendar card, grant/deny READ_CALENDAR, verify upcoming events and verify the card handles revoked permission.
-- [ ] Create, edit, complete and delete local reminders; verify notification permission behavior and persistence after force-stop/restart.\n- [ ] Start, pause, resume and reset each focus duration; verify countdown accuracy after backgrounding and force-stop/restart.
-- [ ] Verify reminder notification delivery and document reboot behavior on the Nothing Phone (2).\n- [ ] Enable Weather, enter a city, test refresh/city changes and confirm graceful offline/unknown-city states.
+- [ ] Create, edit, complete and delete local reminders; verify notification permission behavior and persistence after force-stop/restart.
+- [ ] Start, pause, resume and reset each focus duration; verify countdown accuracy after backgrounding and force-stop/restart.
+- [ ] Verify reminder notification delivery and document reboot behavior on the Nothing Phone (2).
+- [ ] Enable Weather, enter a city, test refresh/city changes and confirm graceful offline/unknown-city states.
 - [ ] Switch between grid and list; confirm the choice survives restart.
 - [ ] Search by partial app labels and package names, including mixed case.
 - [ ] Install, update and uninstall an app while WENOVA is open; verify the catalogue refreshes.
