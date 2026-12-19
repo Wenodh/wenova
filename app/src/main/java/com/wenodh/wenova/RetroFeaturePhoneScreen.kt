@@ -188,7 +188,7 @@ fun RetroFeaturePhoneScreen(
 
     fun go(next: RetroPage) {
         pageName = next.name
-        keypadVisible = next != RetroPage.ALL_APPS
+        keypadVisible = next != RetroPage.ALL_APPS && next != RetroPage.NOW_PLAYING
         selectedIndex = 0
         if (next != RetroPage.SEARCH) {
             query = ""
