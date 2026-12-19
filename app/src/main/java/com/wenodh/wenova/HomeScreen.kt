@@ -120,7 +120,7 @@ fun HomeScreen() {
         loading = false
     }
     LaunchedEffect(Unit) { refreshApps() }
-    LaunchedEffect(onboardingCompleted) {
+    LaunchedEffect(onboardingCompleted, mode) {
         if (onboardingCompleted == false) {
             firstRunMode = mode.name
             showFirstRunSetup = true
