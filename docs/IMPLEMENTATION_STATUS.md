@@ -37,7 +37,9 @@ All three modes have initial implementations. The items below are follow-up prod
 - [ ] Android icon-pack support, after selecting a compatible icon-pack convention and license approach.
 - [ ] Guided onboarding beyond initial mode/default-launcher setup.
 - [x] First Retro pixel-era visual pass: squared display frame, outlined selection rows and boxier keypad/control keys.
+- [x] Retro key feedback: optional system click sounds and light keyboard haptics, independently configurable and off by default.
 - [ ] Persistent Classic Pixel / Clean Retro appearance preference and richer per-mode motion treatments.
+- [ ] Physical-device validation of Retro key sound/haptic behavior and user comfort.
 - [ ] Persistent recent-app history across process recreation (current Retro recent list is in-memory/saveable UI state).
 - [ ] Optional advanced search providers (contacts/settings/calendar) only after a privacy and permission review.
 - [ ] Usage insights only if there is a clear user benefit and a permission/policy justification.
