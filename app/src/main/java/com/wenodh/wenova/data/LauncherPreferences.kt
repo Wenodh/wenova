@@ -36,6 +36,7 @@ private val ActiveProfileKey = stringPreferencesKey("active_launcher_profile")
 private val RetroNumberShortcutsKey = stringPreferencesKey("retro_number_shortcuts")
 private val RetroKeySoundsKey = booleanPreferencesKey("retro_key_sounds_enabled")
 private val RetroKeyHapticsKey = booleanPreferencesKey("retro_key_haptics_enabled")
+private val RetroHapticIntensityKey = intPreferencesKey("retro_haptic_intensity")
 private val FocusDelayEnabledKey = booleanPreferencesKey("focus_delay_enabled")
 private val FocusDelaySecondsKey = intPreferencesKey("focus_delay_seconds")
 private val FocusDelayPackagesKey = stringSetPreferencesKey("focus_delay_packages")
@@ -78,6 +79,7 @@ class LauncherPreferences(private val context: Context) {
             .put("retroNumberShortcuts", prefs[RetroNumberShortcutsKey].orEmpty())
             .put("retroKeySounds", prefs[RetroKeySoundsKey] ?: false)
             .put("retroKeyHaptics", prefs[RetroKeyHapticsKey] ?: true)
+            .put("retroHapticIntensity", prefs[RetroHapticIntensityKey] ?: 255)
             .put("focusDelayEnabled", prefs[FocusDelayEnabledKey] ?: false)
             .put("focusDelaySeconds", prefs[FocusDelaySecondsKey] ?: 5)
             .put("focusDelayPackages", JSONArray((prefs[FocusDelayPackagesKey] ?: emptySet()).sorted()))
@@ -164,6 +166,7 @@ class LauncherPreferences(private val context: Context) {
             prefs[RetroNumberShortcutsKey] = values.optString("retroNumberShortcuts", "")
             prefs[RetroKeySoundsKey] = values.optBoolean("retroKeySounds", false)
             prefs[RetroKeyHapticsKey] = values.optBoolean("retroKeyHaptics", true)
+            prefs[RetroHapticIntensityKey] = values.optInt("retroHapticIntensity", 255).coerceIn(120, 255)
             prefs[FocusDelayEnabledKey] = focusDelayEnabled
             prefs[FocusDelaySecondsKey] = focusDelaySeconds
             prefs[FocusDelayPackagesKey] = focusDelayPackages
@@ -185,6 +188,7 @@ class LauncherPreferences(private val context: Context) {
     val retroNumberShortcuts: Flow<Map<String, String>> = context.launcherDataStore.data.map { decodeRetroShortcuts(it[RetroNumberShortcutsKey].orEmpty()) }
     val retroKeySoundsEnabled: Flow<Boolean> = context.launcherDataStore.data.map { it[RetroKeySoundsKey] ?: false }
     val retroKeyHapticsEnabled: Flow<Boolean> = context.launcherDataStore.data.map { it[RetroKeyHapticsKey] ?: true }
+    val retroHapticIntensity: Flow<Int> = context.launcherDataStore.data.map { it[RetroHapticIntensityKey]?.coerceIn(120, 255) ?: 255 }
     val focusDelayEnabled: Flow<Boolean> = context.launcherDataStore.data.map { it[FocusDelayEnabledKey] ?: false }
     val focusDelaySeconds: Flow<Int> = context.launcherDataStore.data.map { value ->
         normalizeFocusDelaySeconds(value[FocusDelaySecondsKey] ?: 5)
@@ -237,6 +241,7 @@ class LauncherPreferences(private val context: Context) {
     }
     suspend fun setRetroKeySoundsEnabled(enabled: Boolean) { context.launcherDataStore.edit { it[RetroKeySoundsKey] = enabled } }
     suspend fun setRetroKeyHapticsEnabled(enabled: Boolean) { context.launcherDataStore.edit { it[RetroKeyHapticsKey] = enabled } }
+    suspend fun setRetroHapticIntensity(intensity: Int) { context.launcherDataStore.edit { it[RetroHapticIntensityKey] = intensity.coerceIn(120, 255) } }
 
     suspend fun setRetroNumberShortcut(digit: String, packageName: String?) {
         require(digit in "123456789")
