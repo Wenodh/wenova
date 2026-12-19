@@ -570,3 +570,15 @@ The Retro dialler is a first-party WENOVA screen, not merely a shortcut that ope
 - If no compatible contacts or dialler app is available, the integration fails gracefully and the user can continue using the manual keypad.
 
 This provides a native-feeling dialler entry flow while leaving telephony, call lifecycle, emergency-call handling and system in-call UI to Android and the user's phone app.
+
+
+## Adaptive display and keypad layout
+
+- The upper display is edge-to-edge within the Retro content area; do not add a second outer margin around the screen.
+- The display consumes all vertical space left after the fixed control deck. Do not split the screen into arbitrary percentage weights that leave unused space below the keypad.
+- Keep the directional controls and CALL / END actions compact, consistently spaced and at least 48dp high.
+- Keep the numeric keypad at a consistent 56dp key height on standard-height windows and reduce to 48dp only on compact-height windows. All twelve keys remain equal in height.
+- Entering **All Apps** automatically hides the numeric keypad so the app list can use the available display space. A clearly labelled, accessible KEYPAD control in the display header restores it; the same control hides it again.
+- Returning to other Retro destinations restores the keypad by default. T9 / Find remains available from the keypad and physical keyboard.
+- The Retro menu calls the app-discovery destination **Find**, not Search. The internal implementation page may retain its existing search state name.
+- Hiding the keypad must not remove the directional controls, CALL / END actions, display menu actions or Back navigation.
