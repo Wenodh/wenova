@@ -215,16 +215,19 @@ fun RetroFeaturePhoneScreen(
                 1 -> go(RetroPage.FAVOURITES)
                 2 -> go(RetroPage.RECENTS)
                 3 -> go(RetroPage.SEARCH)
-                4 -> go(RetroPage.SETTINGS)
+                4 -> go(RetroPage.DIALER)
+                5 -> go(RetroPage.SETTINGS)
             }
+            RetroPage.DIALER -> openSystemDialer()
             RetroPage.SETTINGS -> if (selectedIndex == 0) onOpenSettings()
             RetroPage.SEARCH, RetroPage.ALL_APPS, RetroPage.FAVOURITES, RetroPage.RECENTS -> launchSelected(selectedApp)
         }
     }
     fun moveSelection(delta: Int) {
         val count = when (page) {
-            RetroPage.MENU -> 5
-            RetroPage.SETTINGS -> 2
+            RetroPage.MENU -> 6
+            RetroPage.SETTINGS -> 1
+            RetroPage.DIALER -> 0
             RetroPage.ALL_APPS -> orderedApps.size
             RetroPage.FAVOURITES -> favoriteApps.size
             RetroPage.RECENTS -> recents.size
@@ -443,8 +446,9 @@ fun RetroFeaturePhoneScreen(
                                 }
                             },
                             onLongClick = {
-                                if (digit == "0" && page == RetroPage.DIALER) { if (dialerNumber.length < 24) dialerNumber += "+" }
-                                else if (digit == "*") { if (page == RetroPage.DIALER) dialerNumber = "" else { query = ""; go(RetroPage.SEARCH) } }
+                                if (page == RetroPage.DIALER && digit == "0") { if (dialerNumber.length < 24) dialerNumber += "+" }
+                                else if (page == RetroPage.DIALER) Unit
+                                else if (digit == "*") { query = ""; go(RetroPage.SEARCH) }
                                 else numberShortcuts[digit]?.let { packageName ->
                                     apps.firstOrNull { it.packageName == packageName }?.let(::launchSelected)
                                 }
