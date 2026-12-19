@@ -202,6 +202,16 @@ fun HomeScreen() {
         }
     }
 
+    fun launchShortcut(shortcut: ShortcutInfo) {
+        runCatching {
+            val launcherApps = context.getSystemService(LauncherApps::class.java)
+                ?: throw IllegalStateException("Launcher shortcuts are unavailable")
+            launcherApps.startShortcut(shortcut, null, null)
+        }.onFailure {
+            Toast.makeText(context, "This shortcut is unavailable", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     Column(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
             .focusRequester(retroFocusRequester)
@@ -396,6 +406,7 @@ fun HomeScreen() {
                                 },
                                 onAppInfo = { openAppInfo(app) },
                                 onUninstall = { requestUninstall(app) },
+                                onShortcut = ::launchShortcut,
                                 iconSize = if (mode == LauncherMode.MINIMAL) minimalIconSize.dp else 52.dp,
                                 showLabel = mode != LauncherMode.MINIMAL || minimalShowLabels,
                                 compact = mode == LauncherMode.MINIMAL && minimalCompact
@@ -431,6 +442,7 @@ fun HomeScreen() {
                                 },
                                 onAppInfo = { openAppInfo(app) },
                                 onUninstall = { requestUninstall(app) },
+                                onShortcut = ::launchShortcut,
                                 iconSize = if (mode == LauncherMode.MINIMAL) minimalIconSize.dp else 40.dp,
                                 showLabel = mode != LauncherMode.MINIMAL || minimalShowLabels
                             )
@@ -1433,6 +1445,7 @@ private fun AppRow(
     onFavoriteClick: () -> Unit,
     onAppInfo: () -> Unit,
     onUninstall: () -> Unit,
+    onShortcut: (ShortcutInfo) -> Unit,
     iconSize: androidx.compose.ui.unit.Dp = 40.dp,
     showLabel: Boolean = true
 ) {
@@ -1514,7 +1527,8 @@ private fun AppGridItem(
             onDismiss = { menuExpanded = false },
             onFavorite = { menuExpanded = false; onFavoriteClick() },
             onInfo = { menuExpanded = false; onAppInfo() },
-            onUninstall = { menuExpanded = false; onUninstall() }
+            onUninstall = { menuExpanded = false; onUninstall() },
+            onShortcut = { shortcut -> menuExpanded = false; onShortcut(shortcut) }
         )
     }
 }
