@@ -85,7 +85,7 @@ Current:
 3. Trims surrounding whitespace.
 4. Supports offline T9 digit matching in Retro mode, ranked by match quality.
 5. Supports physical number-row/numpad input, Backspace, clear and Enter-to-launch while Retro is focused.
-5. Does not send query text off-device.
+6. Does not send query text off-device.
 
 Planned:
 - More advanced T9 ranking, physical-keyboard input and configurable search behavior in Retro mode.
