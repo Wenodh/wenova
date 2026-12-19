@@ -10,7 +10,7 @@
 
 ## The idea
 
-WENOVA combines four complementary launcher philosophies in one native Android application:
+WENOVA combines three complementary launcher philosophies in one native Android application:
 
 - **Minimal** — a calm home screen centred on favourites.
 - **Retro** — keypad-inspired interaction, T9 search and nostalgic visual themes.
@@ -18,7 +18,7 @@ WENOVA combines four complementary launcher philosophies in one native Android a
 
 These are three modes of one launcher, backed by shared app discovery, favourites and preferences.
 
-<p align="center"><img src="docs/assets/modes-overview.svg" alt="WENOVA's four visual modes" width="100%" /></p>
+<p align="center"><img src="docs/assets/modes-overview.svg" alt="WENOVA's three visual modes" width="100%" /></p>
 
 ## Current implementation
 
