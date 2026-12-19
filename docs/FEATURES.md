@@ -47,9 +47,11 @@ This document describes intended behavior and marks what is implemented today. A
 ### Retro — initial implementation
 
 - Four-row touch keypad with 0–9, clear and backspace controls.
-- Offline T9 prefix matching against installed-app labels, including individual words.
-- Results reuse the shared app catalogue and existing grid/list presentation.
-- Retro visual polish, LCD palettes, physical-keyboard input and optional haptics remain planned.
+- Offline T9 matching against installed-app labels, including individual words and substring matches.
+- Results rank full-label prefixes first, then word prefixes, then substring matches; ties are deterministic.
+- Physical keyboard supports number-row/numpad digits, Backspace, Escape/Delete to clear, and Enter to launch the top result while Retro is focused.
+- A restrained LCD-inspired readout and tactile keypad treatment distinguish Retro without changing other modes.
+- Optional haptics and deeper palette customization remain planned.
 
 ### Smart — initial implementation
 
@@ -81,7 +83,8 @@ Current:
 1. Searches installed apps locally.
 2. Matches app labels and package names without requiring exact casing.
 3. Trims surrounding whitespace.
-4. Supports offline T9 digit-prefix matching in Retro mode.
+4. Supports offline T9 digit matching in Retro mode, ranked by match quality.
+5. Supports physical number-row/numpad input, Backspace, clear and Enter-to-launch while Retro is focused.
 5. Does not send query text off-device.
 
 Planned:
