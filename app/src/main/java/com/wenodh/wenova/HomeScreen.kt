@@ -983,13 +983,7 @@ fun HomeScreen() {
         FocusDelayAppsDialog(
             apps = apps,
             selectedPackages = focusDelayPackages,
-            onToggle = { packageName, checked ->
-                val updated = if (checked) focusDelayPackages + packageName else focusDelayPackages - packageName
-                scope.launch { preferences.setFocusDelayPackages(updated) }
-            },
-            onAddSuggestions = { suggested ->
-                scope.launch { preferences.setFocusDelayPackages(focusDelayPackages + suggested) }
-            },
+            onSave = { selected -> scope.launch { preferences.setFocusDelayPackages(selected) } },
             onDismiss = { showFocusDelayApps = false; showLauncherSettings = true }
         )
     }
