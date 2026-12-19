@@ -1,5 +1,10 @@
 package com.wenodh.wenova
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.provider.CalendarContract
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -713,6 +718,23 @@ private fun SmartDashboard(
     var batteryPercent by remember { mutableStateOf<Int?>(null) }
     var charging by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
+    var calendarPermissionGranted by remember {
+        mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED)
+    }
+    var calendarEvents by remember { mutableStateOf<List<CalendarEvent>>(emptyList()) }
+    val calendarPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted -> calendarPermissionGranted = granted }
+    LaunchedEffect("calendar" in cards, calendarPermissionGranted) {
+        if ("calendar" in cards && calendarPermissionGranted) {
+            while (true) {
+                calendarEvents = withContext(Dispatchers.IO) { CalendarEvents.loadUpcoming(context) }
+                delay(5 * 60 * 1000L)
+            }
+        } else {
+            calendarEvents = emptyList()
+        }
+    }
     LaunchedEffect(Unit) {
         while (true) { now = java.time.LocalDateTime.now(); delay(30_000) }
     }
@@ -778,6 +800,31 @@ private fun SmartDashboard(
                             color = MaterialTheme.colorScheme.primary)
                     }
                 }
+                "calendar" -> Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                    Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("UPCOMING", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        when {
+                            !calendarPermissionGranted -> {
+                                Text("Allow calendar access to see your next events. WENOVA only reads events on this device.")
+                                TextButton(onClick = { calendarPermissionLauncher.launch(Manifest.permission.READ_CALENDAR) }) {
+                                    Text("GRANT ACCESS")
+                                }
+                            }
+                            calendarEvents.isEmpty() -> Text("No upcoming events in the next 7 days.",
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f))
+                            else -> calendarEvents.take(5).forEach { event ->
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(event.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                    Text(event.displayTime(), style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
+                                    if (event.location.isNotBlank()) Text(event.location, style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                                }
+                            }
+                        }
+                    }
+                }
                 "favorites" -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("QUICK LAUNCH", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     if (favoriteApps.isEmpty()) Card(Modifier.fillMaxWidth(),
@@ -798,10 +845,14 @@ private fun SmartDashboard(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Choose cards and change their order.")
-                listOf("day" to "Date & time", "battery" to "Battery", "favorites" to "Favourite apps").forEach { (id, label) ->
+                listOf("day" to "Date & time", "battery" to "Battery", "favorites" to "Favourite apps", "calendar" to "Calendar (optional)").forEach { (id, label) ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = id in cards, onCheckedChange = { checked ->
-                            onCardsChanged(if (checked) cards + id else cards - id)
+                            if (id == "calendar" && checked && !calendarPermissionGranted) {
+                                calendarPermissionLauncher.launch(Manifest.permission.READ_CALENDAR)
+                            } else {
+                                onCardsChanged(if (checked) cards + id else cards - id)
+                            }
                         })
                         Text(label, Modifier.weight(1f))
                         IconButton(enabled = id in cards && cards.indexOf(id) > 0, onClick = {
