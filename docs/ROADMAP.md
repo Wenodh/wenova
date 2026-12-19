@@ -98,4 +98,5 @@ A feature is complete only when:
 2. Validate Home selection, package broadcasts, Minimal customization/gestures and grid/list persistence on a physical device.
 3. Validate custom app sorting and ordering persistence after package install/uninstall and process recreation.
 4. Validate refined Retro mode on physical devices, including external keyboards, keypad focus and accessibility.
-5. Validate local reminder notification delivery, permission denial and reboot behavior on physical devices.\n6. Expand Smart with richer opt-in integrations; the initial calendar card, local reminders and configurable dashboard layout are implemented.
+5. Validate local reminder notification delivery, permission denial and reboot behavior on physical devices.
+6. Expand Smart with richer opt-in integrations; the initial calendar card, local reminders and configurable dashboard layout are implemented.
