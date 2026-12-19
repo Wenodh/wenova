@@ -2,7 +2,7 @@
 
 > Status: Retro shell, navigation, T9, contextual app actions and persistent keypad shortcuts implemented. Physical-device and accessibility validation remain outstanding  
 > First validation device: Nothing Phone (2)  
-> Scope: Retro mode only. This describes the target experience, not features already shipped.
+> Scope: Retro mode only. The specification distinguishes merged runtime behavior from target refinements and validation requirements.
 
 ## 1. Product vision
 
@@ -530,3 +530,7 @@ Not included by default:
 ## 14. Decision summary
 
 The product direction is a modern feature-phone-inspired launcher with a persistent split display and keypad. The upper display is contextual; the lower control deck is stable, with fixed MENU / OK / BACK soft keys. Numeric input uses real telephone-keypad digit signatures for predictive T9 matching; results are explicit and never auto-launch. Recent Apps records launches initiated through WENOVA only. Phone remains an ordinary app rather than a permanent hardware-style soft key. Implement phase by phase and review physical-device screenshots before visual sign-off.
+
+## Current implementation boundary
+
+The initial Retro shell, keypad/T9 interaction, menu/navigation, one-row navigation controls, contextual app actions and persistent 1–9 number shortcuts are implemented. The remaining Phase 5 work is refinement and evidence-based validation: it does not mean the Retro mode itself is unimplemented. Physical-device, TalkBack, external-keyboard and responsive checks remain open.
