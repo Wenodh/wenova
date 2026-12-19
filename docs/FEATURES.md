@@ -12,7 +12,7 @@ This document describes intended behavior and marks what is implemented today. A
 
 | Feature | Priority | Status | Current behavior / acceptance |
 |---|---:|---|---|
-| Android HOME role | P0 | Implemented (initial) | HOME/DEFAULT intent filter; first-run setup and the persistent home-screen action open Android Home settings so the user selects WENOVA |
+| Android HOME role | P0 | Implemented (initial) | HOME/DEFAULT intent filter; first-run setup opens Android Home settings so the user selects WENOVA |
 | Installed-app catalogue | P0 | Implemented (initial) | PackageManager query for launchable activities; deduplicated by package |
 | Launch application | P0 | Implemented (initial) | Opens package launch intent when available |
 | Favourites | P0 | Implemented (initial) | Add/remove package names; custom order persists locally; accessible move controls in Minimal's Manage dialog |
@@ -48,6 +48,8 @@ This document describes intended behavior and marks what is implemented today. A
 ### Retro — initial implementation
 
 - Four-row touch keypad with 0–9, clear and backspace controls.
+- Live T9 matches update as digits are entered; a clearly labelled OPEN action launches the best match, and tapping any result launches it directly.
+- Physical keyboard Enter continues to launch the top match.
 - Offline T9 matching against installed-app labels, including individual words and substring matches.
 - Results rank full-label prefixes first, then word prefixes, then substring matches; ties are deterministic.
 - Physical keyboard supports number-row/numpad digits, Backspace, Escape/Delete to clear, and Enter to launch the top result while Retro is focused.
@@ -73,7 +75,7 @@ This document describes intended behavior and marks what is implemented today. A
 - Explains the four modes and lets the user choose Flow, Minimal, Retro or Smart as the starting experience; Flow remains the default recommendation.
 - **Start using WENOVA** saves the selected mode and completes setup.
 - **Set as default launcher** opens Android's Home app settings; WENOVA does not attempt to silently change the system default.
-- **Not now** skips setup. The user can still set WENOVA as default later using the persistent home-screen action.
+- **Not now** skips setup. The user can still set WENOVA as default later through Android Home settings.
 - Setup completion and mode choice are stored locally in Preferences DataStore. No account or new permission is required.
 
 ## 3. Shared features
@@ -85,8 +87,8 @@ This document describes intended behavior and marks what is implemented today. A
 | Icon packs | P2 | Planned | Use supported Android icon-pack conventions where feasible |
 | Gesture configuration | P1 | Implemented (initial) | Minimal swipe-up to All apps and swipe-down to focus search; independently configurable and scoped to the collapsed Minimal surface |
 | Long-press menu | P1 | Implemented (initial) | Favourite toggle, App info and uninstall request |
-| Android widgets | P2 | Implemented (initial) | A WIDGETS action opens a native host panel. Users can browse installed providers, approve binding through Android when required, complete provider configuration, display interactive AppWidgetHostView instances and remove them. Widget IDs persist locally; no account, network request or broad permission is added. Widget instances/content are not part of settings backup. Provider sizing, rotation and OEM behavior still need device validation. |
-| Media controls | P2 | Implemented (initial) | A music-note action opens a media panel. Uses MediaSessionManager and MediaController to discover the active session and send previous/play/pause/next transport commands; displays track, artist, source app and playback state. Requires the user to explicitly enable WENOVA in Android Notification access. WENOVA does not inspect notification content. No audio is played or routed by WENOVA; the source app and Android retain playback/output ownership. Validate provider compatibility on physical devices. |
+| Android widgets | P2 | Implemented (initial) | The Settings panel opens a native host panel. Users can browse installed providers, approve binding through Android when required, complete provider configuration, display interactive AppWidgetHostView instances and remove them. Widget IDs persist locally; no account, network request or broad permission is added. Widget instances/content are not part of settings backup. Provider sizing, rotation and OEM behavior still need device validation. |
+| Media controls | P2 | Implemented (initial) | The Settings panel opens a media panel. Uses MediaSessionManager and MediaController to discover the active session and send previous/play/pause/next transport commands; displays track, artist, source app and playback state. Requires the user to explicitly enable WENOVA in Android Notification access. WENOVA does not inspect notification content. No audio is played or routed by WENOVA; the source app and Android retain playback/output ownership. Validate provider compatibility on physical devices. |
 | Profiles | P2 | Implemented (initial) | Save, apply, rename and delete up to 12 local profiles. Captures mode, appearance, grid/list, app sorting/order, favourite order, Smart cards and Minimal appearance/gestures. Actual favourite membership, installed apps, reminders and widget instances remain shared/local and are not changed. Profiles are included in settings backup/restore. |
 | Backup/restore | P1 | Implemented (initial) | Versioned JSON export/import through Android's document picker; includes launcher preferences, favourites, app ordering, dashboard layout, reminders and focus session. Restore validates format/version and confirms before replacing local settings. Installed apps and widget data are not included. |
 | Usage insights | Later | Not committed | Requires special permission and platform compatibility review |
