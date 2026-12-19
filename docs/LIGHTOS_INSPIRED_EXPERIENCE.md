@@ -1854,6 +1854,7 @@ The first runtime slice applies the core Minimal home hierarchy without introduc
 - Replaced the favourite icon-tile grid on the Minimal home with ordered, full-width text rows. Tapping a row launches the app; the existing favourite manager still owns membership and ordering.
 - Replaced the empty decorative favourite card with short, actionable guidance and a direct All apps route.
 - Made All apps a distinct destination from the collapsed Minimal home rather than stacking the home favourites above the catalogue.
+- Added an explicit Home action and predictable Android Back handling: Back clears an active search after the keyboard is dismissed, then returns from All apps to the Minimal home.
 - Made the Minimal app library list-first. Its list rows use app names without app icons or card surfaces; favourite toggles and contextual long-press actions remain available. Grid view remains optional.
 - Kept Settings available from the Minimal home footer and from the app/search results toolbar.
 - Preserved the existing app catalogue, search ranking, package refresh, app launch intents, favourites, A–Z navigation, sort controls and DataStore preferences.
