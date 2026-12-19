@@ -36,7 +36,10 @@ This is the consolidated source of truth for what is implemented, what remains c
 - [x] Automatically clear assignments when their app is no longer installed.
 - [x] Keep ordinary short-press digit input and T9 behavior unchanged.
 
-#- [x] Retro Settings shortcut to Android Home app/default launcher settings, with Default apps fallback. Android still requires the user to confirm WENOVA as the Home app.\n\n## Engineering and CI
+## Retro launcher settings
+- [x] Retro Settings shortcut to Android Home app/default launcher settings, with Default apps fallback. Android still requires the user to confirm WENOVA as the Home app.
+
+## Engineering and CI
 - [x] Android unit-test and debug-APK workflow is configured to run only after a pull request targeting main is merged.
 - [x] Reminder rescheduling and foreground-scoped media-session listener lifecycle safeguards are implemented.
 - [x] Feature, roadmap, architecture, setup and design documentation reconciled in the current implementation PR.
