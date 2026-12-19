@@ -185,7 +185,7 @@ fun HomeScreen() {
     val swipeDownToSearch by preferences.swipeDownToSearch.collectAsState(initial = true)
     val retroNumberShortcuts by preferences.retroNumberShortcuts.collectAsState(initial = emptyMap())
     val retroKeySoundsEnabled by preferences.retroKeySoundsEnabled.collectAsState(initial = false)
-    val retroKeyHapticsEnabled by preferences.retroKeyHapticsEnabled.collectAsState(initial = false)
+    val retroKeyHapticsEnabled by preferences.retroKeyHapticsEnabled.collectAsState(initial = true)
     val focusDelayEnabled by preferences.focusDelayEnabled.collectAsState(initial = false)
     val focusDelaySeconds by preferences.focusDelaySeconds.collectAsState(initial = 5)
     val focusDelayPackages by preferences.focusDelayPackages.collectAsState(initial = emptySet())
@@ -955,7 +955,7 @@ fun HomeScreen() {
                             Switch(checked = retroKeySoundsEnabled, onCheckedChange = { scope.launch { preferences.setRetroKeySoundsEnabled(it) } })
                         }
                         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) { Text("Key vibration"); Text("Use a light system keyboard haptic", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            Column(Modifier.weight(1f)) { Text("Key vibration"); Text("Use a more noticeable tactile click", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                             Switch(checked = retroKeyHapticsEnabled, onCheckedChange = { scope.launch { preferences.setRetroKeyHapticsEnabled(it) } })
                         }
                     }
