@@ -90,6 +90,8 @@ The generated debug APK is suitable for development testing, not production dist
 - [ ] Switch between Minimal, Flow, Retro and Smart; confirm the mode survives restart.
 - [ ] Save profiles for different modes, apply each, rename/delete profiles, verify the 12-profile limit and confirm profiles survive backup/restore.
 - [ ] In Retro, verify T9 digit mapping, result filtering, clear and backspace.
+- [ ] In Retro, assign an app to digits 1–9, long-press each assigned digit, restart WENOVA, restore a backup and verify assignments persist.
+- [ ] Uninstall an app assigned to a Retro digit and verify its shortcut is cleared.
 - [ ] In Smart, verify local time/date updates, battery/charging changes and favourite app shortcuts.
 - [ ] In Smart, hide/show cards, reorder them, reset the layout and verify it survives force-stop/restart.
 - [ ] Enable the optional Calendar card, grant/deny READ_CALENDAR, verify upcoming events and verify the card handles revoked permission.
