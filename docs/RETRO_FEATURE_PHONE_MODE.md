@@ -1,6 +1,6 @@
 # WENOVA Retro — Feature Phone Mode Specification
 
-> Status: Product specification and implementation plan — implementation not started  
+> Status: Initial Retro shell implemented; navigation layout refinement in progress. Physical-device and accessibility validation remain outstanding  
 > First validation device: Nothing Phone (2)  
 > Scope: Retro mode only. This describes the target experience, not features already shipped.
 
@@ -60,7 +60,11 @@ The split is adaptive, not a fixed pixel rule. Use the upper/lower proportions a
 
 Upper soft-key labels are contextual hints mapped positionally to the three lower soft keys: left, centre and right. The lower labels are always MENU, OK and BACK; the upper labels change with context (for example MENU / OPEN / BACK, OPTIONS / SELECT / BACK, or CANCEL / SAVE / DONE). Do not show different permanent actions on the upper and lower rows.
 
-### 2.3 Sizing guidance
+### 2.3 Navigation-row layout
+
+The five navigation actions (Up, Down, Left, Right and OK) share one horizontal row above the numeric keypad. They must never wrap into a cross-shaped D-pad on narrow portrait layouts. Each action receives an equal share of the available width, the same fixed height and consistent spacing. Keep labels/icons centred and preserve accessible touch targets. If space is constrained, reduce horizontal gaps before reducing key size; do not allow OK to become taller or shorter than its neighbours.
+
+### 2.4 Sizing guidance
 - Use available content height after system insets, not raw screen pixels.
 - Upper display: normally 46–50% of usable height.
 - Control deck: normally 50–54%.
