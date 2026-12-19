@@ -244,12 +244,16 @@ fun RetroFeaturePhoneScreen(
                 if (event.type != KeyEventType.KeyDown) false else when (event.nativeKeyEvent.keyCode) {
                     in AndroidKeyEvent.KEYCODE_0..AndroidKeyEvent.KEYCODE_9 -> { val digit = (event.nativeKeyEvent.keyCode - AndroidKeyEvent.KEYCODE_0).toString(); if (page == RetroPage.DIALER) dialerNumber = (dialerNumber + digit).take(24) else enterSearch(digit); true }
                     in AndroidKeyEvent.KEYCODE_NUMPAD_0..AndroidKeyEvent.KEYCODE_NUMPAD_9 -> { val digit = (event.nativeKeyEvent.keyCode - AndroidKeyEvent.KEYCODE_NUMPAD_0).toString(); if (page == RetroPage.DIALER) dialerNumber = (dialerNumber + digit).take(24) else enterSearch(digit); true }
-                    AndroidKeyEvent.KEYCODE_DEL, AndroidKeyEvent.KEYCODE_STAR -> { if (page == RetroPage.DIALER) dialerNumber = dialerNumber.dropLast(1) else if (query.isNotEmpty()) query = query.dropLast(1); true }
+                    AndroidKeyEvent.KEYCODE_DEL -> { if (page == RetroPage.DIALER) dialerNumber = dialerNumber.dropLast(1) else if (query.isNotEmpty()) query = query.dropLast(1); true }
+                    AndroidKeyEvent.KEYCODE_STAR -> { if (page == RetroPage.DIALER && dialerNumber.length < 24) dialerNumber += "*" else if (page == RetroPage.SEARCH && query.isNotEmpty()) query = query.dropLast(1); true }
                     AndroidKeyEvent.KEYCODE_FORWARD_DEL -> { if (page == RetroPage.DIALER) dialerNumber = "" else query = ""; true }
                     AndroidKeyEvent.KEYCODE_POUND -> {
-                        if (page != RetroPage.SEARCH) { pageName = RetroPage.SEARCH.name; query = ""; numericMode = true }
-                        else numericMode = !numericMode
-                        selectedIndex = 0
+                        if (page == RetroPage.DIALER) { if (dialerNumber.length < 24) dialerNumber += "#" }
+                        else {
+                            if (page != RetroPage.SEARCH) { pageName = RetroPage.SEARCH.name; query = ""; numericMode = true }
+                            else numericMode = !numericMode
+                            selectedIndex = 0
+                        }
                         true
                     }
                     AndroidKeyEvent.KEYCODE_ESCAPE -> { back(); true }
@@ -285,7 +289,7 @@ fun RetroFeaturePhoneScreen(
                             letterSpacing = 1.sp, fontFamily = FontFamily.Monospace,
                             color = if (dialerNumber.isBlank()) mutedText else accent,
                             maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text("CALL OPENS ANDROID'S CONFIRMATION DIALER", fontSize = 9.sp,
+                        Text("CALL OPENS THE SYSTEM DIALER", fontSize = 9.sp,
                             color = mutedText, fontFamily = FontFamily.Monospace)
                     }
                     RetroPage.HOME -> {
