@@ -6,7 +6,7 @@
 <p align="center"><strong>A customizable native Android launcher combining minimalism, fast app discovery, retro interaction and useful intelligence.</strong></p>
 <p align="center"><em>Your phone. Your experience.</em></p>
 
-> **Project status:** Early, installable Android launcher foundation. Minimal and Flow have initial working surfaces; Retro has an initial T9 keypad; Smart has an offline-first dashboard foundation. Physical-device validation and release hardening are still outstanding.
+> **Project status:** Early, installable Android launcher foundation. Four distinct modes, a configurable Smart dashboard, local reminders/focus, and local settings backup/restore are implemented at an initial level. Physical-device validation and release hardening remain outstanding.
 
 ## The idea
 
@@ -48,6 +48,8 @@ The app catalogue is refreshed on launcher screen entry and after supported pack
 ## Not implemented yet
 
 - Additional Retro themes and richer per-mode motion treatments.
+- Named profiles and Android widget hosting.
+- Media-session controls.
 - Advanced onboarding and guided customization beyond the initial mode and default-launcher setup.
 - Android widget hosting and media-session controls.
 - Icon packs, profiles and backup/restore.

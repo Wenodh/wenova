@@ -1,8 +1,10 @@
 name: Android CI
 
-# Build only after changes land on main. PR commits do not start a workflow.
+# Validate pull requests and build release-test artifacts after merges to main.
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
 
 permissions:

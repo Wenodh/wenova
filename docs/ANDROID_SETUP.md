@@ -44,6 +44,7 @@ The exact settings screen can vary by Android version and device manufacturer.
 - A–Z navigation rail for visible app initials.
 - Long-press actions for favourite toggle, Android App info and system uninstall request.
 - Preferences DataStore persistence for favourites, mode, System/Light/Dark appearance, grid/list choice, Minimal icon size/spacing/labels and swipe gesture toggles, plus Smart dashboard card visibility/order, local reminders, offline focus sessions and the optional city-based weather card.
+- Versioned JSON backup/restore for launcher preferences using Android's system document picker; restore confirms before replacing settings.
 - Material You wallpaper-derived colors on Android 12+ when Follow device is selected; forced Light and Dark brand palettes are also available from the global Appearance control.
 - Package-added, package-removed, package-replaced and package-changed refresh handling while the Home screen is active.
 - JVM unit tests and a GitHub Actions debug APK build workflow.
@@ -69,7 +70,7 @@ The generated debug APK is suitable for development testing, not production dist
 - Package broadcasts are observed only while the Home screen is composed. The catalogue is also loaded when the screen starts.
 - The app catalogue currently deduplicates launchable activities by package name, so apps with multiple launcher activities appear once.
 - The alphabet rail supports tap-to-jump, not draggable fast scrolling.
-- Retro/T9 has an initial keypad; Smart has configurable date/time, battery and favourite-app cards plus an optional read-only calendar card and local reminders. Card visibility/order and reminder state persist locally. Advanced themes, widgets, media controls, icon packs, profiles and backup/restore remain unimplemented. Weather is optional, manually configured and network-backed.
+- Retro/T9 has an initial keypad; Smart has configurable date/time, battery and favourite-app cards plus an optional read-only calendar card and local reminders. Card visibility/order and reminder state persist locally. Android widgets, media controls, icon packs and named profiles remain unimplemented. Backup/restore is implemented in its first version. Weather is optional, manually configured and network-backed.
 - Core launcher features do not require network access. The optional Smart Calendar card requests READ_CALENDAR only after the user enables it; it reads on-device events and does not upload them.
 - The optional Weather card uses Open-Meteo after the user enables it and enters a city. The city name is sent to Open-Meteo for geocoding; WENOVA does not request or access device location. Weather requires internet and is unavailable offline.
 - Physical-device, accessibility and OEM-specific behavior still require validation.
