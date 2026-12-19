@@ -167,11 +167,11 @@ This is a layout specification, not a screenshot or exact pixel measurement.
 │                                  │
 │ FAVOURITES                       │
 │                                  │
-│ 01  Phone                     ›  │
-│ 02  Messages                  ›  │
-│ 03  Camera                    ›  │
-│ 04  Maps                      ›  │
-│ 05  WhatsApp                  ›  │
+│ Phone                          › │
+│ Messages                       › │
+│ Camera                         › │
+│ Maps                           › │
+│ WhatsApp                       › │
 │                                  │
 │                                  │
 │ All apps ↑              Settings │
