@@ -186,6 +186,7 @@ fun HomeScreen() {
     val retroNumberShortcuts by preferences.retroNumberShortcuts.collectAsState(initial = emptyMap())
     val retroKeySoundsEnabled by preferences.retroKeySoundsEnabled.collectAsState(initial = false)
     val retroKeyHapticsEnabled by preferences.retroKeyHapticsEnabled.collectAsState(initial = true)
+    val retroHapticIntensity by preferences.retroHapticIntensity.collectAsState(initial = 255)
     val focusDelayEnabled by preferences.focusDelayEnabled.collectAsState(initial = false)
     val focusDelaySeconds by preferences.focusDelaySeconds.collectAsState(initial = 5)
     val focusDelayPackages by preferences.focusDelayPackages.collectAsState(initial = emptySet())
@@ -457,6 +458,7 @@ fun HomeScreen() {
                 numberShortcuts = retroNumberShortcuts,
                 keySoundsEnabled = retroKeySoundsEnabled,
                 keyHapticsEnabled = retroKeyHapticsEnabled,
+                hapticIntensity = retroHapticIntensity,
                 onAssignNumberShortcut = { app, digit -> scope.launch { preferences.setRetroNumberShortcut(digit, app.packageName) } },
                 modifier = Modifier.weight(1f).fillMaxWidth()
             )
@@ -955,8 +957,29 @@ fun HomeScreen() {
                             Switch(checked = retroKeySoundsEnabled, onCheckedChange = { scope.launch { preferences.setRetroKeySoundsEnabled(it) } })
                         }
                         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) { Text("Key vibration"); Text("Use a more noticeable tactile click", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            Column(Modifier.weight(1f)) { Text("Key vibration"); Text("Use tactile feedback for Retro controls", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                             Switch(checked = retroKeyHapticsEnabled, onCheckedChange = { scope.launch { preferences.setRetroKeyHapticsEnabled(it) } })
+                        }
+                        Text("VIBRATION INTENSITY", modifier = Modifier.padding(start = 8.dp, top = 4.dp),
+                            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            listOf(120 to "Light", 190 to "Medium", 255 to "Strong").forEach { (value, label) ->
+                                TextButton(onClick = { scope.launch { preferences.setRetroHapticIntensity(value) } },
+                                    modifier = Modifier.weight(1f), enabled = retroKeyHapticsEnabled) {
+                                    Text(if (retroHapticIntensity == value) "✓ $label" else label)
+                                }
+                            }
+                        }
+                        Text("Stronger settings use the maximum vibration amplitude supported by your phone.",
+                            modifier = Modifier.padding(horizontal = 8.dp),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        TextButton(onClick = {
+                            runCatching { context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }.onFailure {
+                                runCatching { context.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
+                                    .onFailure { Toast.makeText(context, "Open Android Settings > Default apps > Home app to choose WENOVA", Toast.LENGTH_LONG).show() }
+                            }
+                        }, modifier = Modifier.fillMaxWidth()) {
+                            Text("Default launcher options", modifier = Modifier.fillMaxWidth())
                         }
                     }
                     HorizontalDivider()

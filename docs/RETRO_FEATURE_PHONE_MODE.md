@@ -624,3 +624,13 @@ The Retro control deck keeps its existing geometry and behavior while adding res
 - All transitions are short and decorative only. Existing navigation, focus, selection, numeric shortcuts, keypad sizing and touch targets remain unchanged.
 
 Motion is intentionally limited in this pass. A broader page-to-page transition will be considered only if it can preserve list state, keyboard focus and reduced-motion behavior without making keypad navigation feel slower.
+
+
+## Haptic intensity and default launcher access
+
+- Retro key vibration has three locally saved intensity levels: Light, Medium and Strong.
+- Strong is the default for new installs and older backups; the setting is included in backup/restore.
+- Intensity controls the vibration amplitude where the device supports amplitude control. Devices without amplitude control use Android's default vibration strength, so the three levels may not be distinguishable on every phone.
+- The pulse remains short (35ms) to keep key feedback crisp rather than buzzy. Android's global haptic-feedback setting is still respected.
+- Retro Settings includes **Default launcher options**, which opens Android's Home app/default launcher settings so the user can choose WENOVA. If that screen is unavailable, WENOVA falls back to Android's Default apps settings and explains the manual path.
+- Android remains in charge of the final default-home selection; WENOVA cannot silently assign itself as the default launcher.
