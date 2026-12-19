@@ -10,6 +10,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -65,6 +66,10 @@ private val RetroLightFocus = Color(0xFFCBDCCB)
 private val RetroLightAccent = Color(0xFF245533)
 private val RetroLightText = Color(0xFF17231A)
 private val RetroLightMuted = Color(0xFF526455)
+
+// Crisp, low-radius geometry gives Retro a pixel-era identity without sacrificing touch targets.
+private val RetroPixelShape = RoundedCornerShape(4.dp)
+private val RetroPixelKeyShape = RoundedCornerShape(3.dp)
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -282,7 +287,8 @@ fun RetroFeaturePhoneScreen(
     ) {
         Column(
             modifier = Modifier.weight(1f).fillMaxWidth()
-                .background(if (isLight) Color.White else RetroDarkSurface, RoundedCornerShape(18.dp))
+                .background(if (isLight) Color.White else RetroDarkSurface, RetroPixelShape)
+                .border(1.dp, accent.copy(alpha = 0.42f), RetroPixelShape)
                 .padding(horizontal = 14.dp, vertical = 12.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -514,8 +520,9 @@ private fun RetroListRow(
     Surface(
         modifier = Modifier.fillMaxWidth().combinedClickable(role = Role.Button,
             onClick = onClick, onLongClick = onLongClick),
-        shape = RoundedCornerShape(10.dp),
-        color = if (selected) focusedColor else Color.Transparent
+        shape = RetroPixelShape,
+        color = if (selected) focusedColor else Color.Transparent,
+        border = if (selected) androidx.compose.foundation.BorderStroke(1.dp, accent) else null
     ) {
         Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(label, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -533,7 +540,8 @@ private fun RetroDirectionKey(
 ) {
     Surface(modifier.fillMaxWidth().height(48.dp).clickable(role = Role.Button, onClick = onClick)
         .semantics { contentDescription = description },
-        shape = RoundedCornerShape(10.dp), color = if (emphasized) focusedColor else keyColor) {
+        shape = RetroPixelKeyShape, color = if (emphasized) focusedColor else keyColor,
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (emphasized) textColor else textColor.copy(alpha = 0.18f))) {
         Box(contentAlignment = Alignment.Center) {
             Text(label, color = textColor, fontSize = if (emphasized) 12.sp else 16.sp,
                 fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
@@ -551,7 +559,8 @@ private fun RetroNumericKey(
     Surface(Modifier.then(modifier).height(keyHeight).combinedClickable(
         role = Role.Button, onClick = onClick, onLongClick = onLongClick
     ).semantics { contentDescription = if (letters.isBlank()) digit else "$digit, $letters" },
-        shape = RoundedCornerShape(12.dp), color = if (digit == "5") focusedColor else keyColor) {
+        shape = RetroPixelKeyShape, color = if (digit == "5") focusedColor else keyColor,
+        border = androidx.compose.foundation.BorderStroke(1.dp, primaryText.copy(alpha = if (digit == "5") 0.72f else 0.2f))) {
         Column(Modifier.fillMaxWidth().fillMaxHeight().padding(vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Text(digit, fontSize = 19.sp, color = primaryText, fontWeight = FontWeight.SemiBold,
@@ -574,7 +583,8 @@ private fun RetroDeckAction(
                 contentDescription = if (label == "CALL") "Open Retro dialler or continue to Android phone dialler" else
                     "End Retro session and return home; does not end an active phone call"
             },
-        shape = RoundedCornerShape(10.dp),
+        shape = RetroPixelKeyShape,
+        border = androidx.compose.foundation.BorderStroke(1.dp, textColor.copy(alpha = 0.22f)),
         color = keyColor,
         contentColor = textColor
     ) {
