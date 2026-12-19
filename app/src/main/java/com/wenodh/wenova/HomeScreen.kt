@@ -136,7 +136,7 @@ fun HomeScreen() {
     }
     var apps by remember { mutableStateOf<List<InstalledApp>>(emptyList()) }
     LaunchedEffect(apps, retroNumberShortcuts) {
-        val installedPackages = apps.mapTo(emptySet()) { it.packageName }
+        val installedPackages = apps.mapTo(mutableSetOf()) { it.packageName }
         retroNumberShortcuts.filterValues { it !in installedPackages }.keys.forEach { digit ->
             preferences.setRetroNumberShortcut(digit, null)
         }
