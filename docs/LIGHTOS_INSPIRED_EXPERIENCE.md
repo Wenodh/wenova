@@ -1891,7 +1891,7 @@ This follow-up slice improves the transition between the Minimal home, search an
 - Search matching, ranking, package-name matching and installed-app scope are unchanged.
 - Retro search behavior is intentionally unchanged.
 
-Validation still required: CI, keyboard/IME behavior on physical Android devices, TalkBack announcement order, large font scales and regression checks for all four modes.
+Validation still required: CI, keyboard/IME behavior on physical Android devices, TalkBack announcement order, large font scales and regression checks for all three modes.
 
 ## Responsive clock and large text
 
