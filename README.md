@@ -6,7 +6,7 @@
 <p align="center"><strong>A customizable native Android launcher combining minimalism, fast app discovery, retro interaction and useful intelligence.</strong></p>
 <p align="center"><em>Your phone. Your experience.</em></p>
 
-> **Project status:** Early, installable Android launcher foundation. Minimal and Flow have initial working surfaces. Retro and Smart remain planned. Physical-device validation and release hardening are still outstanding.
+> **Project status:** Early, installable Android launcher foundation. Minimal and Flow have initial working surfaces; Retro has an initial T9 keypad; Smart has an offline-first dashboard foundation. Physical-device validation and release hardening are still outstanding.
 
 ## The idea
 
@@ -28,10 +28,10 @@ The current Android app includes:
 - Native Android HOME activity and regular app-launcher entry.
 - Launchable-app discovery through PackageManager, using the declared launcher-activity query.
 - App icon and label display, plus app launching.
-- Initial Minimal and Flow surfaces, plus an experimental Retro keypad mode.
+- Initial Minimal and Flow surfaces, an experimental Retro keypad mode, and an initial Smart dashboard.
 - Adaptive app grid and vertical list views.
 - Local search by app label and package name.
-- Experimental Retro mode with an offline T9 keypad for app-label prefix matching.
+- Experimental Retro mode with an offline T9 keypad for app-label prefix matching.\n- Initial Smart dashboard with live time/date, battery status and favourite-app shortcuts.
 - A–Z rail that jumps to the first matching app initial.
 - Long-press actions to toggle favourites, open Android App info, or request uninstall through Android.
 - Persistent favourites, mode selection and grid/list preference using Preferences DataStore.
@@ -43,7 +43,7 @@ The app catalogue is refreshed on launcher screen entry and after supported pack
 ## Not implemented yet
 
 - Advanced Retro visual themes, ranking, haptics and physical-keyboard support.
-- Smart dashboard and information cards.
+- Additional Smart cards such as calendar, reminders and optional weather.
 - Android widget hosting and media-session controls.
 - Gesture customization, icon packs and drag-to-reorder favourites.
 - Profiles, backup/restore and focus features.

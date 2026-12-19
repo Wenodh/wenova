@@ -15,7 +15,7 @@ WENOVA is currently a single-module Kotlin Android application using Jetpack Com
 | App launch | PackageManager launch intent from the Home UI |
 | Package changes | BroadcastReceiver registered for the Home screen lifecycle |
 | Preferences | `data/LauncherPreferences` using Preferences DataStore |
-| Persisted values | Favourite package names, Minimal/Flow mode, app drawer grid/list choice |
+| Persisted values | Favourite package names, Minimal/Flow/Retro/Smart mode, app drawer grid/list choice |
 | UI toolkit | Jetpack Compose and Material 3 |
 | Tests | JVM unit tests for app matching |
 | CI | GitHub Actions on pushes to `main`; unit tests, debug APK assembly and artifact upload |
@@ -46,7 +46,7 @@ flowchart TB
   Launch --> Android
 ```
 
-Future integrations such as widgets, media sessions and dashboard cards will add platform adapters only when their features are implemented.
+The Smart dashboard currently reads local date/time and Android battery broadcasts directly while visible; future integrations such as widgets, media sessions and calendar/weather cards will add platform adapters only when implemented.
 
 ## Target logical boundaries
 
@@ -67,14 +67,13 @@ These are proposed logical boundaries; they do not all need to become separate G
 
 Currently implemented:
 - **InstalledApp:** package name and display label.
-- **LauncherMode:** Minimal and Flow.
+- **LauncherMode:** Minimal, Flow, Retro and Smart.
 
 Planned domain concepts:
 - **Favourite:** package identifier plus user-defined ordering.
-- **LauncherMode expansion:** Retro and Smart.
+- **DashboardCard:** typed, optional data surface with an explicit provider and refresh policy; the current Smart cards are composed directly in the Home UI.
 - **Profile:** named presentation configuration and active mode.
 - **Theme:** color, typography, icon and spacing configuration.
-- **DashboardCard:** typed, optional data surface with an explicit provider and refresh policy.
 
 Do not persist transient Android objects such as Activity, Context, Drawable or Intent instances. Persist stable identifiers and reconstruct platform objects when needed.
 

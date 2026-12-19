@@ -44,7 +44,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Flow mode (initial app list/grid and search).
 - [x] Retro keypad mode (initial keypad and app results).
 - [x] T9 search (offline label-prefix matching; refinement and device validation remain).
-- [ ] Smart dashboard shell.
+- [x] Smart dashboard shell (time/date, battery and favourite shortcuts).
 - [x] Mode switching without losing shared favourites.
 
 **Exit criteria:** each mode is recognizable and functional, with shared favourites and preferences.
@@ -55,7 +55,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [ ] Media-session controls.
 - [ ] Calendar/reminder cards (opt-in).
 - [ ] Weather provider evaluation (optional, offline-aware).
-- [ ] Battery information card.
+- [x] Battery information card (live status while dashboard is visible).
 - [ ] Profiles and backup/restore.
 
 **Exit criteria:** integrations are optional, permission-transparent and do not harm Home reliability.
@@ -92,4 +92,4 @@ A feature is complete only when:
 2. Validate Home selection, package broadcasts and grid/list persistence on a physical device.
 3. Improve Minimal layout and add drag-to-reorder favourites.
 4. Refine Retro/T9 visual design, ranking and device behavior using the shared app catalogue.
-5. Design and implement Smart as optional, permission-transparent cards.
+5. Expand Smart with optional calendar/reminder cards and user-configurable card visibility.

@@ -4,6 +4,8 @@ import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
 import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
@@ -45,6 +47,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import com.wenodh.wenova.data.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -143,7 +146,7 @@ fun HomeScreen() {
             Column(Modifier.weight(1f)) {
                 Text("WENOVA", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text(
-                    when (mode) { LauncherMode.FLOW -> "Find it. Open it. Move on."; LauncherMode.MINIMAL -> "Your space. Your pace."; LauncherMode.RETRO -> "Dial in. Find fast." },
+                    when (mode) { LauncherMode.FLOW -> "Find it. Open it. Move on."; LauncherMode.MINIMAL -> "Your space. Your pace."; LauncherMode.RETRO -> "Dial in. Find fast."; LauncherMode.SMART -> "A little smarter, every day." },
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
                 )
             }
@@ -151,16 +154,17 @@ fun HomeScreen() {
                 val nextMode = when (mode) {
                     LauncherMode.FLOW -> LauncherMode.MINIMAL
                     LauncherMode.MINIMAL -> LauncherMode.RETRO
-                    LauncherMode.RETRO -> LauncherMode.FLOW
+                    LauncherMode.RETRO -> LauncherMode.SMART
+                    LauncherMode.SMART -> LauncherMode.FLOW
                 }
                 scope.launch { preferences.setMode(nextMode) }
                 showAllApps = false
                 query = ""
                 t9Query = ""
-            }) { Text(when (mode) { LauncherMode.FLOW -> "MINIMAL"; LauncherMode.MINIMAL -> "RETRO"; LauncherMode.RETRO -> "FLOW" }) }
+            }) { Text(when (mode) { LauncherMode.FLOW -> "MINIMAL"; LauncherMode.MINIMAL -> "RETRO"; LauncherMode.RETRO -> "SMART"; LauncherMode.SMART -> "FLOW" }) }
         }
         Spacer(Modifier.height(20.dp))
-        if (mode != LauncherMode.RETRO) OutlinedTextField(
+        if (mode == LauncherMode.FLOW || mode == LauncherMode.MINIMAL) OutlinedTextField(
             value = query, onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(), singleLine = true,
             shape = RoundedCornerShape(18.dp), placeholder = { Text("Search apps") },
@@ -179,6 +183,9 @@ fun HomeScreen() {
             )
         }
 
+        if (mode == LauncherMode.SMART) {
+            SmartDashboard(favoriteApps = favoriteApps, onLaunch = ::launchApp, modifier = Modifier.weight(1f))
+        } else {
         if (mode == LauncherMode.MINIMAL && query.isBlank()) {
             Spacer(Modifier.height(24.dp))
             Text("FAVOURITES", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
@@ -303,6 +310,171 @@ fun HomeScreen() {
                 }
         }, modifier = Modifier.fillMaxWidth()) {
             Text("Set as default launcher")
+        }
+        Spacer(Modifier.height(12.dp))
+    }
+}
+
+
+
+@Composable
+private fun T9Keypad(
+    onDigit: (String) -> Unit,
+    onBackspace: () -> Unit,
+    onClear: () -> Unit
+) {
+    val keys = listOf(
+        listOf("1" to "", "2" to "ABC", "3" to "DEF"),
+        listOf("4" to "GHI", "5" to "JKL", "6" to "MNO"),
+        listOf("7" to "PQRS", "8" to "TUV", "9" to "WXYZ"),
+        listOf("*" to "CLEAR", "0" to "+", "⌫" to "DELETE")
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        keys.forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { (digit, letters) ->
+                    OutlinedButton(
+                        onClick = {
+                            when (digit) {
+                                "*" -> onClear()
+                                "⌫" -> onBackspace()
+                                else -> onDigit(digit)
+                            }
+                        },
+                        modifier = Modifier.weight(1f).height(48.dp),
+                        contentPadding = PaddingValues(2.dp)
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(digit, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            if (letters.isNotEmpty()) Text(letters, style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SmartDashboard(
+    favoriteApps: List<InstalledApp>,
+    onLaunch: (InstalledApp) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    var now by remember { mutableStateOf(java.time.LocalDateTime.now()) }
+    var batteryPercent by remember { mutableStateOf<Int?>(null) }
+    var charging by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = java.time.LocalDateTime.now()
+            delay(30_000)
+        }
+    }
+
+    DisposableEffect(context) {
+        val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+        fun updateBattery(intent: Intent?) {
+            if (intent == null) return
+            val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+            val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
+            batteryPercent = if (level >= 0 && scale > 0) (level * 100) / scale else null
+            val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+            charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+                status == BatteryManager.BATTERY_STATUS_FULL
+        }
+        updateBattery(context.registerReceiver(null, filter))
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(receiverContext: Context?, intent: Intent?) {
+                updateBattery(intent)
+            }
+        }
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        onDispose { runCatching { context.unregisterReceiver(receiver) } }
+    }
+
+    val timeText = remember(now) {
+        now.format(java.time.format.DateTimeFormatter.ofPattern("h:mm"))
+    }
+    val dateText = remember(now) {
+        now.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM"))
+    }
+
+    Column(
+        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Spacer(Modifier.height(4.dp))
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(28.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        ) {
+            Column(Modifier.padding(24.dp)) {
+                Text("YOUR DAY", style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f))
+                Text(timeText, style = MaterialTheme.typography.displayLarge,
+                    fontWeight = FontWeight.Light, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(dateText, style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Spacer(Modifier.height(8.dp))
+                Text("Make today count.", style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f))
+            }
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(18.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("BATTERY", style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        batteryPercent?.let { "$it%" } ?: "Unavailable",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        when {
+                            batteryPercent == null -> "Battery status unavailable"
+                            charging -> "Charging"
+                            else -> "On battery"
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
+                    )
+                }
+                Text(if (charging) "⚡" else "▰", style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.primary)
+            }
+        }
+
+        Text("QUICK LAUNCH", style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary)
+        if (favoriteApps.isEmpty()) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            ) {
+                Text(
+                    "Your favourite apps will appear here. Switch to Flow, long-press an app and add it to favourites.",
+                    modifier = Modifier.padding(18.dp),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                )
+            }
+        } else {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(favoriteApps, key = InstalledApp::packageName) { app ->
+                    FavoriteChip(app) { onLaunch(app) }
+                }
+            }
         }
         Spacer(Modifier.height(12.dp))
     }

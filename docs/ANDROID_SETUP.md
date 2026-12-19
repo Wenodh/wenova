@@ -37,7 +37,7 @@ The exact settings screen can vary by Android version and device manufacturer.
 - Android HOME/DEFAULT and regular LAUNCHER intent filters.
 - PackageManager discovery of launchable activities, constrained by the manifest's launcher-activity package visibility query.
 - App icon and label rendering, plus app launching.
-- Initial Minimal and Flow surfaces.
+- Initial Minimal, Flow, Retro and Smart surfaces.
 - Adaptive app grid and vertical list.
 - Local search by app label and package name.
 - A–Z navigation rail for visible app initials.
@@ -65,7 +65,7 @@ The generated debug APK is suitable for development testing, not production dist
 - Package broadcasts are observed only while the Home screen is composed. The catalogue is also loaded when the screen starts.
 - The app catalogue currently deduplicates launchable activities by package name, so apps with multiple launcher activities appear once.
 - The alphabet rail supports tap-to-jump, not draggable fast scrolling.
-- Retro/T9, Smart dashboard, widgets, gestures, media controls, icon packs, profiles and backup/restore are not implemented.
+- Retro/T9 has an initial keypad; Smart has time/date, battery and favourite shortcuts. Advanced themes, widgets, gestures, media controls, icon packs, profiles and backup/restore remain unimplemented.
 - The current app does not request runtime permissions or require network access.
 - Physical-device, accessibility and OEM-specific behavior still require validation.
 
@@ -75,7 +75,9 @@ The generated debug APK is suitable for development testing, not production dist
 - [ ] Set WENOVA as the default Home app and verify Home navigation.
 - [ ] Verify app icons, labels and app launching.
 - [ ] Pin and unpin favourites; force-stop and reopen WENOVA.
-- [ ] Switch between Minimal and Flow; confirm the mode survives restart.
+- [ ] Switch between Minimal, Flow, Retro and Smart; confirm the mode survives restart.
+- [ ] In Retro, verify T9 digit mapping, result filtering, clear and backspace.
+- [ ] In Smart, verify local time/date updates, battery/charging changes and favourite app shortcuts.
 - [ ] Switch between grid and list; confirm the choice survives restart.
 - [ ] Search by partial app labels and package names, including mixed case.
 - [ ] Install, update and uninstall an app while WENOVA is open; verify the catalogue refreshes.
