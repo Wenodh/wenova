@@ -20,7 +20,7 @@ This roadmap is a sequence of outcomes, not calendar promises. Priorities may ch
 - [x] Launch selected apps.
 - [x] Basic home surface and favourites.
 - [x] Persist favourites and settings.
-- [ ] Handle app install/uninstall/update events.
+- [x] Handle app install/uninstall/update events while the launcher is active.
 
 **Exit criteria:** install APK, set WENOVA as Home, launch apps, restart device and retain favourites.
 
@@ -31,6 +31,7 @@ This roadmap is a sequence of outcomes, not calendar promises. Priorities may ch
 - [x] App drawer grid.
 - [x] Alphabetical navigation.
 - [x] Long-press app actions (favourites, app info, uninstall request).
+- [x] Persist grid/list preference across restarts.
 - [ ] Gesture configuration.
 - [ ] Accessibility and large-font pass.
 
@@ -82,7 +83,6 @@ A feature is complete only when:
 
 ## Next engineering tasks
 
-1. Validate the launcher on a physical device and test HOME selection/navigation.
-2. Handle package install, removal and update broadcasts.
-3. Improve Minimal layout and add drag-to-reorder favourites.
-4. Implement Retro/T9 and Smart as shared-data presentation modes.
+1. Validate package broadcasts and launcher behavior on a physical device.
+2. Improve Minimal layout and add drag-to-reorder favourites.
+3. Implement Retro/T9 and Smart as shared-data presentation modes.
