@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
@@ -797,17 +798,20 @@ private fun SmartDashboard(
     }
     LaunchedEffect("weather" in cards, weatherCity, weatherRefresh) {
         if ("weather" in cards && weatherCity.isNotBlank()) {
-            while (true) {
-                weatherLoading = weatherSnapshot == null
-                weatherError = null
-                try {
-                    weatherSnapshot = withContext(Dispatchers.IO) { WeatherService.fetch(weatherCity) }
-                } catch (error: Exception) {
-                    weatherError = error.message ?: "Weather is unavailable right now."
-                } finally {
-                    weatherLoading = false
+            lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                weatherSnapshot = null
+                while (true) {
+                    weatherLoading = true
+                    weatherError = null
+                    try {
+                        weatherSnapshot = withContext(Dispatchers.IO) { WeatherService.fetch(weatherCity) }
+                    } catch (error: Exception) {
+                        weatherError = error.message ?: "Weather is unavailable right now."
+                    } finally {
+                        weatherLoading = false
+                    }
+                    delay(30 * 60 * 1000L)
                 }
-                delay(30 * 60 * 1000L)
             }
         } else {
             weatherSnapshot = null
