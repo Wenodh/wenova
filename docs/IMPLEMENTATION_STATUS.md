@@ -36,7 +36,7 @@ This is the consolidated source of truth for what is implemented, what remains c
 - [x] Automatically clear assignments when their app is no longer installed.
 - [x] Keep ordinary short-press digit input and T9 behavior unchanged.
 
-### Engineering and CI
+#- [x] Retro Settings shortcut to Android Home app/default launcher settings, with Default apps fallback. Android still requires the user to confirm WENOVA as the Home app.\n\n## Engineering and CI
 - [x] Android unit-test and debug-APK workflow is configured to run only after a pull request targeting main is merged.
 - [x] Reminder rescheduling and foreground-scoped media-session listener lifecycle safeguards are implemented.
 - [x] Feature, roadmap, architecture, setup and design documentation reconciled in the current implementation PR.
@@ -48,10 +48,10 @@ All three modes have initial implementations. The items below are follow-up prod
 - [ ] Android icon-pack support, after selecting a compatible icon-pack convention and license approach.
 - [ ] Guided onboarding beyond initial mode/default-launcher setup.
 - [x] First Retro pixel-era visual pass: borderless upper display, outlined selection rows and boxier keypad/control keys.
-- [x] Retro key feedback: optional system click sounds and a more noticeable native vibration click, independently configurable; vibration defaults on and sound defaults off.
+- [x] Retro key feedback: optional system click sounds and native vibration, independently configurable; vibration defaults on and sound defaults off. Light / Medium / Strong vibration intensity is configurable and backed up.
 - [x] Retro Now Playing: dedicated media-session screen with artwork, track metadata and previous/play-pause/next controls.
 - [ ] Persistent Classic Pixel / Clean Retro appearance preference and richer per-mode motion treatments.
-- [ ] Physical-device validation of Retro key sound/haptic behavior and user comfort, including Nothing Phone (2) vibration strength.
+- [ ] Physical-device validation of Retro key sound/haptic behavior and user comfort, including Light / Medium / Strong intensity on Nothing Phone (2).
 - [ ] Physical-device validation of Retro Now Playing across media providers, permission changes, Bluetooth and artwork.
 - [ ] Persistent recent-app history across process recreation (current Retro recent list is in-memory/saveable UI state).
 - [ ] Optional advanced search providers (contacts/settings/calendar) only after a privacy and permission review.
