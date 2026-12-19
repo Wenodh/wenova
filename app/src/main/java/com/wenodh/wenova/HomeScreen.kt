@@ -92,11 +92,7 @@ import kotlinx.coroutines.withContext
 fun HomeScreen() {
     val context = LocalContext.current
     val screenWidthDp = LocalConfiguration.current.screenWidthDp
-    val horizontalContentPadding = when {
-        screenWidthDp < 360 -> 12.dp
-        screenWidthDp < 600 -> 16.dp
-        else -> 24.dp
-    }
+    val horizontalContentPadding = responsiveContentPadding(screenWidthDp).dp
     val hapticFeedback = LocalHapticFeedback.current
     val preferences = remember(context) { LauncherPreferences(context) }
     val favorites by preferences.favorites.collectAsState(initial = emptySet())
@@ -268,6 +264,8 @@ fun HomeScreen() {
     Column(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
             .animateContentSize()
+            .wrapContentWidth(Alignment.CenterHorizontally)
+            .widthIn(max = 840.dp)
             .focusRequester(retroFocusRequester)
             .focusable(enabled = mode == LauncherMode.RETRO)
             .onPreviewKeyEvent { event ->
@@ -335,7 +333,8 @@ fun HomeScreen() {
                     style = MaterialTheme.typography.labelSmall,
                     letterSpacing = 1.15.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
             }
             FilledTonalButton(
@@ -529,7 +528,7 @@ fun HomeScreen() {
                 }
             } else {
                 LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = if (screenWidthDp < 360) 88.dp else 104.dp),
+                    columns = GridCells.Adaptive(minSize = minimalFavoriteCellWidth(screenWidthDp).dp),
                     modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp),
                     contentPadding = PaddingValues(vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -592,12 +591,12 @@ fun HomeScreen() {
             if (gridView) {
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.Top) {
                     LazyVerticalGrid(
-                        columns = GridCells.Adaptive(minSize = when { screenWidthDp < 360 -> 68.dp; screenWidthDp >= 600 -> 88.dp; mode == LauncherMode.MINIMAL && minimalCompact -> 68.dp; else -> 76.dp }),
+                        columns = GridCells.Adaptive(minSize = appGridCellWidth(screenWidthDp, mode == LauncherMode.MINIMAL && minimalCompact).dp),
                         state = gridState,
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                         contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
-                        horizontalArrangement = Arrangement.spacedBy(if (screenWidthDp < 360 || (mode == LauncherMode.MINIMAL && minimalCompact)) 4.dp else 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(if (screenWidthDp < 360 || (mode == LauncherMode.MINIMAL && minimalCompact)) 4.dp else 8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(appGridSpacing(screenWidthDp, mode == LauncherMode.MINIMAL && minimalCompact).dp),
+                        verticalArrangement = Arrangement.spacedBy(appGridSpacing(screenWidthDp, mode == LauncherMode.MINIMAL && minimalCompact).dp)
                     ) {
                         items(visibleApps, key = InstalledApp::packageName) { app ->
                             AppGridItem(

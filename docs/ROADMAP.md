@@ -123,7 +123,7 @@ A feature is complete only when:
 
 ## Next engineering tasks
 
-0. Complete the responsive pass with landscape/split-screen/foldable-aware composition and font-scale UI tests.
+0. Expand responsive behavior with adaptive content width and window-based layout tokens; add instrumented font-scale and orientation coverage.
 2. Validate responsive layouts at 320/360/393/600/840+ dp widths, portrait/landscape, split-screen, foldable posture changes and 1.0×–2.0× font scales; refine any clipping found on Nothing Phone (2).
 
 1. Validate the redesigned Minimal home on Nothing Phone (2), including empty favourites, 1–3 pinned apps, many favourites, gestures and larger font sizes.

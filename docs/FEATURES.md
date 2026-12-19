@@ -174,3 +174,11 @@ The MVP is ready for external testing only when:
 - Rename or delete saved profiles. Up to 12 profiles are stored locally in Preferences DataStore.
 - Profiles intentionally do not snapshot installed apps, actual favourite membership, reminders, focus-session progress, weather city, calendar data or widget instances. These remain shared or device-local so switching a work/personal presentation cannot silently remove apps or personal data.
 - Profiles are included in JSON settings backup/restore. Older version-1 backups without profile data remain supported.
+
+
+### Responsive behavior — expanded
+
+- Home content is centered and capped at 840 dp on wide windows, while compact windows use the full available width.
+- Content gutters, Minimal favourite tile widths, app-grid cell widths and grid spacing respond to the current app-window width, including split-screen resizing.
+- Long mode subtitles truncate cleanly rather than pushing navigation controls off-screen.
+- Automated unit coverage protects the width breakpoints and spacing tokens. Landscape, foldable posture, large-font and physical OEM checks remain required before release.
