@@ -124,7 +124,7 @@ Current:
 - JVM unit tests for app-label/package-name matching.
 
 Planned:
-- Unit tests for sorting, T9 matching, profile serialization and reducers.
+- Unit tests for sorting, ranked T9 matching and profile serialization.
 - Instrumentation tests for HOME role, package discovery and app launch.
 - UI tests for mode switching, search, favourites and large fonts.
 - Manual device matrix for Android versions, navigation modes, foldable/large screens and OEM behavior.
