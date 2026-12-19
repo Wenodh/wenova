@@ -31,10 +31,11 @@ The current Android app includes:
 - Initial Minimal and Flow surfaces, an experimental Retro keypad mode, and an initial Smart dashboard.
 - Adaptive app grid and vertical list views.
 - Local search by app label and package name.
-- Experimental Retro mode with an offline T9 keypad for app-label prefix matching.\n- Smart dashboard with live time/date, battery status and favourite-app shortcuts; visibility and ordering are customizable and persisted locally.
+- Experimental Retro mode with an offline T9 keypad for app-label prefix matching.
+- Smart dashboard with live time/date, battery status and favourite-app shortcuts; visibility and ordering are customizable and persisted locally.
 - A–Z rail that jumps to the first matching app initial.
 - Long-press actions to toggle favourites, open Android App info, or request uninstall through Android.
-- Persistent favourites, mode selection and grid/list preference using Preferences DataStore.
+- Persistent favourites and custom favourite order, mode selection, grid/list preference and Smart card layout using Preferences DataStore.
 - Package-added, package-removed, package-replaced and package-changed refresh handling while the Home screen is active.
 - GitHub Actions workflow for JVM unit tests, debug APK assembly and artifact upload.
 
@@ -45,7 +46,7 @@ The app catalogue is refreshed on launcher screen entry and after supported pack
 - Advanced Retro visual themes, ranking, haptics and physical-keyboard support.
 - Additional Smart cards such as calendar, reminders and optional weather.
 - Android widget hosting and media-session controls.
-- Gesture customization, icon packs and drag-to-reorder favourites.
+- Gesture customization, icon packs and direct drag-and-drop favourite sorting (accessible move controls are implemented first).
 - Profiles, backup/restore and focus features.
 - Comprehensive accessibility, OEM and physical-device validation.
 - Release signing and Play Store packaging.

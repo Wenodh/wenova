@@ -15,7 +15,7 @@ This document describes intended behavior and marks what is implemented today. A
 | Android HOME role | P0 | Implemented (initial) | HOME/DEFAULT intent filter; user selects WENOVA through Android Home settings |
 | Installed-app catalogue | P0 | Implemented (initial) | PackageManager query for launchable activities; deduplicated by package |
 | Launch application | P0 | Implemented (initial) | Opens package launch intent when available |
-| Favourites | P0 | Implemented (initial) | Add/remove package names; persisted locally; reorder is planned |
+| Favourites | P0 | Implemented (initial) | Add/remove package names; custom order persists locally; accessible move controls in Minimal's Manage dialog |
 | Persist preferences | P0 | Implemented (initial) | Favourites, Minimal/Flow/Retro mode and grid/list preference use DataStore |
 | Handle unavailable apps | P0 | Implemented (initial) | Missing launch intent is handled with user feedback; catalogue refresh is requested on launch failure |
 | Search apps | P1 | Implemented (initial) | Local, case-insensitive app-label and package-name matching |
@@ -28,7 +28,8 @@ This document describes intended behavior and marks what is implemented today. A
 
 ### Minimal — initial implementation
 
-- Shows a favourites-focused surface.
+- Shows a favourites-focused surface in the user's saved order.
+- Manage opens a dialog with accessible Move up/Move down controls and Remove actions; changes persist immediately.
 - Allows users to open All apps.
 - Shares favourites, search and app catalogue with Flow.
 - Configurable clock/date, widgets and focus presentation are planned.
@@ -112,7 +113,7 @@ The MVP is ready for external testing only when:
 - Android recognizes WENOVA as a Home app.
 - A user can set and unset it as default using normal Android flows.
 - Installed launchable apps appear and can be opened.
-- Favourites can be added, removed, reordered and restored after restart.
+- Favourites can be added, removed, reordered with the Manage controls and restored after restart.
 - Grid/list selection persists after restart.
 - Search returns correct app results.
 - Package changes refresh the app catalogue reliably.

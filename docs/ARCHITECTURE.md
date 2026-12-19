@@ -70,7 +70,7 @@ Currently implemented:
 - **LauncherMode:** Minimal, Flow, Retro and Smart.
 
 Planned domain concepts:
-- **Favourite:** package identifier plus user-defined ordering.
+- **Favourite:** package identifier plus user-defined ordering, persisted as a compact package-name sequence in Preferences DataStore.
 - **DashboardCard:** the initial Smart dashboard uses stable IDs (`day`, `battery`, `favorites`) and persists visible-card order in Preferences DataStore; rendering remains in the Home UI for the MVP.
 - **Profile:** named presentation configuration and active mode.
 - **Theme:** color, typography, icon and spacing configuration.
@@ -97,7 +97,7 @@ Package changes are observed while the Home screen is active and trigger a catal
 |---|---|
 | Mode, grid/list choice and simple preferences | DataStore — implemented |
 | Favourite package names | DataStore — implemented |
-| Favourite ordering | DataStore initially; not implemented |
+| Favourite ordering | Preferences DataStore — implemented; accessible move controls in Minimal mode |
 | Smart dashboard card visibility/order | Preferences DataStore — implemented for initial cards |
 | Profiles | DataStore initially — planned |
 | Cached app metadata | In-memory catalogue — current approach |

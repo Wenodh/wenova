@@ -34,7 +34,8 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Persist grid/list preference across restarts.
 - [ ] Gesture configuration.
 - [ ] Accessibility and large-font audit.
-- [ ] Drag-to-reorder favourites and custom app sorting.
+- [x] Persist custom favourite order and accessible Move up/Move down management in Minimal mode.
+- [ ] Direct drag-and-drop favourite sorting and custom app sorting.
 
 **Exit criteria:** app discovery is fast, predictable and accessible.
 
