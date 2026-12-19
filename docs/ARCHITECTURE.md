@@ -49,7 +49,7 @@ flowchart TB
   Launch --> Android
 ```
 
-The Smart dashboard currently reads local date/time and Android battery broadcasts directly while visible; the optional calendar card reads local Calendar Provider events through a small platform data adapter after READ_CALENDAR permission is granted; future integrations such as widgets and media sessions remain separate optional work. The weather card uses Open-Meteo only when enabled and the user enters a city; it does not use device location. Local reminders use DataStore plus inexact AlarmManager notifications. Future incomplete reminders are rescheduled from DataStore after device boot, wall-clock changes and timezone changes. Notification delivery checks Android 13+ runtime permission and the system-level notification-enabled state before posting; reminders remain stored when delivery is unavailable.
+The Smart dashboard currently reads local date/time and Android battery broadcasts directly while visible; the optional calendar card reads local Calendar Provider events through a small platform data adapter after READ_CALENDAR permission is granted; native widgets and media sessions are implemented as separate optional platform integrations. The weather card uses Open-Meteo only when enabled and the user enters a city; it does not use device location. Local reminders use DataStore plus inexact AlarmManager notifications. Future incomplete reminders are rescheduled from DataStore after device boot, wall-clock changes and timezone changes. Notification delivery checks Android 13+ runtime permission and the system-level notification-enabled state before posting; reminders remain stored when delivery is unavailable.
 
 ## Target logical boundaries
 
