@@ -327,8 +327,10 @@ This milestone changes visual styling only. It does not change app navigation, k
 - [x] Add Liquid Glass, AMOLED, Classic Pixel and Soft palettes.
 - [x] Persist theme style, include it in backup/restore and saved launcher profiles with a backwards-compatible Classic default.
 - [x] Add immediate theme switching under Settings → Appearance.
-- [ ] Add per-surface glass depth, subtle highlights and carefully scoped blur only where supported and performant.
-- [ ] Add theme preview swatches and automated contrast/accessibility coverage.
+- [x] Add per-surface glass depth, restrained specular edge highlights and layered translucent treatments to Smart dashboard cards and non-text-only app rows.
+- [x] Add compact visual preview swatches for all five theme styles in Appearance settings.
+- [ ] Add automated contrast/accessibility coverage; validate transparency and text contrast across wallpapers and light/dark modes.
+- [ ] Evaluate true backdrop blur only if a reliable, low-cost Android implementation is available; current glass treatment intentionally avoids per-card blur.
 - [ ] Validate all three launcher modes, especially Retro LCD readability, on Nothing Phone (2).
 
 **Design boundary:** Liquid Glass is a visual treatment, not a new launcher mode. It must not alter navigation, app launch behavior, keypad dimensions or accessibility targets. Retro keeps its pixel-era geometry and LCD palette as its identity; theme integration must not flatten it into a generic glass UI.
