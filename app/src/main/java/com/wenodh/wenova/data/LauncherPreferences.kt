@@ -14,7 +14,7 @@ private val FavoritesKey = stringSetPreferencesKey("favorite_packages")
 private val ModeKey = stringPreferencesKey("launcher_mode")
 private val GridViewKey = booleanPreferencesKey("app_drawer_grid_view")
 
-enum class LauncherMode { MINIMAL, FLOW }
+enum class LauncherMode { MINIMAL, FLOW, RETRO }
 
 class LauncherPreferences(private val context: Context) {
     val favorites: Flow<Set<String>> = context.launcherDataStore.data.map {
