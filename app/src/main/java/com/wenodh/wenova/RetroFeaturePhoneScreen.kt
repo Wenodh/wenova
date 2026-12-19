@@ -97,6 +97,7 @@ fun RetroFeaturePhoneScreen(
     numberShortcuts: Map<String, String> = emptyMap(),
     keySoundsEnabled: Boolean = false,
     keyHapticsEnabled: Boolean = false,
+    hapticIntensity: Int = 255,
     onAssignNumberShortcut: (InstalledApp, String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
@@ -119,7 +120,7 @@ fun RetroFeaturePhoneScreen(
                 }
                 if (vibrator?.hasVibrator() == true) {
                     val pulse = if (vibrator.hasAmplitudeControl()) {
-                        VibrationEffect.createOneShot(30L, 200)
+                        VibrationEffect.createOneShot(35L, hapticIntensity.coerceIn(120, 255))
                     } else {
                         VibrationEffect.createOneShot(30L, VibrationEffect.DEFAULT_AMPLITUDE)
                     }
