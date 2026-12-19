@@ -32,7 +32,7 @@ The current Android app includes:
 - Adaptive app grid and vertical list views.
 - Local search by app label and package name.
 - Experimental Retro mode with an offline T9 keypad for app-label prefix matching.
-- Smart dashboard with live time/date, battery status and favourite-app shortcuts; visibility and ordering are customizable and persisted locally.
+- Smart dashboard with live time/date, battery status, favourite-app shortcuts and an optional read-only calendar card; visibility and ordering are customizable and persisted locally. Calendar access is requested only when the user enables that card.
 - A–Z rail that jumps to the first matching app initial.
 - Long-press actions to toggle favourites, open Android App info, or request uninstall through Android.
 - Persistent favourites and custom favourite order, mode selection, grid/list preference, Minimal appearance/gesture settings and Smart card layout using Preferences DataStore.
@@ -45,7 +45,7 @@ The app catalogue is refreshed on launcher screen entry and after supported pack
 ## Not implemented yet
 
 - Advanced Retro visual themes, ranking, haptics and physical-keyboard support.
-- Additional Smart cards such as calendar, reminders and optional weather.
+- Reminders and optional weather; the opt-in read-only calendar card is implemented.
 - Android widget hosting and media-session controls.
 - Advanced gesture customization, icon packs and direct drag-and-drop favourite sorting (accessible move controls are implemented first).
 - Profiles, backup/restore and focus features.
