@@ -36,10 +36,12 @@ private fun suggestedFocusPackages(context: Context, apps: List<InstalledApp>, s
     val entertainmentTerms = listOf("youtube", "netflix", "prime video", "primevideo", "hotstar", "disney", "twitch", "stream")
     return apps.filter { app ->
         val searchable = (app.label + " " + app.packageName).lowercase()
-        val category = runCatching {
-            @Suppress("DEPRECATION")
-            context.packageManager.getApplicationInfo(app.packageName, 0).category
-        }.getOrDefault(ApplicationInfo.CATEGORY_UNDEFINED)
+        val category = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            runCatching {
+                @Suppress("DEPRECATION")
+                context.packageManager.getApplicationInfo(app.packageName, 0).category
+            }.getOrDefault(ApplicationInfo.CATEGORY_UNDEFINED)
+        } else ApplicationInfo.CATEGORY_UNDEFINED
         when (suggestion) {
             FocusSuggestion.SOCIAL -> category == ApplicationInfo.CATEGORY_SOCIAL || socialTerms.any(searchable::contains)
             FocusSuggestion.GAMES -> category == ApplicationInfo.CATEGORY_GAME ||
