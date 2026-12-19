@@ -56,6 +56,7 @@ fun HomeScreen() {
     val context = LocalContext.current
     val preferences = remember(context) { LauncherPreferences(context) }
     val favorites by preferences.favorites.collectAsState(initial = emptySet())
+    val favoriteOrder by preferences.favoriteOrder.collectAsState(initial = emptyList())
     val mode by preferences.mode.collectAsState(initial = LauncherMode.FLOW)
     val gridView by preferences.gridView.collectAsState(initial = true)
     val dashboardCards by preferences.dashboardCards.collectAsState(initial = DEFAULT_DASHBOARD_CARDS)
@@ -64,6 +65,7 @@ fun HomeScreen() {
     var query by rememberSaveable { mutableStateOf("") }
     var t9Query by rememberSaveable { mutableStateOf("") }
     var showAllApps by rememberSaveable { mutableStateOf(false) }
+    var showFavoriteManager by rememberSaveable { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
 
     suspend fun refreshApps() {
@@ -94,7 +96,11 @@ fun HomeScreen() {
 
     val filteredApps = remember(apps, query) { apps.filter { it.matches(query) } }
     val t9Apps = remember(apps, t9Query) { T9Engine.filter(apps, t9Query) }
-    val favoriteApps = remember(apps, favorites) { apps.filter { it.packageName in favorites } }
+    val favoriteApps = remember(apps, favorites, favoriteOrder) {
+        val orderedPackages = orderedFavoritePackages(favorites, favoriteOrder, apps.map { it.packageName })
+        val appsByPackage = apps.associateBy { it.packageName }
+        orderedPackages.mapNotNull(appsByPackage::get)
+    }
     val visibleApps = when {
         mode == LauncherMode.RETRO -> t9Apps
         query.isNotBlank() -> filteredApps
@@ -189,7 +195,13 @@ fun HomeScreen() {
         } else {
         if (mode == LauncherMode.MINIMAL && query.isBlank()) {
             Spacer(Modifier.height(24.dp))
-            Text("FAVOURITES", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("FAVOURITES", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary)
+                if (favoriteApps.isNotEmpty()) TextButton(onClick = { showFavoriteManager = true }) {
+                    Text("MANAGE")
+                }
+            }
             Spacer(Modifier.height(10.dp))
             if (favoriteApps.isEmpty()) {
                 Text(
@@ -315,9 +327,60 @@ fun HomeScreen() {
         }
         Spacer(Modifier.height(12.dp))
     }
+    if (showFavoriteManager) {
+        FavoriteManagerDialog(
+            apps = favoriteApps,
+            onMove = { index, offset ->
+                val updated = moveItem(favoriteApps.map { it.packageName }, index, offset)
+                scope.launch { preferences.setFavoriteOrder(updated) }
+            },
+            onRemove = { app -> scope.launch { preferences.toggleFavorite(app.packageName, favorites) } },
+            onDismiss = { showFavoriteManager = false }
+        )
+    }
 }
 
 
+
+@Composable
+private fun FavoriteManagerDialog(
+    apps: List<InstalledApp>,
+    onMove: (Int, Int) -> Unit,
+    onRemove: (InstalledApp) -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Manage favourites") },
+        text = {
+            if (apps.isEmpty()) {
+                Text("No favourites yet. Add apps from All apps.")
+            } else {
+                Column(Modifier.heightIn(max = 420.dp)) {
+                    Text("Change the order or remove an app. Changes are saved automatically.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
+                    LazyColumn {
+                        items(apps, key = InstalledApp::packageName) { app ->
+                            val index = apps.indexOf(app)
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(app.label, modifier = Modifier.weight(1f), maxLines = 2,
+                                    style = MaterialTheme.typography.bodyMedium)
+                                TextButton(enabled = index > 0, onClick = { onMove(index, -1) }) { Text("Move up") }
+                                TextButton(enabled = index < apps.lastIndex, onClick = { onMove(index, 1) }) { Text("Move down") }
+                                TextButton(onClick = { onRemove(app) }) { Text("Remove") }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } }
+    )
+}
 
 @Composable
 private fun T9Keypad(
