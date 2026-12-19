@@ -320,7 +320,7 @@ fun HomeScreen() {
         Spacer(Modifier.height(22.dp))
         if (mode == LauncherMode.FLOW || mode == LauncherMode.MINIMAL) {
             Surface(
-                modifier = Modifier.fillMaxWidth().height(58.dp).focusRequester(searchFocusRequester),
+                modifier = Modifier.fillMaxWidth().height(58.dp),
                 shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f)
             ) {
@@ -338,7 +338,7 @@ fun HomeScreen() {
                         BasicTextField(
                             value = query,
                             onValueChange = { query = it },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().focusRequester(searchFocusRequester),
                             singleLine = true,
                             textStyle = MaterialTheme.typography.bodyLarge.copy(
                                 color = MaterialTheme.colorScheme.onSurface
