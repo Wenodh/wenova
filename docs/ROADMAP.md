@@ -74,7 +74,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Replace the generic search field with a soft-surface search control and clear action.
 - [x] Introduce tonal app-icon tiles and refine light/dark neutral surface palettes.
 - [x] First Minimal redesign: spacious favourites grid, pinned count, helpful empty state, app-library action and gesture guidance.
-- [ ] Give Retro a distinctive LCD/keypad visual system with tactile feedback.
+- [x] First Retro visual redesign: dedicated LCD terminal panel, monospaced readout, tactile high-contrast keypad and physical-keyboard guidance.
 - [ ] Recompose Smart as a deliberate glanceable dashboard instead of generic stacked cards.
 - [ ] Add restrained, interruptible mode and interaction motion after visual layouts stabilize.
 - [ ] Capture real device screenshots for all four modes and validate on Nothing Phone (2).
@@ -126,7 +126,7 @@ A feature is complete only when:
 3. Install the latest debug APK on the Nothing Phone (2) and validate first-run setup, mode selection and default Home settings hand-off.
 4. Validate Home selection, package broadcasts, Minimal customization/gestures and grid/list persistence on a physical device.
 5. Validate custom app sorting and ordering persistence after package install/uninstall and process recreation.
-6. Validate refined Retro mode on physical devices, including external keyboards, keypad focus and accessibility.
+6. Validate redesigned Retro mode on physical devices, including LCD contrast in sunlight/dark rooms, external keyboards, keypad focus and accessibility.
 7. Validate local reminder notification delivery, permission denial and reboot behavior on physical devices.
 8. Validate focus timer persistence and countdown accuracy across app backgrounding, process recreation and device time changes.
 9. Validate optional weather card with no network, invalid city, refresh and city changes.
