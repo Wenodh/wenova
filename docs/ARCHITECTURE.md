@@ -15,7 +15,7 @@ WENOVA is currently a single-module Kotlin Android application using Jetpack Com
 | App launch | PackageManager launch intent from the Home UI |
 | Package changes | BroadcastReceiver registered for the Home screen lifecycle |
 | Preferences | `data/LauncherPreferences` using Preferences DataStore |
-| Persisted values | Favourite package names, Minimal/Flow/Retro/Smart mode, app drawer grid/list choice |
+| Persisted values | Favourite package names, launcher mode, app drawer grid/list choice, Smart dashboard card visibility/order |
 | UI toolkit | Jetpack Compose and Material 3 |
 | Tests | JVM unit tests for app matching |
 | CI | GitHub Actions on pushes to `main`; unit tests, debug APK assembly and artifact upload |
@@ -71,7 +71,7 @@ Currently implemented:
 
 Planned domain concepts:
 - **Favourite:** package identifier plus user-defined ordering.
-- **DashboardCard:** typed, optional data surface with an explicit provider and refresh policy; the current Smart cards are composed directly in the Home UI.
+- **DashboardCard:** the initial Smart dashboard uses stable IDs (`day`, `battery`, `favorites`) and persists visible-card order in Preferences DataStore; rendering remains in the Home UI for the MVP.
 - **Profile:** named presentation configuration and active mode.
 - **Theme:** color, typography, icon and spacing configuration.
 
@@ -98,6 +98,7 @@ Package changes are observed while the Home screen is active and trigger a catal
 | Mode, grid/list choice and simple preferences | DataStore — implemented |
 | Favourite package names | DataStore — implemented |
 | Favourite ordering | DataStore initially; not implemented |
+| Smart dashboard card visibility/order | Preferences DataStore — implemented for initial cards |
 | Profiles | DataStore initially — planned |
 | Cached app metadata | In-memory catalogue — current approach |
 | Dashboard history | Avoid unless a user-facing feature requires it |
