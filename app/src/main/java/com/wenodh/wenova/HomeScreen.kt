@@ -84,6 +84,7 @@ fun HomeScreen() {
     val appSortMode by preferences.appSortMode.collectAsState(initial = AppSortMode.NAME_ASC)
     val appOrder by preferences.appOrder.collectAsState(initial = emptyList())
     val dashboardCards by preferences.dashboardCards.collectAsState(initial = DEFAULT_DASHBOARD_CARDS)
+    val reminders by preferences.reminders.collectAsState(initial = emptyList())
     val minimalIconSize by preferences.minimalIconSize.collectAsState(initial = 56)
     val minimalCompact by preferences.minimalCompact.collectAsState(initial = false)
     val minimalShowLabels by preferences.minimalShowLabels.collectAsState(initial = true)
@@ -293,7 +294,7 @@ fun HomeScreen() {
         }
 
         if (mode == LauncherMode.SMART) {
-            SmartDashboard(favoriteApps = favoriteApps, cards = dashboardCards, onCardsChanged = { cards -> scope.launch { preferences.setDashboardCards(cards) } }, onLaunch = ::launchApp, modifier = Modifier.weight(1f))
+            SmartDashboard(favoriteApps = favoriteApps, cards = dashboardCards, onCardsChanged = { cards -> scope.launch { preferences.setDashboardCards(cards) } }, reminders = reminders, onRemindersChanged = { items -> scope.launch { preferences.setReminders(items) } }, onLaunch = ::launchApp, modifier = Modifier.weight(1f))
         } else {
         if (mode == LauncherMode.MINIMAL && query.isBlank()) {
             Spacer(Modifier.height(24.dp))
@@ -712,6 +713,8 @@ private fun SmartDashboard(
     favoriteApps: List<InstalledApp>,
     cards: List<String>,
     onCardsChanged: (List<String>) -> Unit,
+    reminders: List<LocalReminder>,
+    onRemindersChanged: (List<LocalReminder>) -> Unit,
     onLaunch: (InstalledApp) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -721,6 +724,19 @@ private fun SmartDashboard(
     var batteryPercent by remember { mutableStateOf<Int?>(null) }
     var charging by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
+    var showReminderDialog by remember { mutableStateOf(false) }
+    var reminderTitle by remember { mutableStateOf("") }
+    var reminderDelayMinutes by remember { mutableIntStateOf(60) }
+    var pendingReminder by remember { mutableStateOf<LocalReminder?>(null) }
+    var notificationsAllowed by remember { mutableStateOf(Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) }
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        notificationsAllowed = granted
+        pendingReminder?.let { reminder ->
+            onRemindersChanged((reminders + reminder).sortedBy(LocalReminder::dueAtMillis))
+            if (granted) ReminderNotifications.schedule(context, reminder)
+            pendingReminder = null
+        }
+    }
     var calendarPermissionGranted by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED)
     }
@@ -842,6 +858,15 @@ private fun SmartDashboard(
                         }
                     }
                 }
+                "reminders" -> ReminderDashboardCard(
+                    reminders = reminders,
+                    onAdd = { showReminderDialog = true },
+                    onComplete = { reminder ->
+                        ReminderNotifications.cancel(context, reminder.id)
+                        onRemindersChanged(reminders.map { if (it.id == reminder.id) it.copy(completed = !it.completed) else it })
+                    },
+                    onDelete = { reminder -> ReminderNotifications.cancel(context, reminder.id); onRemindersChanged(reminders.filterNot { it.id == reminder.id }) }
+                )
                 "favorites" -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("QUICK LAUNCH", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     if (favoriteApps.isEmpty()) Card(Modifier.fillMaxWidth(),
@@ -862,7 +887,7 @@ private fun SmartDashboard(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Choose cards and change their order.")
-                listOf("day" to "Date & time", "battery" to "Battery", "favorites" to "Favourite apps", "calendar" to "Calendar (optional)").forEach { (id, label) ->
+                listOf("day" to "Date & time", "battery" to "Battery", "favorites" to "Favourite apps", "calendar" to "Calendar (optional)", "reminders" to "Reminders (local)").forEach { (id, label) ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = id in cards, onCheckedChange = { checked ->
                             if (id == "calendar" && checked && !calendarPermissionGranted) {
@@ -885,6 +910,77 @@ private fun SmartDashboard(
         confirmButton = { TextButton(onClick = { showSettings = false }) { Text("Done") } },
         dismissButton = { TextButton(onClick = { onCardsChanged(DEFAULT_DASHBOARD_CARDS) }) { Text("Reset") } }
     )
+    )
+    if (showReminderDialog) AlertDialog(
+        onDismissRequest = { showReminderDialog = false },
+        title = { Text("New reminder") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(value = reminderTitle, onValueChange = { reminderTitle = it },
+                    label = { Text("What do you need to remember?") }, singleLine = true)
+                Text("Remind me", style = MaterialTheme.typography.labelLarge)
+                listOf(15 to "In 15 minutes", 60 to "In 1 hour", 1440 to "Tomorrow (same time)").forEach { (minutes, label) ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = reminderDelayMinutes == minutes, onClick = { reminderDelayMinutes = minutes })
+                        Text(label)
+                    }
+                }
+                Text("Notifications are optional. The reminder stays saved on this device if permission is denied.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = reminderTitle.isNotBlank(), onClick = {
+                val reminder = LocalReminder(title = reminderTitle.trim(), dueAtMillis = System.currentTimeMillis() + reminderDelayMinutes * 60_000L)
+                showReminderDialog = false
+                reminderTitle = ""
+                if (Build.VERSION.SDK_INT >= 33 && !notificationsAllowed) {
+                    pendingReminder = reminder
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    onRemindersChanged((reminders + reminder).sortedBy(LocalReminder::dueAtMillis))
+                    ReminderNotifications.schedule(context, reminder)
+                }
+            }) { Text("Save reminder") }
+        },
+        dismissButton = { TextButton(onClick = { showReminderDialog = false }) { Text("Cancel") } }
+    )
+}
+
+@Composable
+private fun ReminderDashboardCard(
+    reminders: List<LocalReminder>,
+    onAdd: () -> Unit,
+    onComplete: (LocalReminder) -> Unit,
+    onDelete: (LocalReminder) -> Unit
+) {
+    val formatter = remember { java.time.format.DateTimeFormatter.ofPattern("EEE, d MMM · h:mm a") }
+    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("REMINDERS", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                TextButton(onClick = onAdd) { Text("+ ADD") }
+            }
+            val active = reminders.filterNot(LocalReminder::completed).sortedBy(LocalReminder::dueAtMillis)
+            if (active.isEmpty()) Text("Nothing pending. Add a reminder to keep something on your radar.",
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f))
+            active.take(5).forEach { reminder ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = false, onCheckedChange = { onComplete(reminder) })
+                    Column(Modifier.weight(1f)) {
+                        Text(reminder.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Text(java.time.Instant.ofEpochMilli(reminder.dueAtMillis).atZone(java.time.ZoneId.systemDefault()).format(formatter),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
+                    }
+                    TextButton(onClick = { onDelete(reminder) }) { Text("Delete") }
+                }
+            }
+            val completed = reminders.count(LocalReminder::completed)
+            if (completed > 0) Text("$completed completed", style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f))
+        }
+    }
 }
 
 @Composable
