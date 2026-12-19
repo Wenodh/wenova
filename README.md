@@ -32,7 +32,7 @@ The current Android app includes:
 - Adaptive app grid and vertical list views.
 - Local search by app label and package name.
 - Experimental Retro mode with an offline T9 keypad for app-label prefix matching.
-- Smart dashboard with live time/date, battery status, favourite-app shortcuts an optional read-only calendar card, and a local reminders card; visibility and ordering are customizable and persisted locally. Calendar access is requested only when the user enables that card.
+- Smart dashboard with live time/date, battery status, favourite-app shortcuts an optional read-only calendar card, a local reminders card, an offline focus timer and an optional city-based weather card; visibility and ordering are customizable and persisted locally. Weather is opt-in, uses Open-Meteo and does not request device location. Calendar access is requested only when the user enables that card.
 - A–Z rail that jumps to the first matching app initial.
 - Long-press actions to toggle favourites, open Android App info, or request uninstall through Android.
 - Persistent favourites and custom favourite order, mode selection, grid/list preference, Minimal appearance/gesture settings and Smart card layout using Preferences DataStore.
