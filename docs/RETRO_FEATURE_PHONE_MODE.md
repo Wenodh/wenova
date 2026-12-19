@@ -47,9 +47,7 @@ The split is adaptive, not a fixed pixel rule. Use the upper/lower proportions a
 │                                      │
 │  MENU            OPEN          BACK  │
 ├──────────────────────────────────────┤
-│              ▲                       │
-│          ◀   OK   ▶                  │
-│              ▼                       │
+│    ▲     ▼     ▶     ◀     OK         │
 │                                      │
 │       1       2       3              │
 │       4       5       6              │
@@ -66,7 +64,7 @@ Upper soft-key labels are contextual hints mapped positionally to the three lowe
 - Use available content height after system insets, not raw screen pixels.
 - Upper display: normally 46–50% of usable height.
 - Control deck: normally 50–54%.
-- D-pad: compact and centred, with a clear central OK target.
+- Navigation controls: place Up, Down, Right, Left and OK in one horizontal row. All five controls use equal width and exactly the same height; keep consistent gaps and touch targets.
 - Numeric keys: 3 columns × 4 rows, equal width and consistent height.
 - Soft keys: three equal-width actions along the bottom of the deck.
 - Upper display scrolls independently when content exceeds its viewport. Keypad never scrolls with it.
