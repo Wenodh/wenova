@@ -47,11 +47,11 @@ All three modes have initial implementations. The items below are follow-up prod
 - [ ] Duplicate and reorder saved profiles. Save, apply, rename and delete are already supported; duplication and explicit profile ordering are not.
 - [ ] Android icon-pack support, after selecting a compatible icon-pack convention and license approach.
 - [ ] Guided onboarding beyond initial mode/default-launcher setup.
-- [x] First Retro pixel-era visual pass: squared display frame, outlined selection rows and boxier keypad/control keys.
-- [x] Retro key feedback: optional system click sounds and light keyboard haptics, independently configurable and off by default.
+- [x] First Retro pixel-era visual pass: borderless upper display, outlined selection rows and boxier keypad/control keys.
+- [x] Retro key feedback: optional system click sounds and a more noticeable native vibration click, independently configurable; vibration defaults on and sound defaults off.
 - [x] Retro Now Playing: dedicated media-session screen with artwork, track metadata and previous/play-pause/next controls.
 - [ ] Persistent Classic Pixel / Clean Retro appearance preference and richer per-mode motion treatments.
-- [ ] Physical-device validation of Retro key sound/haptic behavior and user comfort.
+- [ ] Physical-device validation of Retro key sound/haptic behavior and user comfort, including Nothing Phone (2) vibration strength.
 - [ ] Physical-device validation of Retro Now Playing across media providers, permission changes, Bluetooth and artwork.
 - [ ] Persistent recent-app history across process recreation (current Retro recent list is in-memory/saveable UI state).
 - [ ] Optional advanced search providers (contacts/settings/calendar) only after a privacy and permission review.
