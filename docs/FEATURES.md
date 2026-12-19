@@ -55,7 +55,7 @@ This document describes intended behavior and marks what is implemented today. A
 - Numeric keys start live T9 search; `*` deletes (long-press clears), `0` inserts a word separator and `#` toggles literal numeric search.
 - Predictive T9 uses telephone-keypad digit signatures, exact/prefix/word/partial ranking and deterministic ties. Search remains offline.
 - Recent Apps tracks launches initiated through the current Retro session; no usage-access permission is requested.
-- Settings opens the existing launcher settings panel. Configurable number shortcuts, persistent recent history, first-use guide and device validation remain follow-up work.
+- Settings opens the existing launcher settings panel. Long-pressing an app opens Open, favourite toggle and digit 1–9 assignment actions; long-pressing an assigned keypad digit launches that app. Assignments persist locally and are removed automatically when the assigned app disappears. Persistent recent history, first-use guide and device validation remain follow-up work.
 - Physical keyboard Enter opens the selected result; number-row/numpad input remains supported.
 
 
@@ -87,7 +87,7 @@ This document describes intended behavior and marks what is implemented today. A
 |---|---:|---|---|
 | Large text and accessibility foundations | P1 | Implemented (initial) | Uses scalable Material typography; app-grid labels wrap without a fixed line limit, the A–Z rail has larger touch targets and spoken labels, and long settings dialogs scroll. Full TalkBack and device validation remains outstanding. |
 | Theme engine | P1 | Implemented (initial) | System, Light and Dark choices persist locally. System follows Android light/dark mode and uses wallpaper-derived Material You colors on Android 12+; older versions use WENOVA's brand palettes. |
-| Icon packs | P2 | Planned | Use supported Android icon-pack conventions where feasible |
+| Icon packs | P2 | Planned | Optional enhancement; use supported Android icon-pack conventions where feasible |
 | Gesture configuration | P1 | Implemented (initial) | Minimal swipe-up to All apps and swipe-down to focus search; independently configurable and scoped to the collapsed Minimal surface |
 | Long-press menu | P1 | Implemented (initial) | Favourite toggle, App info and uninstall request |
 | Android widgets | P2 | Implemented (initial) | The Settings panel opens a native host panel. Users can browse installed providers, approve binding through Android when required, complete provider configuration, display interactive AppWidgetHostView instances and remove them. Widget IDs persist locally; no account, network request or broad permission is added. Widget instances/content are not part of settings backup. Provider sizing, rotation and OEM behavior still need device validation. |
