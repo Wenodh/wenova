@@ -22,6 +22,7 @@ import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
 import android.view.KeyEvent as AndroidKeyEvent
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.background
@@ -68,8 +69,10 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontFamily
@@ -86,6 +89,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun HomeScreen() {
     val context = LocalContext.current
+    val hapticFeedback = LocalHapticFeedback.current
     val preferences = remember(context) { LauncherPreferences(context) }
     val favorites by preferences.favorites.collectAsState(initial = emptySet())
     val favoriteOrder by preferences.favoriteOrder.collectAsState(initial = emptyList())
@@ -217,6 +221,7 @@ fun HomeScreen() {
 
     Column(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+            .animateContentSize()
             .focusRequester(retroFocusRequester)
             .focusable(enabled = mode == LauncherMode.RETRO)
             .onPreviewKeyEvent { event ->
@@ -296,6 +301,7 @@ fun HomeScreen() {
             Spacer(Modifier.width(8.dp))
             FilledTonalButton(
                 onClick = {
+                    hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     val nextMode = when (mode) {
                         LauncherMode.FLOW -> LauncherMode.MINIMAL
                         LauncherMode.MINIMAL -> LauncherMode.RETRO
@@ -1005,6 +1011,7 @@ private fun T9Keypad(
     onBackspace: () -> Unit,
     onClear: () -> Unit
 ) {
+    val hapticFeedback = LocalHapticFeedback.current
     val keys = listOf(
         listOf("1" to "", "2" to "ABC", "3" to "DEF"),
         listOf("4" to "GHI", "5" to "JKL", "6" to "MNO"),
@@ -1017,6 +1024,7 @@ private fun T9Keypad(
                 row.forEach { (digit, letters) ->
                     Surface(
                         modifier = Modifier.weight(1f).heightIn(min = 62.dp).clickable {
+                            hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             when (digit) {
                                 "*" -> onClear()
                                 "⌫" -> onBackspace()
@@ -1184,50 +1192,85 @@ private fun SmartDashboard(
     val timeText = remember(now) { now.format(java.time.format.DateTimeFormatter.ofPattern("h:mm")) }
     val dateText = remember(now) { now.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM")) }
 
-    Column(modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+    Column(modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).animateContentSize(),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("YOUR SPACE", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                Text("Make it yours", style = MaterialTheme.typography.titleMedium)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(
+                    when (now.hour) { in 5..11 -> "GOOD MORNING"; in 12..16 -> "GOOD AFTERNOON"; in 17..21 -> "GOOD EVENING"; else -> "WINDING DOWN" },
+                    style = MaterialTheme.typography.labelMedium, letterSpacing = 1.6.sp,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text("Your day, at a glance.", style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold)
+                Text(dateText, style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            TextButton(onClick = { showSettings = true }) { Text("CUSTOMIZE") }
+            FilledTonalButton(onClick = { showSettings = true }, shape = RoundedCornerShape(50)) {
+                Text("EDIT")
+            }
         }
-        if (cards.isEmpty()) Card(Modifier.fillMaxWidth()) {
-            Text("Your dashboard is clear. Customize it to add cards.", Modifier.padding(18.dp))
+        if (cards.isEmpty()) Card(Modifier.fillMaxWidth().animateContentSize()) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("A clear start.", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("Add only the information that makes your day easier.",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                TextButton(onClick = { showSettings = true }) { Text("ADD DASHBOARD CARDS") }
+            }
         }
         cards.forEach { card ->
             when (card) {
-                "day" -> Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp),
+                "day" -> Card(Modifier.fillMaxWidth().animateContentSize(), shape = RoundedCornerShape(28.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                    Column(Modifier.padding(24.dp)) {
-                        Text("YOUR DAY", style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f))
-                        Text(timeText, style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Light,
+                    Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("THE TIME IS YOURS", modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.labelMedium, letterSpacing = 1.4.sp,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.72f))
+                            Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.10f)) {
+                                Text("TODAY", Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            }
+                        }
+                        Text(timeText, style = MaterialTheme.typography.displayLarge,
+                            fontWeight = FontWeight.Light, letterSpacing = (-2).sp,
                             color = MaterialTheme.colorScheme.onPrimaryContainer)
-                        Text(dateText, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                        Spacer(Modifier.height(8.dp))
-                        Text("Make today count.", style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f))
+                        Text(dateText, style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text("Make room for what matters.", style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.76f))
                     }
                 }
-                "battery" -> Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
+                "battery" -> Card(Modifier.fillMaxWidth().animateContentSize(), shape = RoundedCornerShape(22.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("BATTERY", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                            Text(batteryPercent?.let { "$it%" } ?: "Unavailable",
-                                style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-                            Text(when { batteryPercent == null -> "Battery status unavailable"; charging -> "Charging"; else -> "On battery" },
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("DEVICE POWER", style = MaterialTheme.typography.labelMedium,
+                                letterSpacing = 1.2.sp, color = MaterialTheme.colorScheme.primary)
+                            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(batteryPercent?.let { "$it%" } ?: "—",
+                                    style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.SemiBold)
+                                Text(if (charging) "Charging" else if (batteryPercent == null) "Status unavailable" else "Remaining",
+                                    Modifier.padding(bottom = 5.dp), style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            if (batteryPercent != null) {
+                                Box(Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(50))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant)) {
+                                    Box(Modifier.fillMaxWidth(batteryPercent!!.coerceIn(0, 100) / 100f)
+                                        .fillMaxHeight().clip(RoundedCornerShape(50))
+                                        .background(MaterialTheme.colorScheme.primary))
+                                }
+                            }
                         }
+                        Spacer(Modifier.width(16.dp))
                         Text(if (charging) "⚡" else "▰", style = MaterialTheme.typography.headlineLarge,
                             color = MaterialTheme.colorScheme.primary)
                     }
                 }
                 "weather" -> WeatherDashboardCard(city = weatherCity, weather = weatherSnapshot, loading = weatherLoading, error = weatherError, onRefresh = { weatherRefresh++ }, onCityChanged = onWeatherCityChanged)
-                "calendar" -> Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
+                "calendar" -> Card(Modifier.fillMaxWidth().animateContentSize(), shape = RoundedCornerShape(22.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("UPCOMING", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
@@ -1283,7 +1326,7 @@ private fun SmartDashboard(
                     },
                     onDelete = { reminder -> ReminderNotifications.cancel(context, reminder.id); onRemindersChanged(reminders.filterNot { it.id == reminder.id }) }
                 )
-                "favorites" -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                "favorites" -> Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("QUICK LAUNCH", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     if (favoriteApps.isEmpty()) Card(Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
