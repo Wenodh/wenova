@@ -36,7 +36,8 @@ All three modes have initial implementations. The items below are follow-up prod
 - [ ] Duplicate and reorder saved profiles. Save, apply, rename and delete are already supported; duplication and explicit profile ordering are not.
 - [ ] Android icon-pack support, after selecting a compatible icon-pack convention and license approach.
 - [ ] Guided onboarding beyond initial mode/default-launcher setup.
-- [ ] Additional Retro themes and richer per-mode motion treatments.
+- [x] First Retro pixel-era visual pass: squared display frame, outlined selection rows and boxier keypad/control keys.
+- [ ] Persistent Classic Pixel / Clean Retro appearance preference and richer per-mode motion treatments.
 - [ ] Persistent recent-app history across process recreation (current Retro recent list is in-memory/saveable UI state).
 - [ ] Optional advanced search providers (contacts/settings/calendar) only after a privacy and permission review.
 - [ ] Usage insights only if there is a clear user benefit and a permission/policy justification.
