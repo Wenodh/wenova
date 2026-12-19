@@ -40,7 +40,7 @@ The first Flow polish pass establishes a clearer WENOVA identity without changin
 
 - A compact wordmark and mode-specific uppercase descriptor replace the generic title/subtitle treatment.
 - Appearance settings sit in a contained circular control; mode switching uses a filled tonal pill.
-- Search uses a softly tinted, rounded surface with a visible clear action and a large touch target.
+- Search uses a softly tinted, rounded surface with a visible clear action, a large touch target, TalkBack naming and a keyboard Search action that dismisses the IME.
 - Flow app icons sit in restrained tonal tiles inside softly surfaced, rounded app cells, separating icon artwork from the wallpaper and giving the grid a clearer editorial rhythm. Minimal keeps its quieter favourites-first treatment, with slightly clearer tile contrast, restrained elevation and accessible launch semantics.
 - Dark and light brand palettes use neutral surfaces with a restrained lime accent. Follow device continues to use Material You on supported Android versions.
 
