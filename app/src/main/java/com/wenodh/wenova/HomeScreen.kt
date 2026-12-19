@@ -303,8 +303,8 @@ fun HomeScreen() {
         showAllApps -> filteredApps
         else -> favoriteApps
     }
-    // Minimal is list-first; the shared preference is inverted only for this mode.
-    val displayGridView = if (mode == LauncherMode.MINIMAL) !gridView else gridView
+    // Minimal is list-first; invert the stored preference so the default remains a list.
+    val displayGridView = !gridView
 
     BackHandler(enabled = mode == LauncherMode.MINIMAL && (showAllApps || query.isNotBlank())) {
         keyboardController?.hide()
@@ -693,7 +693,6 @@ fun HomeScreen() {
                     Text(
                         when {
                             mode == LauncherMode.RETRO -> "MATCHING APPS  ·  ${visibleApps.size}"
-                            
                             query.isNotBlank() -> "SEARCH RESULTS  ·  ${visibleApps.size}"
                             else -> "ALL APPS  ·  ${visibleApps.size}"
                         },
@@ -719,7 +718,7 @@ fun HomeScreen() {
             if (displayGridView) {
                 Row(Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.Top) {
                     LazyVerticalGrid(
-                        columns = GridCells.Adaptive(minSize = appGridCellWidth(screenWidthDp, mode == LauncherMode.MINIMAL && minimalCompact).dp),
+                        columns = GridCells.Adaptive(minSize = appGridCellWidth(screenWidthDp, minimalCompact).dp),
                         state = gridState,
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                         contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
@@ -737,9 +736,9 @@ fun HomeScreen() {
                                 onAppInfo = { openAppInfo(app) },
                                 onUninstall = { requestUninstall(app) },
                                 onShortcut = ::launchShortcut,
-                                iconSize = if (mode == LauncherMode.MINIMAL) minimalIconSize.dp else 52.dp,
+                                iconSize = minimalIconSize.dp,
                                 showLabel = true,
-                                compact = mode == LauncherMode.MINIMAL && minimalCompact,
+                                compact = minimalCompact,
                             )
                         }
                     }
@@ -773,9 +772,9 @@ fun HomeScreen() {
                                 onAppInfo = { openAppInfo(app) },
                                 onUninstall = { requestUninstall(app) },
                                 onShortcut = ::launchShortcut,
-                                iconSize = if (mode == LauncherMode.MINIMAL) minimalIconSize.dp else 40.dp,
+                                iconSize = minimalIconSize.dp,
                                 showLabel = true,
-                                textOnly = mode == LauncherMode.MINIMAL
+                                textOnly = true
                             )
                         }
                     }
