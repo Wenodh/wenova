@@ -57,10 +57,10 @@ object CalendarEvents {
                 arrayOf(nowMillis.toString()),
                 "${CalendarContract.Instances.BEGIN} ASC"
             )?.use { cursor ->
-                val titleIndex = cursor.getColumnIndexOrThrow(CalendarContract.Instances.TITLE)
+                val titleIndex = cursor.getColumnIndexOrThrow(CalendarContract.Events.TITLE)
                 val beginIndex = cursor.getColumnIndexOrThrow(CalendarContract.Instances.BEGIN)
                 val endIndex = cursor.getColumnIndexOrThrow(CalendarContract.Instances.END)
-                val allDayIndex = cursor.getColumnIndexOrThrow(CalendarContract.Instances.ALL_DAY)
+                val allDayIndex = cursor.getColumnIndexOrThrow(CalendarContract.Events.ALL_DAY)
                 val locationIndex = cursor.getColumnIndexOrThrow(CalendarContract.Events.EVENT_LOCATION)
                 buildList {
                     while (cursor.moveToNext() && size < MAX_EVENTS) {
