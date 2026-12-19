@@ -280,6 +280,16 @@ This milestone changes visual styling only. It does not change app navigation, k
 - [ ] Validate transition feel, interruption, reduced-motion behavior and frame pacing on Nothing Phone (2).
 - [ ] Consider broader page transitions only after physical-device review.
 
+## Milestone 3I — Retro Now Playing
+
+- [x] Add a dedicated Menu → Now Playing destination in Retro.
+- [x] Show available artwork, title, artist/album, source app and playback state from Android media sessions.
+- [x] Add Previous, Play/Pause and Next controls, respecting actions advertised by the media app.
+- [x] Explain and link to Android Notification access when permission is not granted; no silent permission prompt.
+- [x] Keep session listeners scoped to the visible, resumed Now Playing screen.
+- [x] Reuse Android playback controls; no in-launcher player, streaming service, audio storage or additional permission.
+- [ ] Validate multiple media providers, access grant/revoke, artwork variants, Bluetooth/headphones and playback handoff on Nothing Phone (2).
+
 ## Milestone 3H — Retro sound and haptic feedback
 
 - [x] Add independent Key sounds and Key vibration switches under Settings → Retro Key Feedback.
