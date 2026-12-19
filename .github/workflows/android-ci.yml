@@ -1,8 +1,7 @@
 name: Android CI
 
+# Build only after changes land on main. PR commits do not start a workflow.
 on:
-  pull_request:
-    branches: [main]
   push:
     branches: [main]
 
