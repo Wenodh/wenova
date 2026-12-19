@@ -25,7 +25,7 @@ The project intentionally remains a single application module until there is a c
 ## Set WENOVA as the default Home app
 
 1. Install and launch WENOVA.
-2. Tap **Set as default launcher**.
+2. On first launch, choose a starting mode (Flow, Minimal, Retro or Smart), then tap **Set as default launcher** in the welcome setup. You can also tap **Start using WENOVA** and set it as default later using the home-screen action.
 3. Select WENOVA in Android's Home app settings.
 4. Press the device Home action to verify that WENOVA opens.
 5. To switch back, use the same Android Home app settings and select another launcher.
@@ -38,6 +38,7 @@ The exact settings screen can vary by Android version and device manufacturer.
 - PackageManager discovery of launchable activities, constrained by the manifest's launcher-activity package visibility query.
 - App icon and label rendering, plus app launching.
 - Initial Minimal, Flow, Retro and Smart surfaces.
+- First-run setup with mode selection, a skippable welcome and a direct link to Android Home app settings; setup completion is persisted locally.
 - Adaptive app grid and vertical list.
 - Local search by app label and package name.
 - A–Z navigation rail for visible app initials.
@@ -76,6 +77,9 @@ The generated debug APK is suitable for development testing, not production dist
 ## Device validation checklist
 
 - [ ] Install the debug APK on the Nothing Phone (2).
+- [ ] On a fresh install, verify welcome setup appears once, all four modes can be selected and the selected mode persists.
+- [ ] Use the onboarding **Set as default launcher** action, choose WENOVA in Android settings and verify Home navigation.
+- [ ] Skip onboarding and verify WENOVA remains usable and the persistent default-launcher action still works.
 - [ ] Set WENOVA as the default Home app and verify Home navigation.
 - [ ] Verify Follow device changes with Android's light/dark setting and wallpaper palette on Android 12+.
 - [ ] Force Light and Dark modes, restart WENOVA and confirm the selection persists and system-bar icons remain readable.
