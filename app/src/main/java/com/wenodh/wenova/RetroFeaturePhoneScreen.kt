@@ -80,7 +80,7 @@ fun RetroFeaturePhoneScreen(
 ) {
     val context = LocalContext.current
     val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
-    val compactHeight = LocalConfiguration.current.screenHeightDp < 820
+    val compactHeight = LocalConfiguration.current.screenHeightDp < 760
     val background = if (isLight) RetroLight else RetroDark
     val keyColor = if (isLight) RetroLightKey else RetroDarkKey
     val focusedColor = if (isLight) RetroLightFocus else RetroDarkFocus
@@ -249,7 +249,7 @@ fun RetroFeaturePhoneScreen(
     }
 
     Column(
-        modifier = modifier.fillMaxSize().background(background).padding(horizontal = 12.dp, vertical = 8.dp)
+        modifier = modifier.fillMaxSize().background(background).padding(horizontal = 4.dp, vertical = 4.dp)
             .focusRequester(keypadFocusRequester).focusable()
             .onPreviewKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) false else when (event.nativeKeyEvent.keyCode) {
@@ -277,9 +277,9 @@ fun RetroFeaturePhoneScreen(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Column(
-            modifier = Modifier.weight(if (compactHeight) 0.40f else 0.46f).fillMaxWidth()
+            modifier = Modifier.weight(if (compactHeight) 0.42f else 0.47f).fillMaxWidth()
                 .background(if (isLight) Color.White else RetroDarkSurface, RoundedCornerShape(22.dp))
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .padding(horizontal = 12.dp, vertical = 10.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("WENOVA", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
@@ -393,7 +393,8 @@ fun RetroFeaturePhoneScreen(
         }
 
         Column(
-            modifier = Modifier.weight(if (compactHeight) 0.60f else 0.54f).fillMaxWidth(),
+            modifier = Modifier.weight(if (compactHeight) 0.58f else 0.53f).fillMaxWidth(),
+            
             verticalArrangement = Arrangement.spacedBy(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -509,7 +510,7 @@ private fun RetroDirectionKey(
     label: String, description: String, keyColor: Color, focusedColor: Color,
     textColor: Color, modifier: Modifier = Modifier, emphasized: Boolean = false, onClick: () -> Unit
 ) {
-    Surface(modifier.fillMaxWidth().height(48.dp).clickable(role = Role.Button, onClick = onClick)
+    Surface(modifier.fillMaxWidth().height(52.dp).clickable(role = Role.Button, onClick = onClick)
         .semantics { contentDescription = description },
         shape = RoundedCornerShape(10.dp), color = if (emphasized) focusedColor else keyColor) {
         Box(contentAlignment = Alignment.Center) {
@@ -525,7 +526,7 @@ private fun RetroNumericKey(
     digit: String, letters: String, keyColor: Color, focusedColor: Color,
     primaryText: Color, modifier: Modifier = Modifier, onClick: () -> Unit, onLongClick: () -> Unit
 ) {
-    Surface(Modifier.then(modifier).height(54.dp).combinedClickable(
+    Surface(Modifier.then(modifier).height(58.dp).combinedClickable(
         role = Role.Button, onClick = onClick, onLongClick = onLongClick
     ).semantics { contentDescription = if (letters.isBlank()) digit else "$digit, $letters" },
         shape = RoundedCornerShape(12.dp), color = if (digit == "5") focusedColor else keyColor) {
@@ -546,7 +547,7 @@ private fun RetroDeckAction(
     onClick: () -> Unit
 ) {
     Surface(
-        modifier = modifier.height(40.dp).clickable(role = Role.Button, onClick = onClick)
+        modifier = modifier.height(42.dp).clickable(role = Role.Button, onClick = onClick)
             .semantics {
                 contentDescription = if (label == "CALL") "Open Retro dialler or continue to Android phone dialler" else
                     "End Retro session and return home; does not end an active phone call"
