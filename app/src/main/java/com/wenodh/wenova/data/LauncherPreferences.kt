@@ -24,6 +24,7 @@ private val MinimalShowLabelsKey = booleanPreferencesKey("minimal_show_labels")
 private val SwipeUpToAppsKey = booleanPreferencesKey("minimal_swipe_up_to_apps")
 private val SwipeDownToSearchKey = booleanPreferencesKey("minimal_swipe_down_to_search")
 val DEFAULT_DASHBOARD_CARDS = listOf("day", "battery", "favorites")
+val SUPPORTED_DASHBOARD_CARDS = DEFAULT_DASHBOARD_CARDS + "calendar"
 
 enum class LauncherMode { MINIMAL, FLOW, RETRO, SMART }
 enum class AppSortMode { NAME_ASC, NAME_DESC, CUSTOM }
@@ -51,7 +52,7 @@ class LauncherPreferences(private val context: Context) {
     val swipeDownToSearch: Flow<Boolean> = context.launcherDataStore.data.map { it[SwipeDownToSearchKey] ?: true }
     val dashboardCards: Flow<List<String>> = context.launcherDataStore.data.map { prefs ->
         if (DashboardCardsKey !in prefs) DEFAULT_DASHBOARD_CARDS
-        else prefs[DashboardCardsKey].orEmpty().split(",").filter { it in DEFAULT_DASHBOARD_CARDS }.distinct()
+        else prefs[DashboardCardsKey].orEmpty().split(",").filter { it in SUPPORTED_DASHBOARD_CARDS }.distinct()
     }
     val mode: Flow<LauncherMode> = context.launcherDataStore.data.map {
         runCatching { LauncherMode.valueOf(it[ModeKey] ?: LauncherMode.FLOW.name) }
@@ -93,7 +94,7 @@ class LauncherPreferences(private val context: Context) {
     suspend fun setSwipeUpToApps(enabled: Boolean) { context.launcherDataStore.edit { it[SwipeUpToAppsKey] = enabled } }
     suspend fun setSwipeDownToSearch(enabled: Boolean) { context.launcherDataStore.edit { it[SwipeDownToSearchKey] = enabled } }
     suspend fun setDashboardCards(cards: List<String>) {
-        context.launcherDataStore.edit { it[DashboardCardsKey] = cards.filter { card -> card in DEFAULT_DASHBOARD_CARDS }.distinct().joinToString(",") }
+        context.launcherDataStore.edit { it[DashboardCardsKey] = cards.filter { card -> card in SUPPORTED_DASHBOARD_CARDS }.distinct().joinToString(",") }
     }
     suspend fun setMode(mode: LauncherMode) {
         context.launcherDataStore.edit { it[ModeKey] = mode.name }
