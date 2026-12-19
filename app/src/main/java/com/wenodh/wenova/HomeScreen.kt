@@ -177,6 +177,8 @@ fun HomeScreen() {
     val swipeUpToApps by preferences.swipeUpToApps.collectAsState(initial = true)
     val swipeDownToSearch by preferences.swipeDownToSearch.collectAsState(initial = true)
     val retroNumberShortcuts by preferences.retroNumberShortcuts.collectAsState(initial = emptyMap())
+    val retroKeySoundsEnabled by preferences.retroKeySoundsEnabled.collectAsState(initial = false)
+    val retroKeyHapticsEnabled by preferences.retroKeyHapticsEnabled.collectAsState(initial = false)
     val savedProfiles by preferences.profiles.collectAsState(initial = emptyList())
     val activeProfileId by preferences.activeProfileId.collectAsState(initial = null)
     val searchFocusRequester = remember { FocusRequester() }
@@ -404,6 +406,8 @@ fun HomeScreen() {
                 },
                 onOpenSettings = { showLauncherSettings = true },
                 numberShortcuts = retroNumberShortcuts,
+                keySoundsEnabled = retroKeySoundsEnabled,
+                keyHapticsEnabled = retroKeyHapticsEnabled,
                 onAssignNumberShortcut = { app, digit -> scope.launch { preferences.setRetroNumberShortcut(digit, app.packageName) } },
                 modifier = Modifier.weight(1f).fillMaxWidth()
             )
@@ -850,6 +854,18 @@ fun HomeScreen() {
                                 else option.name.lowercase().replaceFirstChar { it.uppercase() },
                                 modifier = Modifier.fillMaxWidth()
                             )
+                        }
+                    }
+                    if (mode == LauncherMode.RETRO) {
+                        HorizontalDivider()
+                        Text("RETRO KEY FEEDBACK", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) { Text("Key sounds"); Text("Use Android system click effects", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            Switch(checked = retroKeySoundsEnabled, onCheckedChange = { scope.launch { preferences.setRetroKeySoundsEnabled(it) } })
+                        }
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) { Text("Key vibration"); Text("Use a light system keyboard haptic", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            Switch(checked = retroKeyHapticsEnabled, onCheckedChange = { scope.launch { preferences.setRetroKeyHapticsEnabled(it) } })
                         }
                     }
                     HorizontalDivider()
