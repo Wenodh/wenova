@@ -14,6 +14,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
@@ -76,6 +77,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -90,6 +92,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.graphics.drawable.toBitmap
 import com.wenodh.wenova.data.*
 import kotlinx.coroutines.Dispatchers
@@ -108,6 +113,57 @@ fun HomeScreen() {
     val favoriteOrder by preferences.favoriteOrder.collectAsState(initial = emptyList())
     val mode by preferences.mode.collectAsState(initial = LauncherMode.FLOW)
     val themeMode by preferences.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
+    val activity = remember(context) {
+        var current: Context? = context
+        while (current != null && current !is android.app.Activity && current is ContextWrapper) {
+            current = current.baseContext
+        }
+        current as? android.app.Activity
+    }
+    val isLightAppearance = MaterialTheme.colorScheme.background.luminance() > 0.5f
+
+    DisposableEffect(activity, mode) {
+        val window = activity?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, it.decorView) }
+        val originalStatusBarColor = window?.statusBarColor
+        val originalNavigationBarColor = window?.navigationBarColor
+        val originalLightNavigation = controller?.isAppearanceLightNavigationBars
+        if (window != null && controller != null) {
+            if (mode == LauncherMode.RETRO) {
+                WindowCompat.setDecorFitsSystemWindows(window, false)
+                window.statusBarColor = android.graphics.Color.TRANSPARENT
+                window.navigationBarColor = android.graphics.Color.TRANSPARENT
+                controller.systemBarsBehavior =
+                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                controller.hide(WindowInsetsCompat.Type.statusBars())
+                controller.show(WindowInsetsCompat.Type.navigationBars())
+            } else {
+                controller.show(WindowInsetsCompat.Type.statusBars())
+                controller.show(WindowInsetsCompat.Type.navigationBars())
+            }
+        }
+        onDispose {
+            if (window != null && controller != null) {
+                controller.show(WindowInsetsCompat.Type.statusBars())
+                controller.show(WindowInsetsCompat.Type.navigationBars())
+                controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+                originalStatusBarColor?.let { window.statusBarColor = it }
+                originalNavigationBarColor?.let { window.navigationBarColor = it }
+                originalLightNavigation?.let { controller.isAppearanceLightNavigationBars = it }
+                WindowCompat.setDecorFitsSystemWindows(window, true)
+            }
+        }
+    }
+    SideEffect {
+        if (mode == LauncherMode.RETRO) {
+            activity?.window?.let { window ->
+                window.navigationBarColor = if (isLightAppearance) android.graphics.Color.rgb(241, 245, 240)
+                    else android.graphics.Color.rgb(16, 23, 20)
+                WindowCompat.getInsetsController(window, window.decorView)
+                    .isAppearanceLightNavigationBars = isLightAppearance
+            }
+        }
+    }
     val onboardingCompleted by preferences.onboardingCompleted.collectAsState(initial = null)
     val gridView by preferences.gridView.collectAsState(initial = true)
     val appSortMode by preferences.appSortMode.collectAsState(initial = AppSortMode.NAME_ASC)
@@ -309,9 +365,10 @@ fun HomeScreen() {
     Column(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
             .animateContentSize()
-            .wrapContentWidth(Alignment.CenterHorizontally)
-            .widthIn(max = 840.dp)
-            .windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = horizontalContentPadding)
+            .then(if (mode == LauncherMode.RETRO) Modifier else
+                Modifier.wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 840.dp))
+            .windowInsetsPadding(if (mode == LauncherMode.RETRO) WindowInsets.navigationBars else WindowInsets.safeDrawing)
+            .then(if (mode == LauncherMode.RETRO) Modifier else Modifier.padding(horizontal = horizontalContentPadding))
             .pointerInput(mode, showAllApps, swipeUpToApps, swipeDownToSearch) {
                 if (mode == LauncherMode.MINIMAL && !showAllApps) {
                     var totalDrag = 0f
