@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wenodh.wenova.data.InstalledApp
@@ -92,6 +93,7 @@ fun RetroFeaturePhoneScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var dialerNumber by rememberSaveable { mutableStateOf("") }
     var numericMode by rememberSaveable { mutableStateOf(false) }
+    var keypadVisible by rememberSaveable { mutableStateOf(true) }
     var recentPackages by rememberSaveable { mutableStateOf(listOf<String>()) }
     var contextualApp by remember { mutableStateOf<InstalledApp?>(null) }
     var clock by remember { mutableStateOf(LocalDateTime.now()) }
@@ -144,7 +146,7 @@ fun RetroFeaturePhoneScreen(
         recentPackages.mapNotNull(byPackage::get)
     }
     val pageItems = when (page) {
-        RetroPage.MENU -> listOf("All Apps", "Favourites", "Recent Apps", "Search", "Dialler", "Settings")
+        RetroPage.MENU -> listOf("All Apps", "Favourites", "Recent Apps", "Find", "Dialler", "Settings")
         RetroPage.ALL_APPS -> orderedApps.map(InstalledApp::label)
         RetroPage.FAVOURITES -> favoriteApps.map(InstalledApp::label)
         RetroPage.RECENTS -> recents.map(InstalledApp::label)
@@ -164,6 +166,7 @@ fun RetroFeaturePhoneScreen(
 
     fun go(next: RetroPage) {
         pageName = next.name
+        keypadVisible = next != RetroPage.ALL_APPS
         selectedIndex = 0
         if (next != RetroPage.SEARCH) {
             query = ""
@@ -205,6 +208,7 @@ fun RetroFeaturePhoneScreen(
     fun enterSearch(digit: String) {
         if (page != RetroPage.SEARCH) {
             pageName = RetroPage.SEARCH.name
+            keypadVisible = true
             query = ""
             numericMode = false
             selectedIndex = 0
@@ -249,7 +253,7 @@ fun RetroFeaturePhoneScreen(
     }
 
     Column(
-        modifier = modifier.fillMaxSize().background(background).padding(horizontal = 4.dp, vertical = 4.dp)
+        modifier = modifier.fillMaxSize().background(background)
             .focusRequester(keypadFocusRequester).focusable()
             .onPreviewKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) false else when (event.nativeKeyEvent.keyCode) {
@@ -261,7 +265,7 @@ fun RetroFeaturePhoneScreen(
                     AndroidKeyEvent.KEYCODE_POUND -> {
                         if (page == RetroPage.DIALER) { if (dialerNumber.length < 24) dialerNumber += "#" }
                         else {
-                            if (page != RetroPage.SEARCH) { pageName = RetroPage.SEARCH.name; query = ""; numericMode = true }
+                            if (page != RetroPage.SEARCH) { pageName = RetroPage.SEARCH.name; keypadVisible = true; query = ""; numericMode = true }
                             else numericMode = !numericMode
                             selectedIndex = 0
                         }
@@ -274,18 +278,28 @@ fun RetroFeaturePhoneScreen(
                     else -> false
                 }
             },
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Column(
-            modifier = Modifier.weight(if (compactHeight) 0.42f else 0.47f).fillMaxWidth()
-                .background(if (isLight) Color.White else RetroDarkSurface, RoundedCornerShape(22.dp))
-                .padding(horizontal = 12.dp, vertical = 10.dp)
+            modifier = Modifier.weight(1f).fillMaxWidth()
+                .background(if (isLight) Color.White else RetroDarkSurface, RoundedCornerShape(18.dp))
+                .padding(horizontal = 14.dp, vertical = 12.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("WENOVA", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
                     letterSpacing = 2.sp, color = accent, modifier = Modifier.weight(1f))
                 Text(clock.format(DateTimeFormatter.ofPattern("EEE, d MMM")),
                     fontSize = 11.sp, color = mutedText, fontFamily = FontFamily.Monospace)
+                TextButton(
+                    onClick = { keypadVisible = !keypadVisible },
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
+                ) {
+                    Text(if (keypadVisible) "HIDE" else "KEYPAD", fontSize = 9.sp,
+                        color = accent, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.semantics {
+                            contentDescription = if (keypadVisible) "Hide numeric keypad" else "Show numeric keypad"
+                        })
+                }
             }
             Spacer(Modifier.height(8.dp))
             Column(
@@ -335,7 +349,7 @@ fun RetroFeaturePhoneScreen(
                             RetroPage.ALL_APPS -> "ALL APPS"
                             RetroPage.FAVOURITES -> "FAVOURITES"
                             RetroPage.RECENTS -> "RECENT APPS"
-                            else -> if (numericMode) "NUMBER SEARCH" else "T9 SEARCH"
+                            else -> if (numericMode) "NUMBER FIND" else "FIND APPS"
                         }, fontSize = 17.sp, fontWeight = FontWeight.Bold,
                             fontFamily = FontFamily.Monospace, color = primaryText)
                         if (page == RetroPage.SEARCH) {
@@ -393,9 +407,8 @@ fun RetroFeaturePhoneScreen(
         }
 
         Column(
-            modifier = Modifier.weight(if (compactHeight) 0.58f else 0.53f).fillMaxWidth(),
-            
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Keep the complete navigation cluster on one line with equal-sized hit targets.
@@ -423,53 +436,61 @@ fun RetroFeaturePhoneScreen(
                     go(RetroPage.HOME)
                 }
             }
-            Spacer(Modifier.height(2.dp))
-            val keypadRows = listOf(
-                listOf("1" to "", "2" to "ABC", "3" to "DEF"),
-                listOf("4" to "GHI", "5" to "JKL", "6" to "MNO"),
-                listOf("7" to "PQRS", "8" to "TUV", "9" to "WXYZ"),
-                listOf("*" to "DELETE", "0" to if (page == RetroPage.DIALER) "+" else "SPACE", "#" to if (numericMode) "T9" else "123")
-            )
-            keypadRows.forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { (digit, letters) ->
-                        RetroNumericKey(digit, letters, keyColor, focusedColor, primaryText,
-                            modifier = Modifier.weight(1f),
-                            onClick = {
-                                when (digit) {
-                                    "*" -> {
-                                        if (page == RetroPage.DIALER) dialerNumber = dialerNumber.dropLast(1)
-                                        else {
-                                            if (page != RetroPage.SEARCH) go(RetroPage.SEARCH)
-                                            if (query.isNotEmpty()) query = query.dropLast(1)
+            if (keypadVisible) {
+                val keypadRows = listOf(
+                    listOf("1" to "", "2" to "ABC", "3" to "DEF"),
+                    listOf("4" to "GHI", "5" to "JKL", "6" to "MNO"),
+                    listOf("7" to "PQRS", "8" to "TUV", "9" to "WXYZ"),
+                    listOf("*" to "DELETE", "0" to if (page == RetroPage.DIALER) "+" else "SPACE", "#" to if (numericMode) "T9" else "123")
+                )
+                keypadRows.forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        row.forEach { (digit, letters) ->
+                            RetroNumericKey(digit, letters, keyColor, focusedColor, primaryText,
+                                modifier = Modifier.weight(1f),
+                                keyHeight = if (compactHeight) 48.dp else 56.dp,
+                                onClick = {
+                                    when (digit) {
+                                        "*" -> {
+                                            if (page == RetroPage.DIALER) dialerNumber = dialerNumber.dropLast(1)
+                                            else {
+                                                if (page != RetroPage.SEARCH) go(RetroPage.SEARCH)
+                                                if (query.isNotEmpty()) query = query.dropLast(1)
+                                            }
                                         }
+                                        "0" -> when (page) {
+                                            RetroPage.DIALER -> if (dialerNumber.length < 24) dialerNumber += "0"
+                                            RetroPage.SEARCH -> if (!numericMode && query.length < 24) query += "0"
+                                            else -> Unit
+                                        }
+                                        "#" -> {
+                                            if (page == RetroPage.DIALER) {
+                                                if (dialerNumber.length < 24) dialerNumber += "#"
+                                            } else if (page != RetroPage.SEARCH) {
+                                                pageName = RetroPage.SEARCH.name
+                                                keypadVisible = true
+                                                query = ""
+                                                numericMode = true
+                                            } else numericMode = !numericMode
+                                            selectedIndex = 0
+                                        }
+                                        else -> if (page == RetroPage.DIALER) {
+                                            if (dialerNumber.length < 24) dialerNumber += digit
+                                        } else enterSearch(digit)
                                     }
-                                    "0" -> when (page) {
-                                        RetroPage.DIALER -> if (dialerNumber.length < 24) dialerNumber += "0"
-                                        RetroPage.SEARCH -> if (!numericMode && query.length < 24) query += "0"
-                                        else -> Unit
+                                },
+                                onLongClick = {
+                                    if (page == RetroPage.DIALER && digit == "0") {
+                                        if (dialerNumber.length < 24) dialerNumber += "+"
+                                    } else if (page == RetroPage.DIALER) Unit
+                                    else if (digit == "*") {
+                                        query = ""
+                                        go(RetroPage.SEARCH)
+                                    } else numberShortcuts[digit]?.let { packageName ->
+                                        apps.firstOrNull { it.packageName == packageName }?.let(::launchSelected)
                                     }
-                                    "#" -> {
-                                        if (page == RetroPage.DIALER) {
-                                            if (dialerNumber.length < 24) dialerNumber += "#"
-                                        } else if (page != RetroPage.SEARCH) {
-                                            pageName = RetroPage.SEARCH.name
-                                            query = ""
-                                            numericMode = true
-                                        } else numericMode = !numericMode
-                                        selectedIndex = 0
-                                    }
-                                    else -> if (page == RetroPage.DIALER) { if (dialerNumber.length < 24) dialerNumber += digit } else enterSearch(digit)
-                                }
-                            },
-                            onLongClick = {
-                                if (page == RetroPage.DIALER && digit == "0") { if (dialerNumber.length < 24) dialerNumber += "+" }
-                                else if (page == RetroPage.DIALER) Unit
-                                else if (digit == "*") { query = ""; go(RetroPage.SEARCH) }
-                                else numberShortcuts[digit]?.let { packageName ->
-                                    apps.firstOrNull { it.packageName == packageName }?.let(::launchSelected)
-                                }
-                            })
+                                })
+                        }
                     }
                 }
             }
@@ -510,7 +531,7 @@ private fun RetroDirectionKey(
     label: String, description: String, keyColor: Color, focusedColor: Color,
     textColor: Color, modifier: Modifier = Modifier, emphasized: Boolean = false, onClick: () -> Unit
 ) {
-    Surface(modifier.fillMaxWidth().height(52.dp).clickable(role = Role.Button, onClick = onClick)
+    Surface(modifier.fillMaxWidth().height(48.dp).clickable(role = Role.Button, onClick = onClick)
         .semantics { contentDescription = description },
         shape = RoundedCornerShape(10.dp), color = if (emphasized) focusedColor else keyColor) {
         Box(contentAlignment = Alignment.Center) {
@@ -524,9 +545,10 @@ private fun RetroDirectionKey(
 @Composable
 private fun RetroNumericKey(
     digit: String, letters: String, keyColor: Color, focusedColor: Color,
-    primaryText: Color, modifier: Modifier = Modifier, onClick: () -> Unit, onLongClick: () -> Unit
+    primaryText: Color, modifier: Modifier = Modifier, keyHeight: Dp = 56.dp,
+    onClick: () -> Unit, onLongClick: () -> Unit
 ) {
-    Surface(Modifier.then(modifier).height(58.dp).combinedClickable(
+    Surface(Modifier.then(modifier).height(keyHeight).combinedClickable(
         role = Role.Button, onClick = onClick, onLongClick = onLongClick
     ).semantics { contentDescription = if (letters.isBlank()) digit else "$digit, $letters" },
         shape = RoundedCornerShape(12.dp), color = if (digit == "5") focusedColor else keyColor) {
