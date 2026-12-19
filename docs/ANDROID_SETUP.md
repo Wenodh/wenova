@@ -110,3 +110,8 @@ The generated debug APK is suitable for development testing, not production dist
 - [ ] Use TalkBack to navigate app rows/grid items, favourite actions, A–Z navigation, dashboard cards and card reorder controls.
 - [ ] Check portrait, landscape, gesture navigation and three-button navigation.
 - [ ] Switch back to the existing launcher.
+
+
+## Responsive layout validation
+
+Check WENOVA at compact phone widths, standard phone widths and tablet/foldable widths. Confirm the header action row can scroll without clipping, mode switching remains visible, Minimal favourites reflow, app grids recalculate columns, and dialogs remain usable in landscape and split-screen. Repeat at Android font scales 1.0×, 1.3×, 1.5× and 2.0×.

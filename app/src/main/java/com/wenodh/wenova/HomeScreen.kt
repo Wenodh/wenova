@@ -73,6 +73,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
@@ -90,6 +91,12 @@ import kotlinx.coroutines.withContext
 @Composable
 fun HomeScreen() {
     val context = LocalContext.current
+    val screenWidthDp = LocalConfiguration.current.screenWidthDp
+    val horizontalContentPadding = when {
+        screenWidthDp < 360 -> 12.dp
+        screenWidthDp < 600 -> 16.dp
+        else -> 24.dp
+    }
     val hapticFeedback = LocalHapticFeedback.current
     val preferences = remember(context) { LauncherPreferences(context) }
     val favorites by preferences.favorites.collectAsState(initial = emptySet())
@@ -283,7 +290,7 @@ fun HomeScreen() {
                     }
                 }
             }
-            .windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 20.dp)
+            .windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = horizontalContentPadding)
             .pointerInput(mode, showAllApps, swipeUpToApps, swipeDownToSearch) {
                 if (mode == LauncherMode.MINIMAL && !showAllApps) {
                     var totalDrag = 0f
@@ -306,6 +313,7 @@ fun HomeScreen() {
             }
     ) {
         Spacer(Modifier.height(22.dp))
+        // Keep primary navigation on its own line so narrow phones and large font scales never squeeze controls.
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
@@ -323,22 +331,10 @@ fun HomeScreen() {
                     },
                     style = MaterialTheme.typography.labelSmall,
                     letterSpacing = 1.15.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1
                 )
             }
-            if (mode == LauncherMode.MINIMAL) {
-                TextButton(onClick = { showMinimalSettings = true }) { Text("STYLE") }
-            }
-            IconButton(onClick = { showMediaControls = true }) {
-                Icon(Icons.Filled.MusicNote, contentDescription = "Media controls")
-            }
-            TextButton(onClick = { showWidgets = true }) { Text("WIDGETS") }
-            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant) {
-                IconButton(onClick = { showAppearanceSettings = true }) {
-                    Icon(Icons.Filled.Settings, contentDescription = "Appearance settings")
-                }
-            }
-            Spacer(Modifier.width(8.dp))
             FilledTonalButton(
                 onClick = {
                     hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -354,14 +350,35 @@ fun HomeScreen() {
                     t9Query = ""
                 },
                 shape = RoundedCornerShape(50),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                contentPadding = PaddingValues(horizontal = if (screenWidthDp < 360) 10.dp else 14.dp, vertical = 8.dp)
             ) {
-                Text(when (mode) {
-                    LauncherMode.FLOW -> "MINIMAL"
-                    LauncherMode.MINIMAL -> "RETRO"
-                    LauncherMode.RETRO -> "SMART"
-                    LauncherMode.SMART -> "FLOW"
-                }, style = MaterialTheme.typography.labelMedium)
+                Text(
+                    if (screenWidthDp < 360) "NEXT" else when (mode) {
+                        LauncherMode.FLOW -> "MINIMAL"
+                        LauncherMode.MINIMAL -> "RETRO"
+                        LauncherMode.RETRO -> "SMART"
+                        LauncherMode.SMART -> "FLOW"
+                    },
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (mode == LauncherMode.MINIMAL) {
+                TextButton(onClick = { showMinimalSettings = true }) { Text("STYLE") }
+            }
+            IconButton(onClick = { showMediaControls = true }) {
+                Icon(Icons.Filled.MusicNote, contentDescription = "Media controls")
+            }
+            TextButton(onClick = { showWidgets = true }) { Text("WIDGETS") }
+            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant) {
+                IconButton(onClick = { showAppearanceSettings = true }) {
+                    Icon(Icons.Filled.Settings, contentDescription = "Appearance settings")
+                }
             }
         }
         Spacer(Modifier.height(22.dp))
@@ -508,7 +525,7 @@ fun HomeScreen() {
                 }
             } else {
                 LazyVerticalGrid(
-                    columns = GridCells.Fixed(3),
+                    columns = GridCells.Adaptive(minSize = if (screenWidthDp < 360) 88.dp else 104.dp),
                     modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp),
                     contentPadding = PaddingValues(vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -571,12 +588,12 @@ fun HomeScreen() {
             if (gridView) {
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.Top) {
                     LazyVerticalGrid(
-                        columns = GridCells.Adaptive(minSize = if (mode == LauncherMode.MINIMAL && minimalCompact) 68.dp else 76.dp),
+                        columns = GridCells.Adaptive(minSize = when { screenWidthDp < 360 -> 68.dp; screenWidthDp >= 600 -> 88.dp; mode == LauncherMode.MINIMAL && minimalCompact -> 68.dp; else -> 76.dp }),
                         state = gridState,
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                         contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
-                        horizontalArrangement = Arrangement.spacedBy(if (mode == LauncherMode.MINIMAL && minimalCompact) 4.dp else 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(if (mode == LauncherMode.MINIMAL && minimalCompact) 4.dp else 8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(if (screenWidthDp < 360 || (mode == LauncherMode.MINIMAL && minimalCompact)) 4.dp else 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(if (screenWidthDp < 360 || (mode == LauncherMode.MINIMAL && minimalCompact)) 4.dp else 8.dp)
                     ) {
                         items(visibleApps, key = InstalledApp::packageName) { app ->
                             AppGridItem(
