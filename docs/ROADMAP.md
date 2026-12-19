@@ -136,11 +136,9 @@ A feature is complete only when:
 
 ## Next engineering tasks
 
-0. Expand responsive behavior with adaptive content width and window-based layout tokens; add instrumented font-scale and orientation coverage.
-2. Validate responsive layouts at 320/360/393/600/840+ dp widths, portrait/landscape, split-screen, foldable posture changes and 1.0×–2.0× font scales; refine any clipping found on Nothing Phone (2).
-
-1. Validate the redesigned Minimal home on Nothing Phone (2), including empty favourites, 1–3 pinned apps, many favourites, gestures and larger font sizes.
-2. Validate app shortcuts on Nothing Phone (2) after setting WENOVA as the default launcher; compare apps with and without published shortcuts and confirm fallback actions remain available.
+1. Validate all four modes on Nothing Phone (2), including Minimal empty/short/long favourites, Flow search and sorting, Retro T9/assigned digits, and Smart cards/integrations.
+2. Validate responsive layouts at 320/360/393/600/840+ dp widths, portrait/landscape, split-screen, foldable posture changes and 1.0×–2.0× font scales; refine any clipping found.
+3. Validate app shortcuts on Nothing Phone (2) after setting WENOVA as the default launcher; compare apps with and without published shortcuts and confirm fallback actions remain available.
 3. Install the latest debug APK on the Nothing Phone (2) and validate first-run setup, mode selection and default Home settings hand-off.
 4. Validate Home selection, package broadcasts, Minimal customization/gestures and grid/list persistence on a physical device.
 5. Validate custom app sorting and ordering persistence after package install/uninstall and process recreation.
@@ -171,15 +169,15 @@ The Retro shell, menu/navigation surfaces, T9 search, explicit launch, horizonta
 
 ## Milestone 3C — LightOS-inspired Minimal home (P1)
 
-**Runtime implementation branch:** `feat/lightos-minimal-first-implementation`
+**Implementation:** merged into `main`.
 
 - [x] Replace Minimal's tile-first home with a locale-aware clock/date and ordered text-first favourites.
 - [x] Simplify Minimal search into an unobtrusive text entry row.
 - [x] Make the Minimal app library list-first and remove app icons/card decoration from its default list rows.
 - [x] Keep Grid view optional without changing Flow's default grid behavior.
-- [x] Keep Settings accessible without a persistent wordmark/header on Minimal.
+- [x] Keep Settings accessible without a persistent multi-control header on Minimal.
 - [x] Reuse existing app discovery, search ranking, favourites, package refresh, contextual actions and DataStore.
-- [ ] Run Android CI and resolve any compile/test failures.
+- [ ] Confirm the latest post-merge Android CI run is green; merge-only CI is intentional and does not provide pre-merge checks.
 - [ ] Verify compact/standard/large layouts, landscape, split-screen and 1.0×–2.0× font scales.
 - [ ] Validate keyboard focus, search selection, gestures, Back behavior and return-from-app behavior on a physical device.
 - [ ] Complete Flow, Retro and Smart regression checks.
@@ -189,7 +187,7 @@ The Retro shell, menu/navigation surfaces, T9 search, explicit launch, horizonta
 
 ### Milestone 3D — Minimal search and navigation polish (P1)
 
-**Runtime implementation branch:** `feat/minimal-search-navigation-polish`
+**Implementation:** merged into `main`
 
 - [x] Reset Minimal search/app-library result scroll position when query or destination changes.
 - [x] Add an actionable no-results state with Clear search.
@@ -204,7 +202,7 @@ The Retro shell, menu/navigation surfaces, T9 search, explicit launch, horizonta
 
 ### Milestone 3E — Minimal responsive typography safeguard (P1)
 
-**Runtime implementation branch:** `feat/minimal-responsive-accessibility-polish`
+**Implementation:** merged into `main`
 
 - [x] Size the Minimal clock against available window width and Android font scale.
 - [x] Keep the clock on one line in compact windows.
@@ -243,3 +241,7 @@ This section separates work that can be implemented and tested in the repository
 
 ### Exit rule
 Do not mark a device, policy or release item complete from source inspection alone. Attach the tested device/Android version, font scale, window size, result and any known limitation to the relevant release checklist.
+
+## Four-mode completion rule
+
+Minimal, Flow, Retro and Smart each have an initial implementation in the repository. LightOS-inspired behavior is the design direction for Minimal only; it is not an additional mode. A mode's initial implementation checkbox does not close its device, accessibility, compatibility or release-validation work. Use [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) as the consolidated status source.
