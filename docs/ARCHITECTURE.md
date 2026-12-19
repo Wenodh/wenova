@@ -15,7 +15,7 @@ WENOVA is currently a single-module Kotlin Android application using Jetpack Com
 | App launch | PackageManager launch intent from the Home UI |
 | Package changes | BroadcastReceiver registered for the Home screen lifecycle |
 | Preferences | `data/LauncherPreferences` using Preferences DataStore |
-| Persisted values | Favourite package names/order, app sort mode/custom app order, launcher mode, app drawer grid/list choice, Minimal appearance/gesture settings, system/light/dark theme preference, Smart dashboard card visibility/order (including opt-in calendar, local reminders, focus sessions and city-based weather) |
+| Persisted values | Favourite package names/order, app sort mode/custom app order, launcher mode, app drawer grid/list choice, Minimal appearance/gesture settings, system/light/dark theme preference, first-run setup completion, Smart dashboard card visibility/order (including opt-in calendar, local reminders, focus sessions and city-based weather) |
 | UI toolkit | Jetpack Compose and Material 3 |
 | Tests | JVM unit tests for app matching, favourites ordering and ranked T9/app sorting |
 | CI | GitHub Actions on pushes to `main`; unit tests, debug APK assembly and artifact upload |
@@ -70,6 +70,7 @@ Currently implemented:
 - **InstalledApp:** package name and display label.
 - **LauncherMode:** Minimal, Flow, Retro and Smart.
 - **ThemeMode:** System, Light or Dark appearance preference; System uses Android dynamic colors on Android 12+ and brand palettes on older versions.
+- **First-run setup:** completion flag and selected launcher mode are stored in Preferences DataStore; the Android Home role remains user-controlled.
 
 Planned domain concepts:
 - **Favourite:** package identifier plus user-defined ordering, persisted as a compact package-name sequence in Preferences DataStore.

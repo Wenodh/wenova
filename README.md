@@ -40,6 +40,7 @@ The current Android app includes:
 - Package-added, package-removed, package-replaced and package-changed refresh handling while the Home screen is active.
 - Initial accessibility improvements for large text, scrollable settings dialogs, larger A–Z navigation targets and spoken alphabet-rail labels.
 - Global Appearance setting with Follow device, Light and Dark choices; Android 12+ uses wallpaper-derived Material You colors in Follow device mode.
+- First-run setup introduces all four modes, lets users choose their starting experience and links directly to Android's default Home app settings.
 - GitHub Actions workflow for JVM unit tests, debug APK assembly and artifact upload.
 
 The app catalogue is refreshed on launcher screen entry and after supported package broadcasts. The broadcast receiver is scoped to the active Home screen; WENOVA does not run a permanent background service for this.
@@ -47,7 +48,7 @@ The app catalogue is refreshed on launcher screen entry and after supported pack
 ## Not implemented yet
 
 - Advanced Retro visual themes and haptics.
-- Full first-run setup and launcher onboarding.
+- Advanced onboarding and guided customization beyond the initial mode and default-launcher setup.
 - Android widget hosting and media-session controls.
 - Icon packs, profiles and backup/restore.
 - Comprehensive TalkBack, large-font, OEM and physical-device validation.

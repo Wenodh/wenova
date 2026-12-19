@@ -85,6 +85,7 @@ fun HomeScreen() {
     val favoriteOrder by preferences.favoriteOrder.collectAsState(initial = emptyList())
     val mode by preferences.mode.collectAsState(initial = LauncherMode.FLOW)
     val themeMode by preferences.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
+    val onboardingCompleted by preferences.onboardingCompleted.collectAsState(initial = null)
     val gridView by preferences.gridView.collectAsState(initial = true)
     val appSortMode by preferences.appSortMode.collectAsState(initial = AppSortMode.NAME_ASC)
     val appOrder by preferences.appOrder.collectAsState(initial = emptyList())
@@ -108,6 +109,8 @@ fun HomeScreen() {
     var showFavoriteManager by rememberSaveable { mutableStateOf(false) }
     var showMinimalSettings by rememberSaveable { mutableStateOf(false) }
     var showAppearanceSettings by rememberSaveable { mutableStateOf(false) }
+    var showFirstRunSetup by rememberSaveable { mutableStateOf(false) }
+    var firstRunMode by rememberSaveable { mutableStateOf(LauncherMode.FLOW.name) }
     var showAppSortDialog by rememberSaveable { mutableStateOf(false) }
     var showAppOrderManager by rememberSaveable { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
@@ -117,6 +120,12 @@ fun HomeScreen() {
         loading = false
     }
     LaunchedEffect(Unit) { refreshApps() }
+    LaunchedEffect(onboardingCompleted, mode) {
+        if (onboardingCompleted == false) {
+            firstRunMode = mode.name
+            showFirstRunSetup = true
+        }
+    }
     LaunchedEffect(mode) { if (mode == LauncherMode.RETRO) retroFocusRequester.requestFocus() }
 
     DisposableEffect(context) {
@@ -449,6 +458,33 @@ fun HomeScreen() {
         }
         Spacer(Modifier.height(12.dp))
     }
+    if (showFirstRunSetup) {
+        FirstRunSetupDialog(
+            selectedMode = firstRunMode,
+            onModeSelected = { firstRunMode = it },
+            onSetDefault = {
+                runCatching { context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }
+                    .onFailure {
+                        runCatching { context.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
+                            .onFailure {
+                                Toast.makeText(context, "Open Android Settings to choose WENOVA as your Home app", Toast.LENGTH_LONG).show()
+                            }
+                    }
+            },
+            onContinue = {
+                val selected = runCatching { LauncherMode.valueOf(firstRunMode) }.getOrDefault(LauncherMode.FLOW)
+                scope.launch {
+                    preferences.setOnboardingCompleted(true)
+                    preferences.setMode(selected)
+                }
+                showFirstRunSetup = false
+            },
+            onDismiss = {
+                scope.launch { preferences.setOnboardingCompleted(true) }
+                showFirstRunSetup = false
+            }
+        )
+    }
     if (showAppearanceSettings) {
         ThemeSettingsDialog(
             selected = themeMode,
@@ -500,6 +536,81 @@ fun HomeScreen() {
 }
 
 
+
+@Composable
+private fun FirstRunSetupDialog(
+    selectedMode: String,
+    onModeSelected: (String) -> Unit,
+    onSetDefault: () -> Unit,
+    onContinue: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val modes = listOf(
+        Triple(LauncherMode.FLOW, "Flow", "Search and browse all your apps quickly."),
+        Triple(LauncherMode.MINIMAL, "Minimal", "Keep your home screen calm with favourites."),
+        Triple(LauncherMode.RETRO, "Retro", "Find apps with a tactile keypad and T9 search."),
+        Triple(LauncherMode.SMART, "Smart", "See useful daily information at a glance.")
+    )
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Welcome to WENOVA")
+                Text(
+                    "One launcher. Four ways to use your phone.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f)
+                )
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text("Choose your starting experience", style = MaterialTheme.typography.labelLarge)
+                modes.forEach { (mode, label, description) ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clickable { onModeSelected(mode.name) }.padding(vertical = 3.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = selectedMode == mode.name,
+                            onClick = { onModeSelected(mode.name) }
+                        )
+                        Column(Modifier.weight(1f)) {
+                            Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                description,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f)
+                            )
+                        }
+                    }
+                }
+                HorizontalDivider()
+                Text(
+                    "To use WENOVA whenever you press Home, choose it as your default launcher in Android settings. You can also do this later.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f)
+                )
+            }
+        },
+        confirmButton = {
+            Column(horizontalAlignment = Alignment.End) {
+                Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) {
+                    Text("Start using WENOVA")
+                }
+                TextButton(onClick = onSetDefault) {
+                    Text("Set as default launcher")
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Not now") }
+        }
+    )
+}
 
 @Composable
 private fun ThemeSettingsDialog(
