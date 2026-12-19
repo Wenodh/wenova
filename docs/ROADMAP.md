@@ -103,7 +103,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Initial GitHub Actions debug APK build and unit-test workflow configuration.
 - [ ] Verify latest main-branch CI run and retain an installable debug artifact.
 - [ ] Compatibility testing across Android versions and OEMs.
-- [ ] Complete TalkBack and large-font validation on physical devices; initial UI improvements are in place, but the audit is not complete.
+- [ ] Complete TalkBack and large-font validation on physical devices; app tile state, keypad labels and narrow-window dialog/action layouts have received initial improvements, but the audit is not complete.
 - [ ] Privacy policy and Play Store policy review if publishing.
 - [ ] Release signing and distribution setup.
 
