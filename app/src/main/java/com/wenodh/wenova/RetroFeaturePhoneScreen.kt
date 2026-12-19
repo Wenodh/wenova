@@ -365,7 +365,7 @@ fun RetroFeaturePhoneScreen(
                     modifier = Modifier.weight(1f).clickable(role = Role.Button) {
                         if (page == RetroPage.DIALER) openContacts() else go(RetroPage.MENU)
                     }
-                        .semantics { contentDescription = "Open menu" })
+                        .semantics { contentDescription = if (page == RetroPage.DIALER) "Choose a contact" else "Open menu" })
                 Text(when (page) {
                     RetroPage.DIALER -> "CALL"
                     RetroPage.SEARCH -> if (selectedApp != null) "OPEN" else "OK"
@@ -406,6 +406,7 @@ fun RetroFeaturePhoneScreen(
                 RetroDeckAction("END", focusedColor, primaryText, Modifier.weight(1f)) {
                     // END exits the current Retro flow; Android controls active-call termination.
                     query = ""
+                    dialerNumber = ""
                     numericMode = false
                     go(RetroPage.HOME)
                 }
@@ -415,7 +416,7 @@ fun RetroFeaturePhoneScreen(
                 listOf("1" to "", "2" to "ABC", "3" to "DEF"),
                 listOf("4" to "GHI", "5" to "JKL", "6" to "MNO"),
                 listOf("7" to "PQRS", "8" to "TUV", "9" to "WXYZ"),
-                listOf("*" to "DELETE", "0" to "SPACE", "#" to if (numericMode) "T9" else "123")
+                listOf("*" to "DELETE", "0" to if (page == RetroPage.DIALER) "+" else "SPACE", "#" to if (numericMode) "T9" else "123")
             )
             keypadRows.forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -536,7 +537,7 @@ private fun RetroDeckAction(
     Surface(
         modifier = modifier.height(40.dp).clickable(role = Role.Button, onClick = onClick)
             .semantics {
-                contentDescription = if (label == "CALL") "Open phone dialer" else
+                contentDescription = if (label == "CALL") "Open Retro dialler or continue to Android phone dialler" else
                     "End Retro session and return home; does not end an active phone call"
             },
         shape = RoundedCornerShape(10.dp),
