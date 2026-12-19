@@ -25,7 +25,13 @@ Retro should feel like a thoughtfully modern feature phone running on a smartpho
 
 ## 2. Screen composition
 
-### 2.1 Primary split
+### 2.1 Full-screen window and usable area
+
+Retro is an immersive, edge-to-edge launcher mode. While Retro is active, WENOVA hides the Android status bar so the phone clock, signal, battery and notification icons do not consume the upper display area. The Android navigation/gesture bar remains available, uses the current Retro light/dark surface color, and keeps its normal system gesture behavior. A user swipe from the top edge can temporarily reveal system bars. Leaving Retro restores the status bar and the normal window presentation for the other launcher modes.
+
+Retro bypasses the shared launcher content max-width, centered layout and responsive side padding. Its display and control deck use the full app width, retaining only a small 4dp safety margin for the physical screen edge. The bottom navigation-bar inset is respected so the keypad and END/CALL actions do not sit underneath Android's gesture area. The upper display and lower control deck expand to share the newly available width and height.
+
+## 2.2 Primary split
 
 | Region | Target share | Responsibility |
 |---|---:|---|
@@ -34,7 +40,7 @@ Retro should feel like a thoughtfully modern feature phone running on a smartpho
 
 The split is adaptive, not a fixed pixel rule. Use the upper/lower proportions as a starting point, then calculate against usable height after system insets. Keep all 12 numeric keys, D-pad and three soft keys visible without scrolling. The upper display scrolls independently. On compact-height windows, reduce display share and decorative spacing before shrinking touch targets; never let the keypad become part of the display's scroll area.
 
-### 2.2 Persistent layout wireframe
+### 2.3 Persistent layout wireframe
 
 ~~~text
 ┌──────────────────────────────────────┐
@@ -60,12 +66,14 @@ The split is adaptive, not a fixed pixel rule. Use the upper/lower proportions a
 
 Upper soft-key labels are contextual hints mapped positionally to the three lower soft keys: left, centre and right. The upper display's MENU / OPEN-or-SELECT / BACK hints are the actual clickable soft actions. The separate duplicate bottom soft-key row is intentionally omitted. The five navigation keys remain Up / Left / OK / Right / Down. CALL opens WENOVA's dedicated in-app dialler; from that screen the user can open Android's system dialler with the entered number. END exits the current Retro flow to Home and does not terminate an active cellular call.
 
-### 2.3 Navigation-row layout
+### 2.4 Navigation-row layout
 
 The five navigation actions (Up, Left, OK, Right and Down) share one horizontal row above the numeric keypad. They must never wrap into a cross-shaped D-pad on narrow portrait layouts. Each action receives an equal share of the available width, the same fixed height and consistent spacing. Keep labels/icons centred and preserve accessible touch targets. If space is constrained, reduce horizontal gaps before reducing key size; do not allow OK to become taller or shorter than its neighbours.
 
-### 2.4 Sizing guidance
-- Use available content height after system insets, not raw screen pixels.
+### 2.5 Sizing guidance
+- Use the full available app width; do not inherit the shared 840dp launcher max-width or its centered horizontal padding.
+- Use available content height after the status bar is hidden and the navigation/gesture inset is reserved, not raw screen pixels.
+- Keep the Android status bar hidden only while Retro is active; keep the navigation/gesture bar visible and palette-matched.
 - Upper display: normally 46–50% of usable height.
 - Control deck: normally 50–54%.
 - Navigation controls: place Up, Left, OK, Right and Down in one horizontal row. All five controls use equal width and exactly the same height; keep consistent gaps and touch targets.
