@@ -167,7 +167,7 @@ The MVP is ready for external testing only when:
 
 - Home content gutters adapt to compact, standard and wide screen widths.
 - The shared home header is intentionally reduced to the WENOVA identity and a single Settings entry; mode selection, appearance, media, widgets and backup are accessed from Settings.
-- Minimal favourites use adaptive-width columns instead of a fixed three-column grid.
+- Minimal home favourites use a text-first vertical list; its optional app-library grid adapts to available width.
 - The app drawer and A–Z navigation retain adaptive grid sizing and a separate list layout.
 - Large text remains governed by Android font scaling; long device, landscape, split-screen and foldable combinations remain part of physical-device validation.
 
