@@ -116,3 +116,18 @@ Planned:
 ## Motion implementation note
 
 Prefer Compose animation APIs for Compose surfaces. Keep animations interruptible, state-driven and scoped to the component that changes. Avoid timers or infinite animations for purely decorative effects. Provide stable content descriptions and semantics independent of animation.
+
+
+## Minimal text-first visual direction
+
+The first Minimal implementation uses existing Material 3 semantic colors and typography rather than introducing a separate palette or hard-coded theme. The presentation hierarchy is:
+
+1. **Time:** large, light-weight clock using the device's locale-aware 12/24-hour preference.
+2. **Date:** small uppercase locale-formatted date in `onSurfaceVariant`.
+3. **Search:** full-width text entry with a single divider; no filled card or oversized rounded container.
+4. **Favourites:** readable full-width text rows, subtle separators and no app-icon tiles.
+5. **Secondary actions:** All apps and Settings remain available at the bottom; management stays behind an explicit action.
+
+The app library's default Minimal list follows the same text-first rule: app labels are primary, app icons and card surfaces are omitted, and the existing favourite toggle remains a secondary action. The optional grid view retains app icons.
+
+No LightOS proprietary assets, fonts or copied interface resources are used. Flow, Retro and Smart keep their existing visual identities.
