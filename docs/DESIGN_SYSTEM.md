@@ -77,7 +77,7 @@ Respect Android animator duration scale and accessibility preferences. When redu
 - Ensure app list, keypad and dialogs are usable with TalkBack.
 - Respect system light/dark preference where possible.
 
-Initial improvements now include scrollable long-form settings dialogs, a larger A–Z rail touch target with spoken navigation labels, app labels that wrap without a fixed line limit, and keypad buttons that can grow with text. These changes are not a substitute for a complete TalkBack and physical-device audit.
+Initial improvements now include scrollable long-form settings dialogs, a larger A–Z rail touch target with spoken navigation labels, app labels that wrap without a fixed line limit, and keypad buttons that can grow with text. These changes are not a substitute for a complete TalkBack and physical-device audit. The release audit must cover all four modes, all primary dialogs, external keyboard navigation in Retro, notification permission-denied states and the responsive width/font-scale matrix; unit tests cannot prove OEM rendering or spoken navigation.
 
 ## Layout behavior
 
