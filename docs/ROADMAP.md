@@ -265,7 +265,8 @@ Minimal, Retro and Smart each have an initial implementation in the repository. 
 - [x] Preserve existing keypad dimensions, responsive behavior, contrast palettes and accessible touch targets.
 - [ ] Validate the visual treatment on Nothing Phone (2), including sunlight readability, dark-room contrast and large text.
 - [ ] Decide whether to add a persistent Classic Pixel / Clean Retro preference after device review.
-- [ ] Add optional sound/haptic controls and screen transitions in separate implementation phases.
+- [x] Add optional Retro key sounds and haptic feedback controls; both default off and are persisted locally.
+- [ ] Validate sound-effect settings, silent/vibrate behavior, haptic strength and repeated-key comfort on Nothing Phone (2).
 
 This milestone changes visual styling only. It does not change app navigation, keypad visibility rules, number shortcuts, dialler behavior, status-bar handling or media-session behavior.
 
@@ -278,3 +279,11 @@ This milestone changes visual styling only. It does not change app navigation, k
 - [x] Preserve keypad dimensions, shortcuts, focus and navigation behavior.
 - [ ] Validate transition feel, interruption, reduced-motion behavior and frame pacing on Nothing Phone (2).
 - [ ] Consider broader page transitions only after physical-device review.
+
+## Milestone 3H — Retro sound and haptic feedback
+
+- [x] Add independent Key sounds and Key vibration switches under Settings → Retro Key Feedback.
+- [x] Keep both feedback options disabled by default and persist the choices locally.
+- [x] Use Android system click effects and keyboard-tap haptics; add no audio assets, permission or dependency.
+- [x] Apply feedback to on-screen navigation, soft actions, app rows, keypad and CALL/END controls.
+- [ ] Validate Android sound-effect settings, silent/vibrate modes, haptic settings and accessibility on Nothing Phone (2).
