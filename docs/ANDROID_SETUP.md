@@ -61,7 +61,8 @@ The generated debug APK is suitable for development testing, not production dist
 ## Known MVP boundaries
 
 - Minimal and Flow are early functional surfaces, not final visual designs.
-- Favourites can be added, removed and reordered in Minimal mode using the Manage dialog's accessible Move up/Move down controls. Direct drag-and-drop remains planned.\n- Minimal appearance supports three icon sizes, compact spacing and optional app labels. Swipe-up opens All apps and swipe-down focuses search; both gestures can be disabled. They are active only on the collapsed Minimal home surface.
+- Favourites can be added, removed and reordered in Minimal mode using the Manage dialog's accessible Move up/Move down controls. Direct drag-and-drop remains planned.
+- Minimal appearance supports three icon sizes, compact spacing and optional app labels. Swipe-up opens All apps and swipe-down focuses search; both gestures can be disabled. They are active only on the collapsed Minimal home surface.
 - Package broadcasts are observed only while the Home screen is composed. The catalogue is also loaded when the screen starts.
 - The app catalogue currently deduplicates launchable activities by package name, so apps with multiple launcher activities appear once.
 - The alphabet rail supports tap-to-jump, not draggable fast scrolling.

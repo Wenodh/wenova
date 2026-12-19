@@ -39,7 +39,9 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 
 **Exit criteria:** app discovery is fast, predictable and accessible.
 
-- [x] Minimal appearance settings: icon size, compact spacing and app-label visibility, persisted in DataStore.\n\n## Milestone 3 — Four modes
+- [x] Minimal appearance settings: icon size, compact spacing and app-label visibility, persisted in DataStore.
+
+## Milestone 3 — Four modes
 
 - [x] Minimal mode (initial favourites-focused surface).
 - [x] Flow mode (initial app list/grid and search).
@@ -90,8 +92,8 @@ A feature is complete only when:
 
 ## Next engineering tasks
 
-1. Verify the latest main-branch CI build and download/install the debug APK.
-2. Validate Home selection, package broadcasts and grid/list persistence on a physical device.
+1. Verify the latest main-branch CI build and install the debug APK.
+2. Validate Home selection, package broadcasts, Minimal customization/gestures and grid/list persistence on a physical device.
 3. Add direct drag-to-reorder favourites and custom app sorting.
 4. Refine Retro/T9 visual design, ranking and device behavior using the shared app catalogue.
 5. Expand Smart with optional calendar/reminder cards and user-configurable card visibility.

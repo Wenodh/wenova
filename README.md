@@ -35,7 +35,8 @@ The current Android app includes:
 - Smart dashboard with live time/date, battery status and favourite-app shortcuts; visibility and ordering are customizable and persisted locally.
 - A–Z rail that jumps to the first matching app initial.
 - Long-press actions to toggle favourites, open Android App info, or request uninstall through Android.
-- Persistent favourites and custom favourite order, mode selection, grid/list preference, Minimal appearance/gesture settings and Smart card layout using Preferences DataStore.\n- Minimal customization for icon size, spacing and label visibility, plus configurable swipe-up and swipe-down home gestures.
+- Persistent favourites and custom favourite order, mode selection, grid/list preference, Minimal appearance/gesture settings and Smart card layout using Preferences DataStore.
+- Minimal customization for icon size, spacing and label visibility, plus configurable swipe-up and swipe-down home gestures.
 - Package-added, package-removed, package-replaced and package-changed refresh handling while the Home screen is active.
 - GitHub Actions workflow for JVM unit tests, debug APK assembly and artifact upload.
 

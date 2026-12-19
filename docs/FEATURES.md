@@ -31,6 +31,9 @@ This document describes intended behavior and marks what is implemented today. A
 - Shows a favourites-focused surface in the user's saved order.
 - Manage opens a dialog with accessible Move up/Move down controls and Remove actions; changes persist immediately.
 - Allows users to open All apps.
+- Customize icon size, compact spacing and app-label visibility; settings persist locally.
+- Swipe up opens All apps; swipe down focuses search. Both gestures can be disabled independently.
+- Gestures are active only on the collapsed Minimal home surface so app-list scrolling remains unaffected.
 - Shares favourites, search and app catalogue with Flow.
 - Configurable clock/date, widgets and focus presentation are planned.
 
