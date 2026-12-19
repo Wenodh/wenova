@@ -21,7 +21,7 @@ This document describes intended behavior and marks what is implemented today. A
 | Search apps | P1 | Implemented (initial) | Local, case-insensitive app-label and package-name matching |
 | App drawer | P1 | Implemented (initial) | Adaptive grid and vertical list |
 | Alphabet index | P1 | Implemented (initial) | Tap A–Z initial to jump to first matching app |
-| App details/actions | P1 | Implemented (initial) | Long-press menu: favourite toggle, Android App info and system uninstall request |
+| App details/actions | P1 | Implemented (initial) | Long-press menu: up to four app-published Android shortcuts (when available), favourite toggle, Android App info and system uninstall request; shortcut access depends on WENOVA being the active launcher |
 | Package-change refresh | P0 | Implemented (initial) | Package add/remove/replace/change receiver while Home screen is active |
 
 ## 2. Four presentation modes
@@ -150,3 +150,11 @@ The MVP is ready for external testing only when:
 - Core flows work without mandatory network access or an account.
 - Core flows pass TalkBack and large-font checks.
 - Process recreation, OEM behavior and Home navigation are validated on physical devices.
+
+
+### Native app shortcuts
+
+- Long-press an app in the Flow list/grid or Minimal's All apps surface to see up to four shortcuts published by that app, when Android makes them available to WENOVA.
+- Selecting a shortcut launches the app's own destination directly; the existing favourite, App info and uninstall actions remain below the shortcut section.
+- Shortcut discovery uses Android's `LauncherApps` API on-device. It adds no permission, account, network request or persistent data.
+- Apps without shortcuts continue to show the existing actions. Android may restrict shortcut discovery until WENOVA is selected as the default Home app; unavailable shortcuts fail gracefully.

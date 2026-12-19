@@ -93,3 +93,9 @@ Before accepting a technical decision, record:
 - Chosen approach and why.
 - Trade-offs and risks.
 - Validation needed.
+
+
+### DEC-016 — Native app shortcuts in long-press actions
+**Status:** Initial implementation
+
+Use Android's `LauncherApps` API to discover up to four enabled dynamic, manifest or pinned shortcuts for the app being long-pressed. Show them ahead of WENOVA's existing favourite, App info and uninstall actions, and launch the selected `ShortcutInfo` directly. Query only while the menu is open; keep discovery on-device, permission-free and best-effort because Android may restrict access until WENOVA is the active Home app. Apps without available shortcuts retain the original menu behavior.

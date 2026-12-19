@@ -2,6 +2,8 @@ package com.wenodh.wenova
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.content.pm.LauncherApps
+import android.content.pm.ShortcutInfo
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.Lifecycle
@@ -15,6 +17,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
+import android.os.Process
 import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
@@ -196,6 +199,16 @@ fun HomeScreen() {
             context.startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:" + app.packageName)))
         }.onFailure {
             Toast.makeText(context, "Uninstall is unavailable for this app", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    fun launchShortcut(shortcut: ShortcutInfo) {
+        runCatching {
+            val launcherApps = context.getSystemService(LauncherApps::class.java)
+                ?: throw IllegalStateException("Launcher shortcuts are unavailable")
+            launcherApps.startShortcut(shortcut, null, null)
+        }.onFailure {
+            Toast.makeText(context, "This shortcut is unavailable", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -393,6 +406,7 @@ fun HomeScreen() {
                                 },
                                 onAppInfo = { openAppInfo(app) },
                                 onUninstall = { requestUninstall(app) },
+                                onShortcut = ::launchShortcut,
                                 iconSize = if (mode == LauncherMode.MINIMAL) minimalIconSize.dp else 52.dp,
                                 showLabel = mode != LauncherMode.MINIMAL || minimalShowLabels,
                                 compact = mode == LauncherMode.MINIMAL && minimalCompact
@@ -428,6 +442,7 @@ fun HomeScreen() {
                                 },
                                 onAppInfo = { openAppInfo(app) },
                                 onUninstall = { requestUninstall(app) },
+                                onShortcut = ::launchShortcut,
                                 iconSize = if (mode == LauncherMode.MINIMAL) minimalIconSize.dp else 40.dp,
                                 showLabel = mode != LauncherMode.MINIMAL || minimalShowLabels
                             )
@@ -1430,6 +1445,7 @@ private fun AppRow(
     onFavoriteClick: () -> Unit,
     onAppInfo: () -> Unit,
     onUninstall: () -> Unit,
+    onShortcut: (ShortcutInfo) -> Unit,
     iconSize: androidx.compose.ui.unit.Dp = 40.dp,
     showLabel: Boolean = true
 ) {
@@ -1462,7 +1478,8 @@ private fun AppRow(
             onDismiss = { menuExpanded = false },
             onFavorite = { menuExpanded = false; onFavoriteClick() },
             onInfo = { menuExpanded = false; onAppInfo() },
-            onUninstall = { menuExpanded = false; onUninstall() }
+            onUninstall = { menuExpanded = false; onUninstall() },
+            onShortcut = { shortcut -> menuExpanded = false; onShortcut(shortcut) }
         )
     }
 }
@@ -1476,6 +1493,7 @@ private fun AppGridItem(
     onFavoriteClick: () -> Unit,
     onAppInfo: () -> Unit,
     onUninstall: () -> Unit,
+    onShortcut: (ShortcutInfo) -> Unit,
     iconSize: androidx.compose.ui.unit.Dp = 52.dp,
     showLabel: Boolean = true,
     compact: Boolean = false
@@ -1509,7 +1527,8 @@ private fun AppGridItem(
             onDismiss = { menuExpanded = false },
             onFavorite = { menuExpanded = false; onFavoriteClick() },
             onInfo = { menuExpanded = false; onAppInfo() },
-            onUninstall = { menuExpanded = false; onUninstall() }
+            onUninstall = { menuExpanded = false; onUninstall() },
+            onShortcut = { shortcut -> menuExpanded = false; onShortcut(shortcut) }
         )
     }
 }
@@ -1522,9 +1541,50 @@ private fun AppActionsMenu(
     onDismiss: () -> Unit,
     onFavorite: () -> Unit,
     onInfo: () -> Unit,
-    onUninstall: () -> Unit
+    onUninstall: () -> Unit,
+    onShortcut: (ShortcutInfo) -> Unit
 ) {
+    val context = LocalContext.current
+    var shortcuts by remember(app.packageName) { mutableStateOf<List<ShortcutInfo>>(emptyList()) }
+    LaunchedEffect(expanded, app.packageName) {
+        if (!expanded || Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) {
+            shortcuts = emptyList()
+        } else {
+            shortcuts = withContext(Dispatchers.IO) {
+                runCatching {
+                    val launcherApps = context.getSystemService(LauncherApps::class.java)
+                    val query = LauncherApps.ShortcutQuery()
+                        .setPackage(app.packageName)
+                        .setQueryFlags(
+                            LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or
+                                LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST or
+                                LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED
+                        )
+                    launcherApps?.getShortcuts(query, Process.myUserHandle())
+                        .orEmpty()
+                        .filter { it.isEnabled && !it.shortLabel.isNullOrBlank() }
+                        .distinctBy { it.id }
+                        .take(4)
+                }.getOrDefault(emptyList())
+            }
+        }
+    }
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        if (shortcuts.isNotEmpty()) {
+            Text(
+                "SHORTCUTS",
+                modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+            shortcuts.forEach { shortcut ->
+                DropdownMenuItem(
+                    text = { Text(shortcut.shortLabel.toString(), maxLines = 1) },
+                    onClick = { onShortcut(shortcut) }
+                )
+            }
+            HorizontalDivider()
+        }
         DropdownMenuItem(
             text = { Text(if (isFavorite) "Remove from favourites" else "Add to favourites") },
             onClick = onFavorite,
