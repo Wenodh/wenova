@@ -28,7 +28,7 @@ The result should feel like a purpose-built, minimalist phone interface while pr
 
 ### Product decision
 
-**Make the LightOS-inspired experience the visual and interaction direction for WENOVA's Minimal mode and shared launcher navigation.** Do not delete or silently collapse Flow, Retro or Smart. Keep those as distinct WENOVA experiences, sharing the same app catalogue, favourites, search foundation, preferences and accessibility standards.
+**Evolve WENOVA's existing Minimal mode into the LightOS-inspired experience**, while borrowing shared navigation and design-system improvements where they do not compromise the other modes. Do not delete or silently collapse Flow, Retro or Smart. Keep those as distinct WENOVA experiences, sharing the same app catalogue, favourites, search foundation, preferences and accessibility standards. This is a redesign of the current Minimal experience, not a fifth mode.
 
 ### Success statement
 
@@ -140,13 +140,13 @@ The home screen is a quiet starting point, not a dashboard. It should answer thr
 
 ### 5.2 Recommended hierarchy
 
-1. Small date and essential status row.
+1. Small date row; rely on Android's native status bar for battery/network indicators.
 2. Large, readable clock.
-3. Optional short greeting; disabled or absent by default.
-4. Search field or search affordance.
-5. Favourites list.
-6. A subtle All apps affordance.
-7. A single Settings entry, preferably in a low-emphasis location.
+3. Search field or search affordance.
+4. Favourites as a clean text-led vertical list (the redesign replaces the current Minimal tile/grid-first home presentation).
+5. A subtle All apps affordance.
+6. One low-emphasis Settings entry.
+7. No greeting by default; it may remain an optional preference only if it does not consume primary space.
 
 Do not show permanent mode selectors, profile pickers, widget controls, media configuration, explanatory paragraphs or decorative feature cards on the home screen.
 
@@ -183,7 +183,7 @@ This is a layout specification, not a screenshot or exact pixel measurement.
 - Clock is the strongest typographic element.
 - Date is secondary and should respect device locale.
 - Do not hardcode a greeting based on assumptions about the user's schedule.
-- Favourites are labels first. App icons may be omitted in the strict Minimal presentation; a user-selectable subtle-icon option may be considered later.
+- Favourites are labels first. The default LightOS-inspired Minimal presentation is a text-led row without colourful icon tiles. Preserve an optional small monochrome/app-icon preference only if it does not undermine the hierarchy; do not make icon tiles the default.
 - No app count, memory meter, battery card or usage statistic by default.
 - Status information should not duplicate Android's status bar unnecessarily.
 - If the device has no favourites, show one concise instruction and a direct route to All apps; do not show an empty decorative card.
@@ -192,7 +192,8 @@ This is a layout specification, not a screenshot or exact pixel measurement.
 
 ### 5.5 Favourites behavior
 
-- Favourites are shared with the existing WENOVA favourite model.
+- Favourites are shared with the existing WENOVA favourite model and must not create a second source of truth.
+- The current Minimal implementation uses a favourites-focused tile/grid surface; this redesign intentionally changes its presentation to a text-led list while preserving membership and order.
 - Add/remove and reorder operations persist locally.
 - Reordering uses drag-and-drop where practical and accessible Move up/Move down alternatives.
 - Long-press or an explicit Manage action opens management; it must not accidentally launch the app.
@@ -290,7 +291,7 @@ All apps is the complete, reliable escape hatch: every launchable app discoverab
 
 ### 7.2 Default presentation
 
-- Text-led vertical list is the default for the LightOS-inspired Minimal experience.
+- Text-led vertical list is the default for the LightOS-inspired Minimal experience. This is a deliberate change from the current Minimal home favourites tiles; it does not require removing the app drawer's existing adaptive grid/list choices.
 - Each row shows the app label and may show a small icon if the user enables it.
 - Alphabetical order is the default.
 - Search remains available at the top.
@@ -560,6 +561,8 @@ The experience must support:
 
 WENOVA already has a native Kotlin/Jetpack Compose launcher foundation. The implementation should extend it rather than replace it.
 
+Preserve and reuse the current implementation described in the repository's Architecture, Features, Design System and Roadmap documents. In particular, the existing app is a single-module Kotlin/Jetpack Compose application; do not assume the proposed logical boundaries below already exist.
+
 Preserve and reuse:
 
 - Android HOME/DEFAULT activity integration.
@@ -567,7 +570,7 @@ Preserve and reuse:
 - Package-level app model and app launching.
 - Existing search ranking and app catalogue.
 - Preferences DataStore.
-- Shared favourites and custom order.
+- Shared favourites and custom order, including existing accessible reorder controls.
 - Lifecycle-scoped package-change receiver.
 - Existing app actions and Android App info/uninstall flows.
 - Existing four-mode architecture.
@@ -871,3 +874,410 @@ The LightOS-inspired WENOVA experience is ready for release consideration when:
 8. Product documentation and screenshots reflect the actual implementation, not only the concept.
 
 **The product test:** the interface should feel quieter without making the phone less capable.
+
+
+---
+
+## 21. Implementation-ready specification and repository alignment
+
+This section makes the product brief actionable against the current WENOVA codebase. It deliberately distinguishes existing foundations from the new behavior required by this redesign.
+
+### 21.1 Current repository baseline — preserve, do not rebuild
+
+The current repository documentation describes a single-module Kotlin Android application using Jetpack Compose, Material 3, native Android APIs and Preferences DataStore. The redesign must extend that foundation.
+
+**Existing capabilities to reuse (initial implementations; device validation may remain outstanding):**
+
+- Android HOME/DEFAULT activity and first-run hand-off to Android Home settings.
+- PackageManager-based installed-app catalogue, deduplicated by package.
+- Native app launch intents and handling for unavailable apps.
+- Package-change receiver while the Home screen is active.
+- Shared favourites membership and ordering in Preferences DataStore.
+- Local app-label/package-name search with deterministic relevance ranking.
+- Adaptive app drawer grid/list, alphabetical navigation and sorting.
+- App long-press actions including favourite toggle, Android App info, uninstall request and supported app-published shortcuts.
+- Four existing modes: Minimal, Flow, Retro and Smart.
+- Minimal swipe-up to All apps and swipe-down to focus search, independently configurable and scoped to the collapsed Minimal surface.
+- Global Follow device / Light / Dark appearance.
+- Existing first-run setup, profiles, backup/restore, widgets, media-session controls and Smart dashboard cards.
+
+**Do not duplicate these systems.** Before implementation, inspect the current source and tests because documentation can lag code. Update Architecture, Features, Design System and Roadmap when behavior changes; do not mark physical-device validation complete based only on emulator or CI results.
+
+### 21.2 Exact scope of the redesign
+
+**In scope for Minimal:**
+
+- Replace the current favourites tile/grid-first home composition with a calm, text-led list.
+- Introduce the large clock/date hierarchy and immediately discoverable search.
+- Make the full app library a simple, predictable text-led list by default, retaining the existing optional grid presentation where it is already supported.
+- Refine row selection, focus, launch feedback, empty states and back behavior.
+- Move any remaining advanced controls away from the home surface and into existing Settings.
+- Reuse the shared app catalogue, favourites, search, appearance and preference models.
+
+**Not in scope for the first redesign:**
+
+- Rebuilding Flow, Retro or Smart.
+- Replacing the system status bar, navigation bar, lock screen, notification shade, dialer or Settings.
+- Adding contacts search, notification mirroring, a new Tool Library, cloud search or a new account.
+- Adding a permanent Recent Apps section to Minimal without a separate product decision.
+- Removing app icons from Flow/Retro or breaking existing app shortcuts.
+- Changing profile, backup, widget or media-session semantics.
+
+### 21.3 Home screen — detailed layout contract
+
+The home screen should use a single vertically scrollable content column inside safe drawing insets.
+
+**Top-to-bottom order:**
+
+1. Date label, formatted using the user's locale and calendar settings.
+2. Large clock, using the system 12/24-hour preference. Do not render a second battery/network row; Android already owns those indicators.
+3. Search field with a leading search affordance and a clear action only when text exists.
+4. Small section label such as FAVOURITES.
+5. Ordered favourite rows.
+6. Bottom navigation affordances: All apps and Settings.
+
+The date/clock may be hidden independently only if the existing preference architecture can support it without cluttering the initial Settings experience. Default both visible. The greeting is off by default and is not part of the required MVP.
+
+**Home row contract:**
+
+- Full-width tappable row with app display label and a restrained trailing affordance, if needed.
+- Minimum 48dp touch target; aim for a comfortable 56–64dp row at default font scale, subject to available height.
+- No coloured icon tile, card background, badge, usage count or explanatory subtitle by default.
+- Pressed/focused state uses a subtle tonal surface or clear underline/indicator; never rely on color alone.
+- Tap launches immediately.
+- Long-press opens a compact contextual menu; it must not launch the app.
+- Reorder remains an explicit Manage action with drag-and-drop plus accessible Move up/Move down controls.
+- Do not show permanent numeric prefixes such as 01/02 unless a user explicitly enables numbered navigation. The list should feel editorial, not like a debug menu.
+- If the list is longer than the viewport, the entire page scrolls; no fixed footer may cover the last row.
+- Do not auto-scroll the home screen on every return from an app unless the prior scroll position is no longer valid.
+
+**Empty favourites state:**
+
+- One concise sentence: “No favourites yet”.
+- One primary action: “Choose apps”.
+- Choose apps opens the existing app library in a management/select state if that can be supported cleanly; otherwise open All apps and provide the existing long-press Add to favourites action.
+- No illustration, marketing paragraph, tutorial carousel or empty decorative card.
+
+**Home visual wireframe:**
+
+~~~text
+┌────────────────────────────────────┐
+│ SATURDAY, 19 DECEMBER               │
+│                                    │
+│ 09:41                              │
+│                                    │
+│ [ Search apps…                  ]  │
+│                                    │
+│ FAVOURITES                         │
+│                                    │
+│ Phone                           ›  │
+│ Messages                        ›  │
+│ Camera                          ›  │
+│ Maps                            ›  │
+│ WhatsApp                        ›  │
+│                                    │
+│                                    │
+│ All apps                    Settings│
+└────────────────────────────────────┘
+~~~
+
+The wireframe is conceptual. Actual spacing must be responsive and tested with system insets and large font scales.
+
+### 21.4 Clock and date behavior
+
+- Use Android's current local time and locale; do not hardcode sample dates or English weekday names.
+- Respect 12/24-hour device preference and locale-specific date ordering.
+- Update across minute boundaries without keeping the screen awake or running a permanent service.
+- Refresh after timezone, locale, date and time changes.
+- Avoid per-second recomposition unless a seconds display is explicitly introduced; seconds are not part of this design.
+- Use tabular numerals where supported to reduce visual width jitter.
+- Clock text must scale and wrap gracefully on narrow windows and at 2.0× font scale.
+- Do not display a stale time after returning from background; refresh on resume.
+
+### 21.5 Search — exact ranking and interaction contract
+
+Search must use the existing in-memory app catalogue and existing deterministic matcher. The target order should remain consistent with the repository's current relevance model:
+
+1. Exact display-label match.
+2. Display-label prefix match.
+3. Word-prefix match.
+4. Package-name prefix match.
+5. Substring match.
+6. Stable alphabetical/package-name tie-break.
+
+If the current implementation has additional ranking rules or tests, preserve those rather than replacing them solely to match this illustrative order.
+
+**Interaction details:**
+
+- Opening Search focuses the field and requests the IME because the user explicitly initiated search.
+- Typing filters locally; no network access.
+- The clear button clears the query but keeps Search open and focused.
+- Back first dismisses the IME when it is visible; a subsequent Back returns to the prior launcher surface.
+- Tapping a result launches that app.
+- Keyboard/D-pad selection must have a visible focus state and TalkBack announcement.
+- IME Search launches only a deliberately selected result. If no explicit result is selected, do not silently launch a match; use a predictable selection/focus behavior.
+- A single result is not an instruction to auto-launch.
+- Search opened from All apps returns to All apps when dismissed; Search opened from Home returns Home.
+- Preserve query and selection only for the immediate back-and-forward navigation flow, not indefinitely across unrelated sessions.
+- Do not show fake loading states for an in-memory operation.
+- No results: retain the query, show “No apps found” and a clear action.
+- Empty query: show a calm prompt, not an unrequested recent-activity feed.
+
+**Search result row:**
+
+- App label is primary.
+- Optional icon follows the user's icon-visibility preference.
+- Matching text may be highlighted subtly, but the full label remains readable.
+- No package name in normal UI.
+- Result rows meet touch-target requirements.
+- Result order does not jump unpredictably while the user is typing.
+
+### 21.6 All apps — detailed behavior
+
+- Default Minimal presentation: alphabetical text list.
+- Search remains available without consuming excessive vertical space.
+- Keep the existing app catalogue and package-level deduplication.
+- App icons may be hidden in strict text mode; if enabled, use small, unframed or restrained monochrome-compatible icons, not large colourful tiles.
+- Alphabet rail is optional and should only appear when it improves navigation for the current width and app count.
+- On compact widths, use a scrollable A–Z index or section jump control rather than squeezing the list.
+- Keep the existing grid option available for users who prefer visual scanning; its preference must not leak into Flow's independent layout unless the existing app intentionally shares that setting.
+- Maintain stable sort order when apps are installed, updated or removed.
+- When an app disappears between rendering and tap, show concise feedback and refresh the catalogue.
+- Long-press opens existing contextual actions. App Info and uninstall must continue to use Android-owned flows.
+- Do not add category groupings, suggested apps, promotional placements or hidden apps without a separate specification.
+
+### 21.7 Navigation state machine
+
+Treat Home, Search, All apps, Manage favourites, Settings and contextual menus as explicit UI states. Avoid multiple independent booleans that permit impossible combinations (for example, Search and Manage favourites both appearing active).
+
+Suggested conceptual states:
+
+| State | Entry | Back behavior | Primary action |
+|---|---|---|---|
+| Home | Android HOME / Back to root | Remain at root | Search, favourite, All apps |
+| Search(Home) | Tap home search | Hide IME, then Home | Launch selected app |
+| All apps | Tap All apps / swipe-up | Return to origin | Launch selected app |
+| Search(All apps) | Search from app library | Hide IME, then All apps | Launch selected app |
+| Manage favourites | Explicit Manage action | Dismiss without losing changes | Reorder/remove |
+| App actions | Long-press row | Dismiss menu | Favourite/App info/Uninstall |
+| Settings | Settings entry | Return to origin | Change preference |
+
+The actual implementation may use Compose navigation, a small sealed UI state or the current screen-state pattern. Do not add Navigation Compose or a new state-management framework just for this redesign if the existing implementation is simpler and testable.
+
+### 21.8 Gesture behavior and OEM limitations
+
+Current Minimal gestures already provide swipe-up to All apps and swipe-down to focus search, with independent preferences and a scope that avoids stealing app-list scrolling.
+
+- Preserve these existing defaults and settings unless physical-device validation identifies a concrete conflict.
+- Do not make a global edge gesture that competes with Android's system Back gesture.
+- Do not intercept gestures over interactive rows, text fields or scrollable lists.
+- Use touch slop and direction locking so vertical scrolling does not accidentally trigger a launcher action.
+- Gesture actions must also have visible touch alternatives.
+- Provide a way to disable each gesture independently.
+- Test Nothing OS gesture navigation and three-button navigation.
+- A third-party launcher cannot guarantee control of OEM-specific system gestures; document limitations rather than claiming universal behavior.
+
+### 21.9 Settings and configuration — keep it lean
+
+Reuse the existing Settings entry and existing settings infrastructure. The redesign should not introduce a large new settings dashboard.
+
+**Minimal appearance settings (first release):**
+
+- Theme: Follow device / Light / Dark (existing global setting).
+- Text size: use Android system font scaling; do not add a duplicate slider initially.
+- App icons in Minimal: Off by default; optional On if current icon rendering supports it cleanly.
+- Favourite management: existing Manage flow.
+- Home gestures: existing independent swipe-up and swipe-down toggles.
+- Reset Minimal layout: restore Minimal presentation defaults while preserving installed apps, favourite membership and unrelated mode settings.
+
+Do not expose settings for features that do not exist. Advanced features already in WENOVA (profiles, widgets, media controls, backup, Smart cards) remain in the existing Settings/Advanced surfaces and must not be copied onto Home.
+
+### 21.10 Visual tokens — implementation guidance
+
+Use centralized Material 3 color schemes and existing theme infrastructure. These are initial design targets, not a mandate to scatter hardcoded values:
+
+| Token | Dark Minimal | Light Minimal | Use |
+|---|---|---|---|
+| Background | #080808 | #F7F7F5 | Main window |
+| Surface | #151515 | #FFFFFF | Search and menus |
+| Primary text | #F5F5F5 | #111111 | Clock and app labels |
+| Secondary text | #A5A5A5 | #666666 | Date and section labels |
+| Divider | #353535 | #DADADA | Section separation |
+| Focus/selection | #D8D8D8 with dark text | #343434 with light text | Keyboard/D-pad selection |
+| Error | Material semantic error | Material semantic error | Failure only |
+
+- Strict monochrome applies to Minimal only.
+- Follow device must retain the existing Android 12+ dynamic-color behavior where the product currently promises it; decide explicitly whether Minimal's strict monochrome overrides dynamic colors. Recommended: strict monochrome for Minimal while retaining Follow device for other modes, with an explicit theme option only if users request it.
+- Never use a low-contrast grey for primary app labels.
+- Validate all text, focus, disabled and pressed states using contrast testing.
+- Use existing Material typography roles where possible; only clock and small section labels need dedicated styles.
+- Avoid shadows, gradient backgrounds, excessive rounded cards and animation-heavy transitions.
+
+### 21.11 Responsive layout rules
+
+Use window size and safe insets rather than device model checks.
+
+| Window width (dp) | Layout guidance |
+|---:|---|
+| < 360 | Compact gutters; single column; no persistent alphabet rail |
+| 360–599 | Standard single-column home; optional scrollable A–Z index in All apps |
+| 600–839 | Constrain reading width; avoid stretching rows edge-to-edge across a tablet |
+| ≥ 840 | Center a readable content column or use a deliberate two-pane app-library layout; do not simply enlarge the clock indefinitely |
+
+These are guidance bands, not hard-coded breakpoints. Also test short-height landscape, split-screen and foldable posture changes.
+
+**Vertical constraints:**
+
+- Use WindowInsets / safe drawing insets correctly.
+- Home content scrolls as one column.
+- Search results and app lists have their own scroll state only when needed.
+- Do not place fixed bottom actions over scrollable content.
+- IME appearance must resize or pan content without hiding the active result.
+- Keep row touch targets at least 48dp at all supported sizes.
+- At 1.3×, 1.5× and 2.0× font scales, allow text to wrap and let content scroll; never clip app labels or actions.
+
+### 21.12 Accessibility and input contract
+
+- TalkBack reads date, clock, search, section label and app rows in logical order.
+- Clock/date should be announced as meaningful localized text, not separate digits with no context.
+- Search exposes a label, hint and clear-button description.
+- Each app row announces its app name and whether it is a favourite when that state is relevant.
+- Long-press alternatives are available through a visible overflow/context action for users who cannot long-press.
+- Reordering supports both drag and accessible Move up/Move down controls.
+- Focus is visible for keyboard, D-pad and Switch Access.
+- No state relies on colour alone.
+- Support font scaling and display-size scaling.
+- Respect animator duration scale and remove nonessential motion when reduced motion is requested.
+- Test TalkBack with the IME open, in no-results state, in the app list, in the Manage dialog and in contextual menus.
+- Ensure focus returns to the invoking row after a menu/dialog closes.
+
+### 21.13 Android lifecycle and platform behavior
+
+- The HOME activity must continue to be selectable through Android's normal Home app settings.
+- Do not silently set WENOVA as default.
+- Use Android's app launch intents; handle missing or disabled launch targets.
+- Keep PackageManager discovery outside composable recomposition.
+- Refresh catalogue after package add/remove/replace/change events using the existing lifecycle-scoped receiver.
+- Invalidate stale icon/label cache entries after package updates.
+- Reconstruct transient Intent/Drawable/Context objects; never persist them.
+- Restore screen state sensibly after returning from an external app or process recreation.
+- Avoid permanent services, wake locks or periodic polling for clock/search/home.
+- Keep system dialogs and privileged actions Android-owned.
+- Respect package visibility declarations and review Google Play policy before distribution.
+
+### 21.14 Performance budgets and quality signals
+
+These are engineering targets to measure, not claims about current performance:
+
+- Home first meaningful content should appear without waiting for network or a fresh full package scan.
+- Typing into local app search should feel immediate; target a p95 local filtering time below 50 ms for a typical catalogue of 300 apps on the reference device.
+- Scrolling a 300+ app list should avoid sustained jank; use LazyColumn/Lazy grids and stable keys.
+- No package query, disk read or icon decode should run synchronously on the main thread.
+- Avoid loading app icons when strict text mode hides them.
+- Avoid unnecessary recompositions of the clock, search results and unrelated settings.
+- Measure cold start, frame timing, memory and battery on Nothing Phone (2), then one compact/low-memory Android device.
+- Do not add analytics or telemetry merely to measure local UI performance; use local profiling and test builds first.
+
+### 21.15 Error, empty and recovery states
+
+| Scenario | Required behavior |
+|---|---|
+| No favourites | Simple message + Choose apps action |
+| No launchable apps | Explain briefly; retain Settings and recovery |
+| App uninstalled | Remove stale row/favourite safely and refresh catalogue |
+| Launch intent unavailable | Brief feedback; refresh catalogue |
+| Search has no match | Preserve query; show No apps found + clear |
+| Search interrupted by rotation/window resize | Preserve query and selection where possible |
+| DataStore read/write failure | Keep app usable with safe in-memory/default state; log diagnostic details without user data |
+| Gesture disabled | Visible All apps/Search affordance remains |
+| Permission denied for optional feature | Core launcher remains fully usable; do not repeatedly prompt |
+| Theme change | Update surfaces/status-bar contrast without losing navigation state |
+
+### 21.16 Test plan — required before declaring the redesign complete
+
+**Unit tests:**
+
+- Existing app matching and ranking remains deterministic.
+- Favourite membership/order serialization and stale-package reconciliation.
+- Home display list derives from shared favourites without mutating them.
+- Search state transitions and Back stack.
+- Preference defaults and migration/compatibility for existing installations.
+- Clock/date formatting for 12/24-hour and representative locales.
+- Sorting behavior when apps are added, removed or renamed.
+
+**Compose UI tests:**
+
+- Home hierarchy and absence of removed clutter.
+- Empty, one-favourite, several-favourites and long-favourites states.
+- Search focus, IME visibility, clear, result selection, no-results and Back behavior.
+- Text-led All apps list, optional grid preference and alphabet navigation.
+- Long-press/context actions and accessible alternatives.
+- Reorder controls and persistence.
+- Theme changes and system bar contrast.
+- Large font and compact-window scrolling.
+
+**Instrumentation/device tests:**
+
+- Set WENOVA as default HOME using Android settings.
+- Launch apps with and without launch intents where reproducible.
+- Install/update/uninstall an app while WENOVA is active.
+- Return from external apps and validate restored state.
+- Test gesture navigation and three-button navigation.
+- Test process death/recreation and device restart.
+- Test Nothing OS on the Nothing Phone (2), plus a standard Android emulator/device.
+- Test TalkBack, keyboard/D-pad, 1.0×, 1.3×, 1.5× and 2.0× font scales.
+- Test portrait, landscape, split-screen and compact width.
+- Test offline mode and confirm Home/Search/All apps still work.
+
+**Release gate:** no P0/P1 navigation, data-loss, crash, accessibility or layout defects. Any untested OEM behavior must be marked unverified, not passed.
+
+### 21.17 Rollout, compatibility and rollback
+
+- Keep the redesign inside the existing Minimal mode and preserve the other three modes.
+- Preserve current DataStore keys and serialized favourite membership/order. A visual redesign must not require a destructive preference migration.
+- If a new preference is required, provide a safe default for existing users and a migration test.
+- Keep a simple route back to the prior Minimal presentation during development (debug flag or reversible preference) until the new UI has passed device validation; do not expose experimental toggles to ordinary users without a product decision.
+- Do not alter profile/backup schemas unless the new preference must be backed up; if changed, version and test import from older backups.
+- If the redesign causes a regression, revert the presentation change independently of the shared app catalogue/favourites foundation.
+- Update screenshots and docs only after the actual implementation is verified.
+
+### 21.18 Documentation synchronization
+
+When implementation begins or changes, keep these files consistent:
+
+- `docs/LIGHTOS_INSPIRED_EXPERIENCE.md`: detailed target behavior and acceptance.
+- `docs/FEATURES.md`: implemented/planned status, with no feature marked implemented before it exists.
+- `docs/DESIGN_SYSTEM.md`: actual Minimal tokens, component inventory and motion behavior.
+- `docs/ARCHITECTURE.md`: only real architecture changes; keep current vs target clearly separated.
+- `docs/ROADMAP.md`: phased implementation and physical-device validation status.
+
+Do not update the roadmap by checking every target item merely because this specification exists.
+
+### 21.19 Implementation task breakdown
+
+Recommended PR-sized sequence after this specification is accepted:
+
+1. **Baseline and screenshot audit:** capture current Minimal on Nothing Phone (2), emulator compact/standard widths and large font; list current components and preferences to preserve.
+2. **Design tokens and shared row:** centralize Minimal monochrome tokens; build/test reusable text row, section label, search field and clock/date components.
+3. **Home composition:** replace Minimal tile-first favourites presentation with the agreed vertical list; preserve membership, order, Manage and empty-state behavior.
+4. **Search refinement:** connect the home search entry to the existing matcher; add explicit focus, IME, selection and back-stack tests.
+5. **All apps refinement:** make text list the default in Minimal while preserving existing optional grid, app actions and alphabet navigation.
+6. **Responsive/accessibility pass:** validate insets, font scales, TalkBack, D-pad, landscape, split-screen and compact screens.
+7. **Device validation and cleanup:** Nothing Phone (2) test, performance profiling, screenshots, docs synchronization and CI.
+
+Each PR must be independently buildable, preserve existing modes and include tests for the behavior it changes.
+
+### 21.20 Final product quality bar
+
+The redesign succeeds only if it is simpler without becoming harder to use:
+
+- A first-time user can find Search and All apps without explanation.
+- A favourite app launches in one tap.
+- Any installed app is discoverable without knowing its icon.
+- Search never launches the wrong app automatically.
+- Favourites never disappear or reorder unexpectedly.
+- Android's own system controls remain accessible and familiar.
+- The UI is readable and navigable with TalkBack and large text.
+- The minimalist appearance does not slow down the existing app catalogue or compromise other WENOVA modes.
+
+**The test:** WENOVA should feel quieter at first glance and faster in everyday use, while remaining a capable Android launcher.
