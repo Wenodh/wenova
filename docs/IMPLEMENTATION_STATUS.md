@@ -120,9 +120,10 @@ The LightOS-inspired experience is the design direction for **Minimal**. Minimal
 - [x] Separate visual theme style from System / Light / Dark colour mode.
 - [x] Add Classic (default), Liquid Glass, AMOLED, Classic Pixel and Soft palettes.
 - [x] Keep Classic + Follow device behavior, including Android dynamic wallpaper colours on supported devices.
-- [x] Persist the selected style in Preferences DataStore.
+- [x] Persist the selected style in Preferences DataStore and saved launcher profiles.
 - [x] Include theme style in backup export and restore; older schema-v1 backups without this field fall back to Classic.
 - [x] Add live theme selection in Settings → Appearance.
+- [x] Restore theme style when applying a saved launcher profile; legacy profiles default to Classic.
 - [ ] Refine true backdrop blur / material depth and per-component glass treatments after checking Android performance and compatibility.
 - [ ] Add dedicated visual previews and UI tests for every palette and colour-mode combination.
 - [ ] Validate contrast, transparency, OLED appearance, TalkBack and large text on Nothing Phone (2).
