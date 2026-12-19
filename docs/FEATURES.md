@@ -16,7 +16,7 @@ This document describes intended behavior and marks what is implemented today. A
 | Installed-app catalogue | P0 | Implemented (initial) | PackageManager query for launchable activities; deduplicated by package |
 | Launch application | P0 | Implemented (initial) | Opens package launch intent when available |
 | Favourites | P0 | Implemented (initial) | Add/remove package names; custom order persists locally; accessible move controls in Minimal's Manage dialog |
-| Persist preferences | P0 | Implemented (initial) | Favourites, four modes, grid/list, Minimal appearance and gesture preferences use DataStore |
+| Persist preferences | P0 | Implemented (initial) | Favourites, four modes, app sorting/order, grid/list, Minimal appearance and gesture preferences use DataStore |
 | Handle unavailable apps | P0 | Implemented (initial) | Missing launch intent is handled with user feedback; catalogue refresh is requested on launch failure |
 | Search apps | P1 | Implemented (initial) | Local, case-insensitive app-label and package-name matching |
 | App drawer | P1 | Implemented (initial) | Adaptive grid and vertical list |
@@ -42,7 +42,8 @@ This document describes intended behavior and marks what is implemented today. A
 - Shows a browsable app collection.
 - Supports adaptive grid and vertical list layouts.
 - Provides app search and A–Z navigation.
-- Configurable density, sorting and gestures are planned.
+- Offers A–Z, Z–A and a locally persisted custom app order; the custom order manager provides accessible Move up/Move down controls.
+- Configurable density and additional gestures are planned.
 
 ### Retro — initial implementation
 
@@ -88,7 +89,6 @@ Current:
 6. Does not send query text off-device.
 
 Planned:
-- More advanced T9 ranking, physical-keyboard input and configurable search behavior in Retro mode.
 - Configurable search activation and keyboard behavior.
 - Optional search providers (contacts, settings, calendar), independently enabled and permission-gated.
 

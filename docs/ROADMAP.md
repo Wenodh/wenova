@@ -36,7 +36,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [ ] Accessibility and large-font audit.
 - [x] Persist custom favourite order and accessible Move up/Move down management in Minimal mode.
 - [x] Direct drag-and-drop favourite sorting in Minimal's Manage dialog; accessible move controls remain available.
-- [ ] Custom app sorting in Flow and the app drawer.
+- [x] Custom app sorting in Flow and the app drawer (A–Z, Z–A and persisted custom order with accessible move controls).
 
 **Exit criteria:** app discovery is fast, predictable and accessible.
 
@@ -95,6 +95,6 @@ A feature is complete only when:
 
 1. Verify the latest main-branch CI build and install the debug APK.
 2. Validate Home selection, package broadcasts, Minimal customization/gestures and grid/list persistence on a physical device.
-3. Add custom app sorting in Flow and the app drawer.
+3. Validate custom app sorting and ordering persistence after package install/uninstall and process recreation.
 4. Validate refined Retro mode on physical devices, including external keyboards, keypad focus and accessibility.
 5. Expand Smart with optional calendar/reminder cards and user-configurable card visibility.

@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.map
 private val Context.launcherDataStore by preferencesDataStore(name = "wenova_preferences")
 private val FavoritesKey = stringSetPreferencesKey("favorite_packages")
 private val FavoriteOrderKey = stringPreferencesKey("favorite_package_order")
+private val AppOrderKey = stringPreferencesKey("app_package_order")
+private val AppSortModeKey = stringPreferencesKey("app_sort_mode")
 private val ModeKey = stringPreferencesKey("launcher_mode")
 private val GridViewKey = booleanPreferencesKey("app_drawer_grid_view")
 private val DashboardCardsKey = stringPreferencesKey("smart_dashboard_cards")
@@ -24,6 +26,7 @@ private val SwipeDownToSearchKey = booleanPreferencesKey("minimal_swipe_down_to_
 val DEFAULT_DASHBOARD_CARDS = listOf("day", "battery", "favorites")
 
 enum class LauncherMode { MINIMAL, FLOW, RETRO, SMART }
+enum class AppSortMode { NAME_ASC, NAME_DESC, CUSTOM }
 
 class LauncherPreferences(private val context: Context) {
     val favorites: Flow<Set<String>> = context.launcherDataStore.data.map {
@@ -34,6 +37,13 @@ class LauncherPreferences(private val context: Context) {
         prefs[FavoriteOrderKey].orEmpty().split(",").filter { it.isNotBlank() && it in current }.distinct()
     }
     val gridView: Flow<Boolean> = context.launcherDataStore.data.map { it[GridViewKey] ?: true }
+    val appSortMode: Flow<AppSortMode> = context.launcherDataStore.data.map {
+        runCatching { AppSortMode.valueOf(it[AppSortModeKey] ?: AppSortMode.NAME_ASC.name) }
+            .getOrDefault(AppSortMode.NAME_ASC)
+    }
+    val appOrder: Flow<List<String>> = context.launcherDataStore.data.map { prefs ->
+        prefs[AppOrderKey].orEmpty().split(",").filter(String::isNotBlank).distinct()
+    }
     val minimalIconSize: Flow<Int> = context.launcherDataStore.data.map { it[MinimalIconSizeKey] ?: 56 }
     val minimalCompact: Flow<Boolean> = context.launcherDataStore.data.map { it[MinimalCompactKey] ?: false }
     val minimalShowLabels: Flow<Boolean> = context.launcherDataStore.data.map { it[MinimalShowLabelsKey] ?: true }
@@ -67,6 +77,12 @@ class LauncherPreferences(private val context: Context) {
             val current = prefs[FavoritesKey] ?: emptySet()
             prefs[FavoriteOrderKey] = packageNames.filter { it in current }.distinct().joinToString(",")
         }
+    }
+    suspend fun setAppSortMode(mode: AppSortMode) {
+        context.launcherDataStore.edit { it[AppSortModeKey] = mode.name }
+    }
+    suspend fun setAppOrder(packageNames: List<String>) {
+        context.launcherDataStore.edit { it[AppOrderKey] = packageNames.distinct().joinToString(",") }
     }
     suspend fun setGridView(enabled: Boolean) {
         context.launcherDataStore.edit { it[GridViewKey] = enabled }
