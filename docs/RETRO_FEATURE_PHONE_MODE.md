@@ -582,3 +582,18 @@ This provides a native-feeling dialler entry flow while leaving telephony, call 
 - Returning to other Retro destinations restores the keypad by default. T9 / Find remains available from the keypad and physical keyboard.
 - The Retro menu calls the app-discovery destination **Find**, not Search. The internal implementation page may retain its existing search state name.
 - Hiding the keypad must not remove the directional controls, CALL / END actions, display menu actions or Back navigation.
+
+
+## Pixel-era visual refinement
+
+The Retro shell uses a restrained pixel-era visual language while preserving its current layout and touch behavior.
+
+- Display frame: crisp 4dp corners with a thin accent outline.
+- Selection rows: squared selection surface and a visible accent border.
+- Navigation, CALL/END and numeric keys: compact 3dp corners with subtle one-pixel-style outlines.
+- The centre numeric key remains visually distinguished.
+- Monospaced labels, uppercase headings and existing green LCD-inspired palette remain the foundation.
+- No scanline overlay, flashing effect, custom bitmap font or decorative animation is enabled in this pass; readability, contrast and battery efficiency take priority.
+- Existing 48dp directional controls and responsive 48/56dp numeric-key sizing are unchanged.
+
+This is the first visual pass. A persistent Classic Pixel / Clean Retro preference and optional texture treatment are deferred until the visual direction has been checked on a physical device.

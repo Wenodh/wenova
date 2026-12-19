@@ -192,3 +192,11 @@ The MVP is ready for external testing only when:
 ## Three-mode status and scope boundary
 
 Minimal, Retro and Smart have initial runtime implementations. The LightOS-inspired text-first experience is the design direction for Minimal. The three modes share installed-app discovery and favourite state; they differ in presentation and primary interaction. Use [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for the consolidated list of merged behavior and [ROADMAP.md](ROADMAP.md) for validation and release work.
+
+
+### Retro pixel-era visual identity
+
+- Squared LCD display frame with a subtle accent outline.
+- Boxier selected rows with a clear border.
+- Crisp navigation and keypad keys with restrained outlines.
+- Existing touch-target sizing, keypad behavior and light/dark palettes are preserved.

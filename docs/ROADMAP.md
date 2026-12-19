@@ -255,3 +255,16 @@ Minimal, Retro and Smart each have an initial implementation in the repository. 
 - [x] Hide the numeric keypad automatically on All Apps and provide an accessible header toggle to show it again.
 - [x] Rename the Retro app-search destination to Find while preserving T9 and numeric matching behavior.
 - [ ] Validate spacing, keypad toggle reachability and list scrolling on Nothing Phone (2), including compact-height and landscape windows.
+
+
+## Milestone 3F — Retro pixel-era visual identity
+
+- [x] Give the LCD display a crisp, squared frame and restrained accent outline.
+- [x] Use boxier selection rows with a clear selected-state border.
+- [x] Refine navigation, CALL/END and numeric keys with compact corners and subtle outlines.
+- [x] Preserve existing keypad dimensions, responsive behavior, contrast palettes and accessible touch targets.
+- [ ] Validate the visual treatment on Nothing Phone (2), including sunlight readability, dark-room contrast and large text.
+- [ ] Decide whether to add a persistent Classic Pixel / Clean Retro preference after device review.
+- [ ] Add optional sound/haptic controls and screen transitions in separate implementation phases.
+
+This milestone changes visual styling only. It does not change app navigation, keypad visibility rules, number shortcuts, dialler behavior, status-bar handling or media-session behavior.
