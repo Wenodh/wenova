@@ -1,6 +1,8 @@
 package com.wenodh.wenova
 
 import android.content.ActivityNotFoundException
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -39,6 +41,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import com.wenodh.wenova.data.*
 import kotlinx.coroutines.Dispatchers
@@ -51,19 +54,38 @@ fun HomeScreen() {
     val preferences = remember(context) { LauncherPreferences(context) }
     val favorites by preferences.favorites.collectAsState(initial = emptySet())
     val mode by preferences.mode.collectAsState(initial = LauncherMode.FLOW)
+    val gridView by preferences.gridView.collectAsState(initial = true)
     val scope = rememberCoroutineScope()
     var apps by remember { mutableStateOf<List<InstalledApp>>(emptyList()) }
     var query by rememberSaveable { mutableStateOf("") }
     var showAllApps by rememberSaveable { mutableStateOf(false) }
-    var gridView by rememberSaveable { mutableStateOf(true) }
     var loading by remember { mutableStateOf(true) }
 
     suspend fun refreshApps() {
-        loading = true
         apps = withContext(Dispatchers.IO) { AppCatalog(context.packageManager).load() }
         loading = false
     }
     LaunchedEffect(Unit) { refreshApps() }
+
+    DisposableEffect(context) {
+        val filter = android.content.IntentFilter().apply {
+            addAction(Intent.ACTION_PACKAGE_ADDED)
+            addAction(Intent.ACTION_PACKAGE_REMOVED)
+            addAction(Intent.ACTION_PACKAGE_REPLACED)
+            addAction(Intent.ACTION_PACKAGE_CHANGED)
+            addDataScheme("package")
+        }
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(receiverContext: Context?, intent: Intent?) {
+                if (intent?.action == Intent.ACTION_PACKAGE_REMOVED &&
+                    intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)
+                ) return
+                scope.launch { refreshApps() }
+            }
+        }
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        onDispose { runCatching { context.unregisterReceiver(receiver) } }
+    }
 
     val filteredApps = remember(apps, query) { apps.filter { it.matches(query) } }
     val favoriteApps = remember(apps, favorites) { apps.filter { it.packageName in favorites } }
@@ -181,7 +203,7 @@ fun HomeScreen() {
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
-                TextButton(onClick = { gridView = !gridView }) {
+                TextButton(onClick = { scope.launch { preferences.setGridView(!gridView) } }) {
                     Text(if (gridView) "LIST VIEW" else "GRID VIEW")
                 }
             }
