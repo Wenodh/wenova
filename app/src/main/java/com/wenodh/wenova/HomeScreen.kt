@@ -316,6 +316,45 @@ fun HomeScreen() {
 }
 
 
+
+@Composable
+private fun T9Keypad(
+    onDigit: (String) -> Unit,
+    onBackspace: () -> Unit,
+    onClear: () -> Unit
+) {
+    val keys = listOf(
+        listOf("1" to "", "2" to "ABC", "3" to "DEF"),
+        listOf("4" to "GHI", "5" to "JKL", "6" to "MNO"),
+        listOf("7" to "PQRS", "8" to "TUV", "9" to "WXYZ"),
+        listOf("*" to "CLEAR", "0" to "+", "⌫" to "DELETE")
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        keys.forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { (digit, letters) ->
+                    OutlinedButton(
+                        onClick = {
+                            when (digit) {
+                                "*" -> onClear()
+                                "⌫" -> onBackspace()
+                                else -> onDigit(digit)
+                            }
+                        },
+                        modifier = Modifier.weight(1f).height(48.dp),
+                        contentPadding = PaddingValues(2.dp)
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(digit, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            if (letters.isNotEmpty()) Text(letters, style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun SmartDashboard(
     favoriteApps: List<InstalledApp>,

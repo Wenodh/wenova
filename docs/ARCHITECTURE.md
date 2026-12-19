@@ -71,10 +71,9 @@ Currently implemented:
 
 Planned domain concepts:
 - **Favourite:** package identifier plus user-defined ordering.
-- **LauncherMode expansion:** additional modes beyond the four initial presentations.
+- **DashboardCard:** typed, optional data surface with an explicit provider and refresh policy; the current Smart cards are composed directly in the Home UI.
 - **Profile:** named presentation configuration and active mode.
 - **Theme:** color, typography, icon and spacing configuration.
-- **DashboardCard:** typed, optional data surface with an explicit provider and refresh policy.
 
 Do not persist transient Android objects such as Activity, Context, Drawable or Intent instances. Persist stable identifiers and reconstruct platform objects when needed.
 

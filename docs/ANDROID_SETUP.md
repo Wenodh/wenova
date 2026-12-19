@@ -75,7 +75,9 @@ The generated debug APK is suitable for development testing, not production dist
 - [ ] Set WENOVA as the default Home app and verify Home navigation.
 - [ ] Verify app icons, labels and app launching.
 - [ ] Pin and unpin favourites; force-stop and reopen WENOVA.
-- [ ] Switch between Minimal and Flow; confirm the mode survives restart.
+- [ ] Switch between Minimal, Flow, Retro and Smart; confirm the mode survives restart.
+- [ ] In Retro, verify T9 digit mapping, result filtering, clear and backspace.
+- [ ] In Smart, verify local time/date updates, battery/charging changes and favourite app shortcuts.
 - [ ] Switch between grid and list; confirm the choice survives restart.
 - [ ] Search by partial app labels and package names, including mixed case.
 - [ ] Install, update and uninstall an app while WENOVA is open; verify the catalogue refreshes.

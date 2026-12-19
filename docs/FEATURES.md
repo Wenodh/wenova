@@ -49,10 +49,11 @@ This document describes intended behavior and marks what is implemented today. A
 
 ### Smart — initial implementation
 
-- Configurable cards for time/date, calendar, reminders, battery and other supported data.
-- Cards can be hidden, reordered and configured.
-- Network-backed information such as weather is optional and must show unavailable/offline states.
-- Avoid background polling when a card is not visible or enabled.
+- Live local time and date card, refreshed while the dashboard is visible.
+- Battery percentage and charging state from Android battery broadcasts; no special permission required.
+- Quick-launch row for the user's existing favourite apps.
+- Cards are currently fixed; hiding, reordering and configuration remain planned.
+- Calendar, reminders and network-backed weather remain optional future integrations.
 
 ## 3. Shared features
 
