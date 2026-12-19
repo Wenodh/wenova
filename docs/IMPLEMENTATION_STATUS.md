@@ -9,8 +9,9 @@ This is the consolidated source of truth for what is implemented, what remains c
 ### Launcher modes
 - [x] Minimal: LightOS-inspired text-first home, locale-aware clock/date, favourites, app library, search recovery and responsive clock sizing.
 - [x] Flow: searchable app catalogue, grid/list presentation, app sorting/order, favourites and Android-published app shortcuts.
-- [x] Retro: feature-phone shell, keypad, T9 search, explicit result selection, menu/navigation, contextual app actions and persistent long-press shortcuts on digits 1–9.
-- [ ] Retro control-deck refinement: centred OK navigation order, clickable upper soft-key hints, CALL/END actions, uniform numeric-key height and compact responsive spacing.
+- [x] Retro: feature-phone shell, keypad, T9 search, explicit result selection, menu/navigation, contextual app actions, persistent long-press shortcuts on digits 1–9 and dedicated dialler flow.
+- [x] Retro control-deck refinement: Up / Left / OK / Right / Down order, clickable upper soft-key hints, CALL/END actions, uniform numeric-key height and compact responsive spacing.
+- [x] Dedicated Retro dialler: independent number entry, keypad editing, Android contact-picker handoff and ACTION_DIAL launch with user confirmation; no broad contacts, direct-call or call-log permission.
 - [x] Smart: configurable dashboard cards, battery, calendar (opt-in), reminders, focus timer and optional manually configured weather.
 - [x] Shared: app discovery, package-change refresh, themes, onboarding, preferences, profiles, backup/restore, native widget hosting and foreground-scoped media controls.
 
@@ -85,7 +86,7 @@ The four modes are all present in the current repository; none is a placeholder 
 |---|---|---|---|
 | Minimal | Calm, text-first home | Locale-aware clock/date, ordered favourites, search, All apps, list-first library and responsive clock sizing | Device validation, TalkBack/large-font audit and visual refinement |
 | Flow | Fast app discovery | Search, adaptive grid/list, A–Z navigation, sorting and app shortcuts | Device validation, accessibility audit and visual refinement |
-| Retro | Deliberate feature-phone interaction | Persistent display/keypad, T9, explicit selection, menu/navigation, contextual actions and persistent 1–9 shortcuts | Device validation, accessibility audit, external-keyboard checks and visual refinement |
+| Retro | Deliberate feature-phone interaction | Persistent display/keypad, T9, explicit selection, menu/navigation, contextual actions, persistent 1–9 shortcuts and dedicated dialler/contact-picker handoff | Device validation, accessibility audit, external-keyboard checks and visual refinement |
 | Smart | Glanceable daily dashboard | Configurable cards, battery, optional calendar, reminders, focus timer and optional city weather | Device validation, permission/recovery checks and visual refinement |
 
 The LightOS-inspired experience is the design direction for **Minimal**, not a separate launcher mode. All four modes share the same installed-app catalogue and core launcher settings; mode-specific presentation does not imply separate app data.
