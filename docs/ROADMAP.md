@@ -59,7 +59,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [ ] Android widget hosting.
 - [ ] Media-session controls.
 - [x] Optional read-only calendar card for upcoming on-device events (runtime permission requested only when enabled).
-- [ ] Reminders card and richer calendar interactions.
+- [x] Local reminders card with create, edit, complete and delete; DataStore persistence and optional notifications.
 - [ ] Weather provider evaluation (optional, offline-aware).
 - [x] Battery information card (live status while dashboard is visible).
 - [ ] Profiles and backup/restore.
@@ -98,4 +98,5 @@ A feature is complete only when:
 2. Validate Home selection, package broadcasts, Minimal customization/gestures and grid/list persistence on a physical device.
 3. Validate custom app sorting and ordering persistence after package install/uninstall and process recreation.
 4. Validate refined Retro mode on physical devices, including external keyboards, keypad focus and accessibility.
-5. Expand Smart with reminders and richer opt-in integrations; the initial calendar card and configurable dashboard layout are implemented.
+5. Validate local reminder notification delivery, permission denial and reboot behavior on physical devices.
+6. Expand Smart with richer opt-in integrations; the initial calendar card, local reminders and configurable dashboard layout are implemented.
