@@ -22,7 +22,7 @@ Core Home, app discovery, app launch, favourites and local search do not require
 ### DEC-004 — Local-first persistence
 **Status:** Implemented for current preferences
 
-Preferences DataStore stores favourite package names, the selected Minimal/Flow mode and the app drawer grid/list preference. Cloud sync is not part of the initial scope.
+Preferences DataStore stores favourite package names, the selected launcher mode, app drawer grid/list preference and Smart dashboard card visibility/order. Cloud sync is not part of the initial scope.
 
 ### DEC-005 — Upstream code requires license review
 **Status:** Accepted
