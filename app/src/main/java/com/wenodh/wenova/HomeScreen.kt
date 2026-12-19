@@ -302,6 +302,7 @@ fun HomeScreen() {
                 }
             }
         }
+        }
 
         Button(onClick = {
             runCatching { context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }
