@@ -5,6 +5,8 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.ContactsContract
 import android.widget.Toast
+import android.view.HapticFeedbackConstants
+import android.view.SoundEffectConstants
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -41,6 +43,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -88,10 +91,17 @@ fun RetroFeaturePhoneScreen(
     onToggleFavorite: (InstalledApp) -> Unit,
     onOpenSettings: () -> Unit,
     numberShortcuts: Map<String, String> = emptyMap(),
+    keySoundsEnabled: Boolean = false,
+    keyHapticsEnabled: Boolean = false,
     onAssignNumberShortcut: (InstalledApp, String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val view = LocalView.current
+    fun performKeyFeedback() {
+        if (keyHapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        if (keySoundsEnabled) view.playSoundEffect(SoundEffectConstants.CLICK)
+    }
     val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val compactHeight = LocalConfiguration.current.screenHeightDp < 760
     val background = if (isLight) RetroLight else RetroDark
@@ -304,7 +314,7 @@ fun RetroFeaturePhoneScreen(
                 Text(clock.format(DateTimeFormatter.ofPattern("EEE, d MMM")),
                     fontSize = 11.sp, color = mutedText, fontFamily = FontFamily.Monospace)
                 TextButton(
-                    onClick = { keypadVisible = !keypadVisible },
+                    onClick = { performKeyFeedback(); keypadVisible = !keypadVisible },
                     contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
                 ) {
                     Text(if (keypadVisible) "HIDE" else "KEYPAD", fontSize = 9.sp,
@@ -344,7 +354,7 @@ fun RetroFeaturePhoneScreen(
                             RetroListRow(app.label, selectedIndex == index, "APP",
                                 onClick = { launchSelected(app) }, onLongClick = { contextualApp = app },
                                 accent = accent, primaryText = primaryText, mutedText = mutedText,
-                                focusedColor = focusedColor)
+                                focusedColor = focusedColor, onFeedback = ::performKeyFeedback)
                         }
                     }
                     RetroPage.MENU, RetroPage.SETTINGS -> {
@@ -401,6 +411,7 @@ fun RetroFeaturePhoneScreen(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(if (page == RetroPage.DIALER) "CONTACTS" else "MENU", color = mutedText, fontSize = 10.sp, fontFamily = FontFamily.Monospace,
                     modifier = Modifier.weight(1f).clickable(role = Role.Button) {
+                        performKeyFeedback()
                         if (page == RetroPage.DIALER) openContacts() else go(RetroPage.MENU)
                     }
                         .semantics { contentDescription = if (page == RetroPage.DIALER) "Choose a contact" else "Open menu" })
@@ -411,10 +422,10 @@ fun RetroFeaturePhoneScreen(
                     else -> "SELECT"
                 }, color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Monospace,
-                    modifier = Modifier.weight(1f).clickable(role = Role.Button) { if (page == RetroPage.DIALER) openSystemDialer() else activate() },
+                    modifier = Modifier.weight(1f).clickable(role = Role.Button) { performKeyFeedback(); if (page == RetroPage.DIALER) openSystemDialer() else activate() },
                     textAlign = TextAlign.Center)
                 Text("BACK", color = mutedText, fontSize = 10.sp, fontFamily = FontFamily.Monospace,
-                    modifier = Modifier.weight(1f).clickable(role = Role.Button) { back() }
+                    modifier = Modifier.weight(1f).clickable(role = Role.Button) { performKeyFeedback(); back() }
                         .semantics { contentDescription = "Go back" }, textAlign = TextAlign.End)
             }
         }
@@ -427,21 +438,21 @@ fun RetroFeaturePhoneScreen(
             // Keep the complete navigation cluster on one line with equal-sized hit targets.
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 RetroDirectionKey("↑", "Move up", keyColor, focusedColor, primaryText,
-                    modifier = Modifier.weight(1f)) { moveSelection(-1) }
+                    modifier = Modifier.weight(1f), onFeedback = ::performKeyFeedback) { moveSelection(-1) }
                 RetroDirectionKey("←", "Move left", keyColor, focusedColor, primaryText,
                     modifier = Modifier.weight(1f)) { moveSelection(-1) }
                 RetroDirectionKey("OK", "Select", keyColor, focusedColor, accent,
-                    modifier = Modifier.weight(1f), onClick = ::activate, emphasized = true)
+                    modifier = Modifier.weight(1f), onClick = ::activate, emphasized = true, onFeedback = ::performKeyFeedback)
                 RetroDirectionKey("→", "Move right", keyColor, focusedColor, primaryText,
-                    modifier = Modifier.weight(1f)) { moveSelection(1) }
+                    modifier = Modifier.weight(1f), onFeedback = ::performKeyFeedback) { moveSelection(1) }
                 RetroDirectionKey("↓", "Move down", keyColor, focusedColor, primaryText,
                     modifier = Modifier.weight(1f)) { moveSelection(1) }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                RetroDeckAction("CALL", keyColor, accent, Modifier.weight(1f)) {
+                RetroDeckAction("CALL", keyColor, accent, Modifier.weight(1f), onFeedback = ::performKeyFeedback) {
                     if (page == RetroPage.DIALER) openSystemDialer() else go(RetroPage.DIALER)
                 }
-                RetroDeckAction("END", focusedColor, primaryText, Modifier.weight(1f)) {
+                RetroDeckAction("END", focusedColor, primaryText, Modifier.weight(1f), onFeedback = ::performKeyFeedback) {
                     // END exits the current Retro flow; Android controls active-call termination.
                     query = ""
                     dialerNumber = ""
@@ -473,6 +484,7 @@ fun RetroFeaturePhoneScreen(
                             RetroNumericKey(digit, letters, keyColor, focusedColor, primaryText,
                                 modifier = Modifier.weight(1f),
                                 keyHeight = if (compactHeight) 48.dp else 56.dp,
+                                onFeedback = ::performKeyFeedback,
                                 onClick = {
                                     when (digit) {
                                         "*" -> {
@@ -534,7 +546,8 @@ private fun RetroListRow(
     accent: Color,
     primaryText: Color,
     mutedText: Color,
-    focusedColor: Color
+    focusedColor: Color,
+    onFeedback: () -> Unit = {}
 ) {
     val rowColor by animateColorAsState(
         targetValue = if (selected) focusedColor else Color.Transparent,
@@ -543,7 +556,7 @@ private fun RetroListRow(
     )
     Surface(
         modifier = Modifier.fillMaxWidth().combinedClickable(role = Role.Button,
-            onClick = onClick, onLongClick = onLongClick),
+            onClick = { onFeedback(); onClick() }, onLongClick = { onFeedback(); onLongClick() }),
         shape = RetroPixelShape,
         color = rowColor,
         border = if (selected) androidx.compose.foundation.BorderStroke(1.dp, accent) else null
@@ -560,9 +573,10 @@ private fun RetroListRow(
 @Composable
 private fun RetroDirectionKey(
     label: String, description: String, keyColor: Color, focusedColor: Color,
-    textColor: Color, modifier: Modifier = Modifier, emphasized: Boolean = false, onClick: () -> Unit
+    textColor: Color, modifier: Modifier = Modifier, emphasized: Boolean = false,
+    onFeedback: () -> Unit = {}, onClick: () -> Unit
 ) {
-    Surface(modifier.fillMaxWidth().height(48.dp).clickable(role = Role.Button, onClick = onClick)
+    Surface(modifier.fillMaxWidth().height(48.dp).clickable(role = Role.Button) { onFeedback(); onClick() }
         .semantics { contentDescription = description },
         shape = RetroPixelKeyShape, color = if (emphasized) focusedColor else keyColor,
         border = androidx.compose.foundation.BorderStroke(1.dp, if (emphasized) textColor else textColor.copy(alpha = 0.18f))) {
@@ -578,10 +592,10 @@ private fun RetroDirectionKey(
 private fun RetroNumericKey(
     digit: String, letters: String, keyColor: Color, focusedColor: Color,
     primaryText: Color, modifier: Modifier = Modifier, keyHeight: Dp = 56.dp,
-    onClick: () -> Unit, onLongClick: () -> Unit
+    onFeedback: () -> Unit = {}, onClick: () -> Unit, onLongClick: () -> Unit
 ) {
     Surface(Modifier.then(modifier).height(keyHeight).combinedClickable(
-        role = Role.Button, onClick = onClick, onLongClick = onLongClick
+        role = Role.Button, onClick = { onFeedback(); onClick() }, onLongClick = { onFeedback(); onLongClick() }
     ).semantics { contentDescription = if (letters.isBlank()) digit else "$digit, $letters" },
         shape = RetroPixelKeyShape, color = if (digit == "5") focusedColor else keyColor,
         border = androidx.compose.foundation.BorderStroke(1.dp, primaryText.copy(alpha = if (digit == "5") 0.72f else 0.2f))) {
@@ -599,10 +613,10 @@ private fun RetroNumericKey(
 @Composable
 private fun RetroDeckAction(
     label: String, keyColor: Color, textColor: Color, modifier: Modifier = Modifier,
-    onClick: () -> Unit
+    onFeedback: () -> Unit = {}, onClick: () -> Unit
 ) {
     Surface(
-        modifier = modifier.height(42.dp).clickable(role = Role.Button, onClick = onClick)
+        modifier = modifier.height(42.dp).clickable(role = Role.Button) { onFeedback(); onClick() }
             .semantics {
                 contentDescription = if (label == "CALL") "Open Retro dialler or continue to Android phone dialler" else
                     "End Retro session and return home; does not end an active phone call"
