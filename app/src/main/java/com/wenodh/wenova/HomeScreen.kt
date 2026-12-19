@@ -724,7 +724,10 @@ private fun SmartDashboard(
     var calendarEvents by remember { mutableStateOf<List<CalendarEvent>>(emptyList()) }
     val calendarPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { granted -> calendarPermissionGranted = granted }
+    ) { granted ->
+        calendarPermissionGranted = granted
+        if (granted) onCardsChanged((cards + "calendar").distinct())
+    }
     LaunchedEffect("calendar" in cards, calendarPermissionGranted) {
         if ("calendar" in cards && calendarPermissionGranted) {
             while (true) {
