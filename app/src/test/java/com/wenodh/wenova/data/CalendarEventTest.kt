@@ -25,6 +25,6 @@ class CalendarEventTest {
         val start = ZonedDateTime.of(2026, 12, 20, 9, 30, 0, 0, zone).toInstant().toEpochMilli()
         val end = ZonedDateTime.of(2026, 12, 20, 10, 30, 0, 0, zone).toInstant().toEpochMilli()
         val event = CalendarEvent("Stand-up", start, end, false, "")
-        assertEquals("Sun, 20 Dec · 9:30 AM – 10:30 AM", event.displayTime(zone))
+        assertEquals("Sun, 20 Dec · 9:30 AM – 10:30 AM", event.displayTime(zone, Locale.US))
     }
 }
