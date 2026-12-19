@@ -119,6 +119,7 @@ fun HomeScreen() {
     var showFavoriteManager by rememberSaveable { mutableStateOf(false) }
     var showMinimalSettings by rememberSaveable { mutableStateOf(false) }
     var showAppearanceSettings by rememberSaveable { mutableStateOf(false) }
+    var showWidgets by rememberSaveable { mutableStateOf(false) }
     var showFirstRunSetup by rememberSaveable { mutableStateOf(false) }
     var firstRunMode by rememberSaveable { mutableStateOf(LauncherMode.FLOW.name) }
     var showAppSortDialog by rememberSaveable { mutableStateOf(false) }
@@ -326,6 +327,7 @@ fun HomeScreen() {
             if (mode == LauncherMode.MINIMAL) {
                 TextButton(onClick = { showMinimalSettings = true }) { Text("STYLE") }
             }
+            TextButton(onClick = { showWidgets = true }) { Text("WIDGETS") }
             Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant) {
                 IconButton(onClick = { showAppearanceSettings = true }) {
                     Icon(Icons.Filled.Settings, contentDescription = "Appearance settings")
@@ -686,6 +688,9 @@ fun HomeScreen() {
             onImportBackup = { backupImportLauncher.launch(arrayOf("application/json", "text/json", "text/plain")) },
             onDismiss = { showAppearanceSettings = false }
         )
+    }
+    if (showWidgets) {
+        WidgetsDialog(onDismiss = { showWidgets = false })
     }
     if (pendingBackupRestore != null) {
         AlertDialog(
