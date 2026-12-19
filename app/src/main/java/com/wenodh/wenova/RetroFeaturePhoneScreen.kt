@@ -526,7 +526,7 @@ private fun RetroNumericKey(
     digit: String, letters: String, keyColor: Color, focusedColor: Color,
     primaryText: Color, modifier: Modifier = Modifier, onClick: () -> Unit, onLongClick: () -> Unit
 ) {
-    Surface(Modifier.then(modifier).height(54.dp).combinedClickable(
+    Surface(Modifier.then(modifier).height(58.dp).combinedClickable(
         role = Role.Button, onClick = onClick, onLongClick = onLongClick
     ).semantics { contentDescription = if (letters.isBlank()) digit else "$digit, $letters" },
         shape = RoundedCornerShape(12.dp), color = if (digit == "5") focusedColor else keyColor) {
@@ -547,7 +547,7 @@ private fun RetroDeckAction(
     onClick: () -> Unit
 ) {
     Surface(
-        modifier = modifier.height(40.dp).clickable(role = Role.Button, onClick = onClick)
+        modifier = modifier.height(42.dp).clickable(role = Role.Button, onClick = onClick)
             .semantics {
                 contentDescription = if (label == "CALL") "Open Retro dialler or continue to Android phone dialler" else
                     "End Retro session and return home; does not end an active phone call"
