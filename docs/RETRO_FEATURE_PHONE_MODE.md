@@ -1,6 +1,6 @@
 # WENOVA Retro — Feature Phone Mode Specification
 
-> Status: Initial Retro shell implemented; navigation layout refinement in progress. Physical-device and accessibility validation remain outstanding  
+> Status: Retro shell, navigation, T9, contextual app actions and persistent keypad shortcuts implemented. Physical-device and accessibility validation remain outstanding  
 > First validation device: Nothing Phone (2)  
 > Scope: Retro mode only. This describes the target experience, not features already shipped.
 
@@ -423,12 +423,12 @@ No fixed screen-pixel assumptions. Use Compose constraints/window size classes a
 
 | Phase | Current status | Evidence required to advance |
 |---|---|---|
-| Phase 0 — Foundation and design tokens | Planned | Responsive shell/state model and previews merged |
-| Phase 1 — Persistent feature-phone shell | Planned | Display, fixed keypad and soft-key mapping merged; portrait device check |
-| Phase 2 — Menu and navigation | Planned | Main menu, sections and Back-stack tests merged |
-| Phase 3 — T9 search and app launch | Planned | Digit-signature matching, explicit selection and launch tests merged |
-| Phase 4 — Context actions and number shortcuts | Planned | Persistent assignments and accessibility alternatives merged |
-| Phase 5 — Polish, accessibility and validation | Planned | Accessibility/responsive checks plus Nothing Phone (2) evidence |
+| Phase 0 — Foundation and design tokens | Implemented (initial) | Responsive shell and state model merged; device validation remains open |
+| Phase 1 — Persistent feature-phone shell | Implemented (initial) | Display, fixed keypad and soft-key mapping merged; portrait device check remains open |
+| Phase 2 — Menu and navigation | Implemented (initial) | Main menu, sections and Back-stack behavior merged |
+| Phase 3 — T9 search and app launch | Implemented (initial) | T9 search and explicit selection merged; physical keyboard behavior remains unverified |
+| Phase 4 — Context actions and number shortcuts | Implemented (initial) | Context menu, persistent 1–9 assignments and uninstall cleanup merged |
+| Phase 5 — Polish, accessibility and validation | In progress | TalkBack, responsive audit and Nothing Phone (2) evidence remain open |
 
 Deliver in small testable increments. Reuse existing app catalogue, favourite storage, app launching and search ranking wherever possible.
 
@@ -486,7 +486,7 @@ Deliver in small testable increments. Reuse existing app catalogue, favourite st
 - [ ] Android launches the real installed application.
 - [ ] Returning from an app restores previous WENOVA context where lifecycle permits.
 - [ ] Long-press actions are discoverable and have accessible alternatives.
-- [ ] Number shortcuts are configurable, persistent and resilient to app uninstall.
+- [x] Number shortcuts 1–9 are configurable, persistent and cleared when the assigned app is uninstalled.
 - [ ] Dark/light themes maintain contrast and focus visibility.
 - [ ] TalkBack labels/actions are meaningful.
 - [ ] Font scaling, short-height, landscape and split-screen do not clip essential controls.
