@@ -3,6 +3,7 @@ package com.wenodh.wenova
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -32,6 +33,7 @@ class FocusDelayCountdownDialogTest {
 
         composeRule.onNodeWithText("Before opening Example Game").assertIsDisplayed()
         composeRule.onNodeWithText("4").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("4 seconds remaining").assertIsDisplayed()
         composeRule.onNodeWithText("Cancel").performClick()
 
         composeRule.runOnIdle {
@@ -99,6 +101,7 @@ class FocusDelayCountdownDialogTest {
         composeRule.onNodeWithText("FOCUS PAUSE").assertIsDisplayed()
         composeRule.onNodeWithText("EXAMPLE GAME").assertIsDisplayed()
         composeRule.onNodeWithText("WAIT BEFORE OPENING").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("2 seconds remaining").assertIsDisplayed()
         composeRule.onNodeWithText("Before opening Example Game").assertDoesNotExist()
     }
 }
