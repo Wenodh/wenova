@@ -52,7 +52,8 @@ This document describes intended behavior and marks what is implemented today. A
 - Live local time and date card, refreshed while the dashboard is visible.
 - Battery percentage and charging state from Android battery broadcasts; no special permission required.
 - Quick-launch row for the user's existing favourite apps.
-- Cards are currently fixed; hiding, reordering and configuration remain planned.
+- Users can show/hide the initial date/time, battery and favourite-app cards, reorder them with accessible up/down controls, and reset the default layout.
+- Card visibility and order persist locally in Preferences DataStore.
 - Calendar, reminders and network-backed weather remain optional future integrations.
 
 ## 3. Shared features
