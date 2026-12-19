@@ -72,7 +72,7 @@ This document describes intended behavior and marks what is implemented today. A
 | Feature | Priority | Status | Notes |
 |---|---:|---|---|
 | Large text and accessibility foundations | P1 | Implemented (initial) | Uses scalable Material typography; app-grid labels wrap without a fixed line limit, the A–Z rail has larger touch targets and spoken labels, and long settings dialogs scroll. Full TalkBack and device validation remains outstanding. |
-| Theme engine | P1 | Planned | Light, dark and custom accent palettes |
+| Theme engine | P1 | Implemented (initial) | System, Light and Dark choices persist locally. System follows Android light/dark mode and uses wallpaper-derived Material You colors on Android 12+; older versions use WENOVA's brand palettes. |
 | Icon packs | P2 | Planned | Use supported Android icon-pack conventions where feasible |
 | Gesture configuration | P1 | Implemented (initial) | Minimal swipe-up to All apps and swipe-down to focus search; independently configurable and scoped to the collapsed Minimal surface |
 | Long-press menu | P1 | Implemented (initial) | Favourite toggle, App info and uninstall request |
@@ -82,6 +82,15 @@ This document describes intended behavior and marks what is implemented today. A
 | Backup/restore | P2 | Planned | Export user configuration; define backup scope |
 | Usage insights | Later | Not committed | Requires special permission and platform compatibility review |
 | Focus sessions | P1 | Implemented (initial) | Local countdown only; no app blocking or notification delivery |
+
+### Appearance and system integration
+
+- A global Appearance control is available from the home header in all four modes.
+- **Follow device** is the default. On Android 12+, WENOVA uses the system's wallpaper-derived dynamic color palette and follows the device light/dark setting.
+- **Light** and **Dark** force WENOVA's brand palettes independently of the device setting.
+- On Android versions before 12, Follow device uses WENOVA's brand palette in the current system light/dark mode.
+- The choice persists locally in Preferences DataStore. No account, network request or runtime permission is needed.
+- Status and navigation bar colors and icon contrast follow the active WENOVA palette.
 
 ## 4. Search behavior
 
