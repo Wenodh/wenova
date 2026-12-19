@@ -117,7 +117,8 @@ fun RetroFeaturePhoneScreen(
     fun back() {
         when (page) {
             RetroPage.HOME -> Unit
-            RetroPage.MENU, RetroPage.SEARCH -> go(RetroPage.HOME)
+            RetroPage.MENU -> go(RetroPage.HOME)
+            RetroPage.SEARCH -> if (query.isNotEmpty()) { query = ""; selectedIndex = 0 } else go(RetroPage.HOME)
             else -> go(RetroPage.MENU)
         }
     }
@@ -256,9 +257,7 @@ fun RetroFeaturePhoneScreen(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(when (page) {
                     RetroPage.HOME -> "MENU"
-                    RetroPage.MENU -> "SELECT"
-                    RetroPage.SETTINGS -> "OPTIONS"
-                    else -> if (page == RetroPage.SEARCH) "DELETE" else "OPTIONS"
+                    else -> "MENU"
                 }, color = mutedText, fontSize = 10.sp, fontFamily = FontFamily.Monospace,
                     modifier = Modifier.weight(1f))
                 Text(when (page) {
