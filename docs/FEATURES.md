@@ -61,7 +61,8 @@ This document describes intended behavior and marks what is implemented today. A
 - Quick-launch row for the user's existing favourite apps.
 - Users can show/hide the initial date/time, battery and favourite-app cards, reorder them with accessible up/down controls, and reset the default layout.
 - Card visibility and order persist locally in Preferences DataStore.
-- Calendar, reminders and network-backed weather remain optional future integrations.
+- Optional Calendar card reads the next 7 days of on-device events after the user explicitly grants Android's READ_CALENDAR permission. It is read-only, refreshes while the dashboard is visible and does not send calendar data over the network.
+- Reminders and network-backed weather remain future integrations.
 
 ## 3. Shared features
 
@@ -110,7 +111,7 @@ Planned:
 - No account required for core use.
 - No network access or runtime permission is currently required by the implemented launcher foundation.
 - App discovery uses the manifest's launcher-activity package visibility query.
-- Future usage access, contacts, calendar and notification integrations must be optional and clearly explained.
+- Future usage access, contacts and notification integrations must be optional and clearly explained. Calendar access is requested only when the user enables the Calendar dashboard card.
 - Avoid broad package visibility declarations; review Play policy before distribution.
 
 ## 7. MVP acceptance criteria
