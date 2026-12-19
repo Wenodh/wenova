@@ -21,7 +21,7 @@ This document describes intended behavior and marks what is implemented today. A
 | Search apps | P1 | Implemented (initial) | Local, case-insensitive app-label and package-name matching; exact labels, label prefixes, word prefixes, package prefixes and substring matches are ranked by relevance with deterministic ties |
 | App drawer | P1 | Implemented (initial) | Adaptive grid and vertical list |
 | Alphabet index | P1 | Implemented (initial) | Tap A–Z initial to jump to first matching app |
-| App details/actions | P1 | Implemented (initial) | Long-press menu: up to four app-published Android shortcuts (when available), favourite toggle, Android App info and system uninstall request; shortcut access depends on WENOVA being the active launcher |
+| App details/actions | P1 | Implemented (initial) | Flow/Minimal long-press menu: app-published Android shortcuts, favourite toggle, App info and uninstall. Retro long-press contextual dialog: open, favourite toggle and assign keypad digit 1–9 |
 | Package-change refresh | P0 | Implemented (initial) | Package add/remove/replace/change receiver while Home screen is active |
 
 ## 2. Four presentation modes
