@@ -42,8 +42,8 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 
 - [x] Minimal mode (initial favourites-focused surface).
 - [x] Flow mode (initial app list/grid and search).
-- [ ] Retro keypad mode.
-- [ ] T9 search.
+- [x] Retro keypad mode (initial keypad and app results).
+- [x] T9 search (offline label-prefix matching; refinement and device validation remain).
 - [ ] Smart dashboard shell.
 - [x] Mode switching without losing shared favourites.
 
@@ -91,5 +91,5 @@ A feature is complete only when:
 1. Verify the latest main-branch CI build and download/install the debug APK.
 2. Validate Home selection, package broadcasts and grid/list persistence on a physical device.
 3. Improve Minimal layout and add drag-to-reorder favourites.
-4. Implement Retro/T9 using the shared app catalogue.
+4. Refine Retro/T9 visual design, ranking and device behavior using the shared app catalogue.
 5. Design and implement Smart as optional, permission-transparent cards.

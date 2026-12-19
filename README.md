@@ -28,9 +28,10 @@ The current Android app includes:
 - Native Android HOME activity and regular app-launcher entry.
 - Launchable-app discovery through PackageManager, using the declared launcher-activity query.
 - App icon and label display, plus app launching.
-- Initial Minimal and Flow surfaces.
+- Initial Minimal and Flow surfaces, plus an experimental Retro keypad mode.
 - Adaptive app grid and vertical list views.
 - Local search by app label and package name.
+- Experimental Retro mode with an offline T9 keypad for app-label prefix matching.
 - A–Z rail that jumps to the first matching app initial.
 - Long-press actions to toggle favourites, open Android App info, or request uninstall through Android.
 - Persistent favourites, mode selection and grid/list preference using Preferences DataStore.
@@ -41,7 +42,7 @@ The app catalogue is refreshed on launcher screen entry and after supported pack
 
 ## Not implemented yet
 
-- Retro keypad mode and T9 search.
+- Advanced Retro visual themes, ranking, haptics and physical-keyboard support.
 - Smart dashboard and information cards.
 - Android widget hosting and media-session controls.
 - Gesture customization, icon packs and drag-to-reorder favourites.

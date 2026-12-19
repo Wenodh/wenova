@@ -58,6 +58,7 @@ fun HomeScreen() {
     val scope = rememberCoroutineScope()
     var apps by remember { mutableStateOf<List<InstalledApp>>(emptyList()) }
     var query by rememberSaveable { mutableStateOf("") }
+    var t9Query by rememberSaveable { mutableStateOf("") }
     var showAllApps by rememberSaveable { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
 
@@ -88,8 +89,10 @@ fun HomeScreen() {
     }
 
     val filteredApps = remember(apps, query) { apps.filter { it.matches(query) } }
+    val t9Apps = remember(apps, t9Query) { T9Engine.filter(apps, t9Query) }
     val favoriteApps = remember(apps, favorites) { apps.filter { it.packageName in favorites } }
     val visibleApps = when {
+        mode == LauncherMode.RETRO -> t9Apps
         query.isNotBlank() -> filteredApps
         mode == LauncherMode.FLOW || showAllApps -> filteredApps
         else -> favoriteApps
@@ -140,24 +143,41 @@ fun HomeScreen() {
             Column(Modifier.weight(1f)) {
                 Text("WENOVA", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text(
-                    if (mode == LauncherMode.FLOW) "Find it. Open it. Move on." else "Your space. Your pace.",
+                    when (mode) { LauncherMode.FLOW -> "Find it. Open it. Move on."; LauncherMode.MINIMAL -> "Your space. Your pace."; LauncherMode.RETRO -> "Dial in. Find fast." },
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
                 )
             }
             TextButton(onClick = {
-                scope.launch {
-                    preferences.setMode(if (mode == LauncherMode.FLOW) LauncherMode.MINIMAL else LauncherMode.FLOW)
+                val nextMode = when (mode) {
+                    LauncherMode.FLOW -> LauncherMode.MINIMAL
+                    LauncherMode.MINIMAL -> LauncherMode.RETRO
+                    LauncherMode.RETRO -> LauncherMode.FLOW
                 }
+                scope.launch { preferences.setMode(nextMode) }
                 showAllApps = false
-            }) { Text(if (mode == LauncherMode.FLOW) "MINIMAL" else "FLOW") }
+                query = ""
+                t9Query = ""
+            }) { Text(when (mode) { LauncherMode.FLOW -> "MINIMAL"; LauncherMode.MINIMAL -> "RETRO"; LauncherMode.RETRO -> "FLOW" }) }
         }
         Spacer(Modifier.height(20.dp))
-        OutlinedTextField(
+        if (mode != LauncherMode.RETRO) OutlinedTextField(
             value = query, onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(), singleLine = true,
             shape = RoundedCornerShape(18.dp), placeholder = { Text("Search apps") },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "Search apps") }
         )
+
+        if (mode == LauncherMode.RETRO) {
+            Spacer(Modifier.height(14.dp))
+            Text("RETRO SEARCH", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Text(if (t9Query.isEmpty()) "Tap the keypad to find an app" else "T9 · $t9Query", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
+            Spacer(Modifier.height(8.dp))
+            T9Keypad(
+                onDigit = { digit -> if (t9Query.length < 16) t9Query += digit },
+                onBackspace = { if (t9Query.isNotEmpty()) t9Query = t9Query.dropLast(1) },
+                onClear = { t9Query = "" }
+            )
+        }
 
         if (mode == LauncherMode.MINIMAL && query.isBlank()) {
             Spacer(Modifier.height(24.dp))
@@ -189,7 +209,7 @@ fun HomeScreen() {
             Spacer(Modifier.weight(1f))
         } else if (visibleApps.isEmpty()) {
             Text(
-                if (query.isNotBlank()) "No apps match “" + query + "”." else "No launchable apps found.",
+                if (mode == LauncherMode.RETRO && t9Query.isNotEmpty()) "No apps match this T9 sequence." else if (query.isNotBlank()) "No apps match “" + query + "”." else "No launchable apps found.",
                 Modifier.padding(top = 20.dp),
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
             )
@@ -198,7 +218,7 @@ fun HomeScreen() {
             Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (query.isBlank()) "ALL APPS  ·  " + visibleApps.size else "RESULTS  ·  " + visibleApps.size,
+                    if (mode == LauncherMode.RETRO) "MATCHING APPS  ·  " + visibleApps.size else if (query.isBlank()) "ALL APPS  ·  " + visibleApps.size else "RESULTS  ·  " + visibleApps.size,
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
