@@ -103,7 +103,8 @@ Package changes are observed while the Home screen is active and trigger a catal
 | Smart dashboard card visibility/order | Preferences DataStore — implemented for initial cards |
 | Profiles | DataStore initially — planned |
 | Cached app metadata | In-memory catalogue — current approach |
-| Dashboard history | Avoid unless a user-facing feature requires it |\n| Focus session state | DataStore — implemented; selected duration, remaining time and end timestamp |
+| Dashboard history | Avoid unless a user-facing feature requires it |
+| Focus session state | DataStore — implemented; selected duration, remaining time and end timestamp |
 
 ## UI state flow
 
