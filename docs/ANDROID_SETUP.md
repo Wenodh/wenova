@@ -45,7 +45,7 @@ The exact settings screen can vary by Android version and device manufacturer.
 - Preferences DataStore persistence for favourites, mode, grid/list choice, Minimal icon size/spacing/labels and swipe gesture toggles, plus Smart dashboard card visibility/order, local reminders, offline focus sessions and the optional city-based weather card.
 - Package-added, package-removed, package-replaced and package-changed refresh handling while the Home screen is active.
 - JVM unit tests and a GitHub Actions debug APK build workflow.
-- Initial large-text support: long settings dialogs scroll, app-grid labels can expand to three lines, the A–Z rail uses larger touch targets with spoken labels, and focus presets can scroll horizontally.
+- Initial large-text support: long settings dialogs scroll, app-grid labels wrap without a fixed line limit, the A–Z rail uses larger touch targets with spoken labels, and focus presets can scroll horizontally.
 
 ## Build and CI
 
