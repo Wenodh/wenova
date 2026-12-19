@@ -758,10 +758,18 @@ private fun SmartDashboard(
                 calendarPermissionGranted = ContextCompat.checkSelfPermission(
                     context, Manifest.permission.READ_CALENDAR
                 ) == PackageManager.PERMISSION_GRANTED
+                notificationsAllowed = Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(
+                    context, Manifest.permission.POST_NOTIFICATIONS
+                ) == PackageManager.PERMISSION_GRANTED
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(reminders, notificationsAllowed) {
+        if (notificationsAllowed) reminders.filterNot(LocalReminder::completed)
+            .filter { it.dueAtMillis > System.currentTimeMillis() }
+            .forEach { ReminderNotifications.schedule(context, it) }
     }
     LaunchedEffect("calendar" in cards, calendarPermissionGranted) {
         if ("calendar" in cards && calendarPermissionGranted) {
@@ -937,15 +945,20 @@ private fun SmartDashboard(
         },
         confirmButton = {
             TextButton(enabled = reminderTitle.isNotBlank(), onClick = {
-                val reminder = editingReminder?.copy(title = reminderTitle.trim(), dueAtMillis = System.currentTimeMillis() + reminderDelayMinutes * 60_000L)\n                    ?: LocalReminder(title = reminderTitle.trim(), dueAtMillis = System.currentTimeMillis() + reminderDelayMinutes * 60_000L)
+                val reminder = editingReminder?.copy(title = reminderTitle.trim(), dueAtMillis = System.currentTimeMillis() + reminderDelayMinutes * 60_000L)
+                    ?: LocalReminder(title = reminderTitle.trim(), dueAtMillis = System.currentTimeMillis() + reminderDelayMinutes * 60_000L)
                 showReminderDialog = false
                 reminderTitle = ""
                 if (Build.VERSION.SDK_INT >= 33 && !notificationsAllowed) {
                     pendingReminder = reminder
                     notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 } else {
-                    onRemindersChanged((reminders + reminder).sortedBy(LocalReminder::dueAtMillis))
+                    val updated = if (editingReminder == null) reminders + reminder
+                        else reminders.map { if (it.id == editingReminder?.id) reminder else it }
+                    onRemindersChanged(updated.sortedBy(LocalReminder::dueAtMillis))
+                    ReminderNotifications.cancel(context, reminder.id)
                     ReminderNotifications.schedule(context, reminder)
+                    editingReminder = null
                 }
             }) { Text("Save reminder") }
         },
@@ -957,6 +970,7 @@ private fun SmartDashboard(
 private fun ReminderDashboardCard(
     reminders: List<LocalReminder>,
     onAdd: () -> Unit,
+    onEdit: (LocalReminder) -> Unit,
     onComplete: (LocalReminder) -> Unit,
     onDelete: (LocalReminder) -> Unit
 ) {
@@ -979,7 +993,8 @@ private fun ReminderDashboardCard(
                         Text(java.time.Instant.ofEpochMilli(reminder.dueAtMillis).atZone(java.time.ZoneId.systemDefault()).format(formatter),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
                     }
-                    TextButton(onClick = { onEdit(reminder) }) { Text("Edit") }\n                    TextButton(onClick = { onDelete(reminder) }) { Text("Delete") }
+                    TextButton(onClick = { onEdit(reminder) }) { Text("Edit") }
+                    TextButton(onClick = { onDelete(reminder) }) { Text("Delete") }
                 }
             }
             val completed = reminders.count(LocalReminder::completed)
