@@ -21,9 +21,9 @@ This document defines the intended design language. It is not a claim that every
 
 | Mode | Layout concept | Visual character | Implementation |
 |---|---|---|---|
-| Minimal | Favourites-focused home surface | Quiet, high contrast, low density | Initial functional surface and mode identity strip |
-| Flow | Searchable app grid or vertical list | Quiet editorial hierarchy, soft icon tiles, clear search and compact controls | Initial visual polish and mode identity strip implemented; deeper refinement in progress |
-| Retro | T9 terminal with LCD readout and keypad | Monochrome phosphor green, monospaced, tactile | Initial visual redesign and mode identity strip implemented; physical keyboard and offline T9 preserved |
+| Minimal | Favourites-focused home surface | Quiet, high contrast, low density | Initial favourites-focused surface |
+| Flow | Searchable app grid or vertical list | Quiet editorial hierarchy, soft icon tiles, clear search and compact controls | Initial visual polish; deeper refinement in progress |
+| Retro | T9 terminal with LCD readout and keypad | Monochrome phosphor green, monospaced, tactile | Initial visual redesign; live results and explicit launch action accompany offline T9 |
 | Smart | Time-led greeting, prominent clock/date, device-power summary and configurable supporting cards | Calm daily overview with clear hierarchy and compact status | First visual redesign implemented; card visibility, order and reset remain intact |
 
 ## Concept visuals
@@ -44,7 +44,7 @@ The first Flow polish pass establishes a clearer WENOVA identity without changin
 - Flow app icons sit in restrained tonal tiles inside softly surfaced, rounded app cells, separating icon artwork from the wallpaper and giving the grid a clearer editorial rhythm. Minimal keeps its quieter favourites-first treatment, with slightly clearer tile contrast, restrained elevation and accessible launch semantics.
 - Dark and light brand palettes use neutral surfaces with a restrained lime accent. Follow device continues to use Material You on supported Android versions.
 
-A compact mode identity strip now reinforces the selected experience with a distinct accent, a short purpose statement and a consistent position indicator. It is deliberately shared in structure while keeping each mode's personality clear. The shared foundation is now paired with a first Minimal redesign: a spacious favourites grid, a helpful empty state, an explicit app-library action and gesture guidance. Retro has a dedicated dark terminal shell, LCD-style input display and high-contrast keypad. Smart now uses a time-led greeting, a prominent clock/date hero, a battery percentage and level bar, and clearer empty-dashboard guidance while retaining configurable card order. Concept illustrations remain concepts, not screenshots.
+The home surface now prioritizes the task of each mode rather than explaining the mode back to the user. The shared header contains the WENOVA wordmark and one Settings entry. Mode selection, appearance, profiles, widgets, media controls and backup are available inside Settings instead of occupying permanent home-screen controls. Minimal keeps a spacious favourites grid and app-library action; Flow prioritizes search and the app catalogue; Retro pairs its LCD readout and keypad with live T9 matches and a prominent OPEN action; Smart retains its configurable daily-information cards. Concept illustrations remain concepts, not screenshots.
 
 ## Motion principles
 
@@ -93,7 +93,7 @@ Currently present in the initial UI:
 - Soft-surface app search with an explicit clear action.
 - Tonal Flow app-icon tiles and refined neutral brand surfaces.
 - Minimal favourites tiles, pinned-count context, an empty-state invitation and a full-width app-library action.
-- Retro terminal shell with an LCD input display, offline indicator, monospaced keypad labels, dedicated action keys and subtle keypad haptics.
+- Retro terminal shell with an LCD input display, monospaced keypad labels, live T9 results, a prominent OPEN action and subtle keypad haptics.
 - Smart dashboard greeting, date context, time hero, battery level bar, gently elevated primary information cards and animated content resizing.
 - App icon and label.
 - Favourite chip and toggle.
@@ -102,7 +102,7 @@ Currently present in the initial UI:
 - Search field.
 - Alphabet rail.
 - App action menu.
-- Minimal/Flow mode switch.
+- Settings dialog with mode selection and secondary launcher tools.
 - Global Appearance control for Follow device, Light and Dark.
 
 Planned:
