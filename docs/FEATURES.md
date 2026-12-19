@@ -47,7 +47,7 @@ This document describes intended behavior and marks what is implemented today. A
 
 ### Retro — feature-phone shell (first implementation phase)
 
-- Persistent upper display and fixed lower control deck replace the old stacked search panel/app catalogue.
+- Persistent upper display and fixed lower control deck replace the old stacked search panel/app catalogue. Retro uses an edge-to-edge full-width layout instead of the shared 840dp centered container, hides the Android status bar while active, and preserves the bottom navigation/gesture inset; other modes retain their normal system bars.
 - Fixed lower soft keys: MENU / OK / BACK; contextual hints appear in the upper display.
 - Main Menu opens All Apps, Favourites, Recent Apps, Search and Settings.
 - Home shows a clock and a compact favourites list; All Apps, Favourites, Recent Apps and T9 results render in the upper display.
