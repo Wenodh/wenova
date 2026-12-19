@@ -9,6 +9,8 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -16,6 +18,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowCompat
 import com.wenodh.wenova.data.ThemeMode
 import com.wenodh.wenova.data.ThemeStyle
+
+internal val LocalWenovaThemeStyle = compositionLocalOf { ThemeStyle.CLASSIC }
 
 private val ClassicDark = darkColorScheme(
     primary = Color(0xFFA8EE65), onPrimary = Color(0xFF172018),
@@ -126,5 +130,7 @@ fun WenovaTheme(
         }
     }
 
-    MaterialTheme(colorScheme = colorScheme, content = content)
+    CompositionLocalProvider(LocalWenovaThemeStyle provides themeStyle) {
+        MaterialTheme(colorScheme = colorScheme, content = content)
+    }
 }
