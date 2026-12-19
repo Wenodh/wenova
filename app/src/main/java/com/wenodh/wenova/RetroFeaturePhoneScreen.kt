@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.provider.ContactsContract
+import android.widget.Toast
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -108,12 +109,22 @@ fun RetroFeaturePhoneScreen(
         }
     }
     fun openSystemDialer() {
-        if (dialerNumber.isNotBlank()) runCatching {
+        if (dialerNumber.isBlank()) {
+            Toast.makeText(context, "Enter a phone number first", Toast.LENGTH_SHORT).show()
+            return
+        }
+        runCatching {
             context.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", dialerNumber, null)))
+        }.onFailure {
+            Toast.makeText(context, "No phone dialler is available", Toast.LENGTH_SHORT).show()
         }
     }
     fun openContacts() {
-        runCatching { contactPicker.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI)) }
+        runCatching {
+            contactPicker.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI))
+        }.onFailure {
+            Toast.makeText(context, "No contacts app is available", Toast.LENGTH_SHORT).show()
+        }
     }
     LaunchedEffect(Unit) {
         keypadFocusRequester.requestFocus()
