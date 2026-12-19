@@ -388,7 +388,64 @@ fun HomeScreen() {
                 }
             }
         }
-        Spacer(Modifier.height(22.dp))
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
+                    Modifier.size(9.dp).clip(CircleShape).background(
+                        when (mode) {
+                            LauncherMode.MINIMAL -> Color(0xFF8DBD72)
+                            LauncherMode.FLOW -> Color(0xFF78A8E8)
+                            LauncherMode.RETRO -> Color(0xFFB7D68B)
+                            LauncherMode.SMART -> Color(0xFFE0B56D)
+                        }
+                    )
+                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Text(
+                        when (mode) {
+                            LauncherMode.MINIMAL -> "MINIMAL / FOCUS"
+                            LauncherMode.FLOW -> "FLOW / DISCOVER"
+                            LauncherMode.RETRO -> "RETRO / T9 TERMINAL"
+                            LauncherMode.SMART -> "SMART / DAILY BRIEF"
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.8.sp
+                    )
+                    Text(
+                        when (mode) {
+                            LauncherMode.MINIMAL -> "Your essentials, without the noise."
+                            LauncherMode.FLOW -> "Every app, one smooth search away."
+                            LauncherMode.RETRO -> "A tactile way to find what you need."
+                            LauncherMode.SMART -> "Useful information, at a glance."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Text(
+                    "01 / 04".let {
+                        when (mode) {
+                            LauncherMode.MINIMAL -> "01 / 04"
+                            LauncherMode.FLOW -> "02 / 04"
+                            LauncherMode.RETRO -> "03 / 04"
+                            LauncherMode.SMART -> "04 / 04"
+                        }
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        Spacer(Modifier.height(18.dp))
         if (mode == LauncherMode.FLOW || mode == LauncherMode.MINIMAL) {
             Surface(
                 modifier = Modifier.fillMaxWidth().height(58.dp),
