@@ -26,11 +26,11 @@ This roadmap is a sequence of outcomes, not calendar promises. Priorities may ch
 
 ## Milestone 2 — Search and core navigation (P1)
 
-- [x] App-label search.
+- [x] App-label and package-name search.
 - [x] Flow vertical app list.
-- [ ] App drawer grid.
-- [ ] Alphabetical navigation.
-- [ ] Long-press app actions.
+- [x] App drawer grid.
+- [x] Alphabetical navigation.
+- [x] Long-press app actions (favourites, app info, uninstall request).
 - [ ] Gesture configuration.
 - [ ] Accessibility and large-font pass.
 
@@ -39,7 +39,7 @@ This roadmap is a sequence of outcomes, not calendar promises. Priorities may ch
 ## Milestone 3 — Four modes
 
 - [x] Minimal mode (initial surface).
-- [x] Flow mode (initial vertical list).
+- [x] Flow mode (initial vertical list and grid).
 - [ ] Retro keypad mode.
 - [ ] T9 search.
 - [ ] Smart dashboard shell.
@@ -84,6 +84,5 @@ A feature is complete only when:
 
 1. Validate the launcher on a physical device and test HOME selection/navigation.
 2. Handle package install, removal and update broadcasts.
-3. Add app drawer grid, alphabetical index and long-press app actions.
-4. Improve Minimal layout and add drag-to-reorder favourites.
-5. Implement Retro/T9 and Smart as shared-data presentation modes.
+3. Improve Minimal layout and add drag-to-reorder favourites.
+4. Implement Retro/T9 and Smart as shared-data presentation modes.

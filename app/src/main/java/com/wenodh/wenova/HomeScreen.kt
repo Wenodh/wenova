@@ -2,15 +2,27 @@ package com.wenodh.wenova
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -43,6 +55,7 @@ fun HomeScreen() {
     var apps by remember { mutableStateOf<List<InstalledApp>>(emptyList()) }
     var query by rememberSaveable { mutableStateOf("") }
     var showAllApps by rememberSaveable { mutableStateOf(false) }
+    var gridView by rememberSaveable { mutableStateOf(true) }
     var loading by remember { mutableStateOf(true) }
 
     suspend fun refreshApps() {
@@ -59,6 +72,13 @@ fun HomeScreen() {
         mode == LauncherMode.FLOW || showAllApps -> filteredApps
         else -> favoriteApps
     }
+    val letters = remember(visibleApps, query) {
+        if (visibleApps.size < 2) emptyList()
+        else visibleApps.mapNotNull { it.label.firstOrNull()?.uppercaseChar() }
+            .filter { it in 'A'..'Z' }.distinct().sorted()
+    }
+    val gridState = rememberLazyGridState()
+    val listState = rememberLazyListState()
 
     fun launchApp(app: InstalledApp) {
         try {
@@ -71,10 +91,27 @@ fun HomeScreen() {
         }
     }
 
+    fun openAppInfo(app: InstalledApp) {
+        runCatching {
+            context.startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", app.packageName, null))
+            )
+        }.onFailure {
+            Toast.makeText(context, "App details are unavailable", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    fun requestUninstall(app: InstalledApp) {
+        runCatching {
+            context.startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:" + app.packageName)))
+        }.onFailure {
+            Toast.makeText(context, "Uninstall is unavailable for this app", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     Column(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
-            .windowInsetsPadding(WindowInsets.safeDrawing)
-            .padding(horizontal = 20.dp)
+            .windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 20.dp)
     ) {
         Spacer(Modifier.height(28.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -105,8 +142,10 @@ fun HomeScreen() {
             Text("FAVOURITES", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(10.dp))
             if (favoriteApps.isEmpty()) {
-                Text("Your favourites will appear here. Tap the star beside an app below.",
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
+                Text(
+                    "Your favourites will appear here. Long-press an app in All apps to pin it.",
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
+                )
             } else {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(favoriteApps, key = InstalledApp::packageName) { app ->
@@ -118,40 +157,103 @@ fun HomeScreen() {
             TextButton(onClick = { showAllApps = !showAllApps }) {
                 Text(if (showAllApps) "Hide app list" else "All apps")
             }
-        } else {
-            Spacer(Modifier.height(20.dp))
-            Text(if (query.isBlank()) "ALL APPS" else "SEARCH RESULTS",
-                style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
 
         if (loading) {
             Text("Loading apps…", Modifier.padding(top = 20.dp))
         } else if (mode == LauncherMode.MINIMAL && query.isBlank() && !showAllApps) {
             Spacer(Modifier.height(4.dp))
-            Text("Pin apps with the star, or open All apps to browse.")
+            Text("Open All apps to browse and manage installed apps.")
+            Spacer(Modifier.weight(1f))
         } else if (visibleApps.isEmpty()) {
-            Text(if (query.isNotBlank()) "No apps match “$query”." else "No launchable apps found.",
-                Modifier.padding(top = 20.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
+            Text(
+                if (query.isNotBlank()) "No apps match “" + query + "”." else "No launchable apps found.",
+                Modifier.padding(top = 20.dp),
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
+            )
+            Spacer(Modifier.weight(1f))
         } else {
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                items(visibleApps, key = InstalledApp::packageName) { app ->
-                    AppRow(
-                        app = app,
-                        isFavorite = app.packageName in favorites,
-                        onClick = { launchApp(app) },
-                        onFavoriteClick = {
-                            scope.launch { preferences.toggleFavorite(app.packageName, favorites) }
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    if (query.isBlank()) "ALL APPS  ·  " + visibleApps.size else "RESULTS  ·  " + visibleApps.size,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                TextButton(onClick = { gridView = !gridView }) {
+                    Text(if (gridView) "LIST VIEW" else "GRID VIEW")
+                }
+            }
+            if (gridView) {
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.Top) {
+                    LazyVerticalGrid(
+                        columns = GridCells.Adaptive(minSize = 76.dp),
+                        state = gridState,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(visibleApps, key = InstalledApp::packageName) { app ->
+                            AppGridItem(
+                                app = app,
+                                isFavorite = app.packageName in favorites,
+                                onClick = { launchApp(app) },
+                                onFavoriteClick = {
+                                    scope.launch { preferences.toggleFavorite(app.packageName, favorites) }
+                                },
+                                onAppInfo = { openAppInfo(app) },
+                                onUninstall = { requestUninstall(app) }
+                            )
                         }
-                    )
+                    }
+                    if (letters.isNotEmpty()) {
+                        AlphabetRail(letters) { letter ->
+                            scope.launch {
+                                val index = visibleApps.indexOfFirst {
+                                    it.label.firstOrNull()?.uppercaseChar() == letter
+                                }
+                                if (index >= 0) gridState.animateScrollToItem(index)
+                            }
+                        }
+                    }
+                }
+            } else {
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.Top) {
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        items(visibleApps, key = InstalledApp::packageName) { app ->
+                            AppRow(
+                                app = app,
+                                isFavorite = app.packageName in favorites,
+                                onClick = { launchApp(app) },
+                                onFavoriteClick = {
+                                    scope.launch { preferences.toggleFavorite(app.packageName, favorites) }
+                                },
+                                onAppInfo = { openAppInfo(app) },
+                                onUninstall = { requestUninstall(app) }
+                            )
+                        }
+                    }
+                    if (letters.isNotEmpty()) {
+                        AlphabetRail(letters) { letter ->
+                            scope.launch {
+                                val index = visibleApps.indexOfFirst {
+                                    it.label.firstOrNull()?.uppercaseChar() == letter
+                                }
+                                if (index >= 0) listState.animateScrollToItem(index)
+                            }
+                        }
+                    }
                 }
             }
         }
 
-        Spacer(Modifier.height(8.dp))
         Button(onClick = {
             runCatching { context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }
                 .onFailure {
@@ -165,53 +267,167 @@ fun HomeScreen() {
 }
 
 @Composable
-private fun AppRow(app: InstalledApp, isFavorite: Boolean, onClick: () -> Unit, onFavoriteClick: () -> Unit) {
-    val context = LocalContext.current
-    val icon = remember(app.packageName) {
-        runCatching {
-            context.packageManager.getApplicationIcon(app.packageName).toBitmap(96, 96).asImageBitmap()
-        }.getOrNull()
-    }
-    Card(
-        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+private fun AlphabetRail(letters: List<Char>, onLetterClick: (Char) -> Unit) {
+    Column(
+        modifier = Modifier.width(24.dp).fillMaxHeight().verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)
-                .padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (icon != null) Image(icon, contentDescription = null,
-                modifier = Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)))
-            else Surface(Modifier.size(40.dp), shape = CircleShape,
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)) {}
-            Text(app.label, Modifier.weight(1f).padding(horizontal = 14.dp),
-                style = MaterialTheme.typography.bodyLarge)
-            IconButton(onClick = onFavoriteClick) {
-                Icon(
-                    if (isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
-                    contentDescription = if (isFavorite) "Remove ${app.label} from favourites" else "Add ${app.label} to favourites",
-                    tint = if (isFavorite) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
-                )
-            }
+        letters.forEach { letter ->
+            Text(
+                text = letter.toString(),
+                modifier = Modifier.clickable { onLetterClick(letter) }.padding(vertical = 2.dp),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
         }
     }
+}
+
+@Composable
+@OptIn(ExperimentalFoundationApi::class)
+private fun AppRow(
+    app: InstalledApp,
+    isFavorite: Boolean,
+    onClick: () -> Unit,
+    onFavoriteClick: () -> Unit,
+    onAppInfo: () -> Unit,
+    onUninstall: () -> Unit
+) {
+    val context = LocalContext.current
+    val icon = remember(app.packageName) {
+        runCatching { context.packageManager.getApplicationIcon(app.packageName).toBitmap(96, 96).asImageBitmap() }.getOrNull()
+    }
+    var menuExpanded by remember { mutableStateOf(false) }
+    Box {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .combinedClickable(onClick = onClick, onLongClick = { menuExpanded = true })
+                    .padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                AppIcon(icon, app.label, Modifier.size(40.dp))
+                Text(app.label, Modifier.weight(1f).padding(horizontal = 14.dp), style = MaterialTheme.typography.bodyLarge)
+                IconButton(onClick = onFavoriteClick) {
+                    FavoriteIcon(isFavorite, app.label)
+                }
+            }
+        }
+        AppActionsMenu(
+            app = app, isFavorite = isFavorite, expanded = menuExpanded,
+            onDismiss = { menuExpanded = false },
+            onFavorite = { menuExpanded = false; onFavoriteClick() },
+            onInfo = { menuExpanded = false; onAppInfo() },
+            onUninstall = { menuExpanded = false; onUninstall() }
+        )
+    }
+}
+
+@Composable
+@OptIn(ExperimentalFoundationApi::class)
+private fun AppGridItem(
+    app: InstalledApp,
+    isFavorite: Boolean,
+    onClick: () -> Unit,
+    onFavoriteClick: () -> Unit,
+    onAppInfo: () -> Unit,
+    onUninstall: () -> Unit
+) {
+    val context = LocalContext.current
+    val icon = remember(app.packageName) {
+        runCatching { context.packageManager.getApplicationIcon(app.packageName).toBitmap(96, 96).asImageBitmap() }.getOrNull()
+    }
+    var menuExpanded by remember { mutableStateOf(false) }
+    Box {
+        Column(
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                .combinedClickable(onClick = onClick, onLongClick = { menuExpanded = true })
+                .padding(horizontal = 4.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(contentAlignment = Alignment.TopEnd) {
+                AppIcon(icon, app.label, Modifier.size(52.dp))
+                if (isFavorite) {
+                    Icon(Icons.Filled.Star, contentDescription = "Favourite",
+                        modifier = Modifier.size(15.dp), tint = MaterialTheme.colorScheme.primary)
+                }
+            }
+            Text(
+                app.label,
+                modifier = Modifier.padding(top = 6.dp),
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 2,
+                minLines = 2
+            )
+        }
+        AppActionsMenu(
+            app = app, isFavorite = isFavorite, expanded = menuExpanded,
+            onDismiss = { menuExpanded = false },
+            onFavorite = { menuExpanded = false; onFavoriteClick() },
+            onInfo = { menuExpanded = false; onAppInfo() },
+            onUninstall = { menuExpanded = false; onUninstall() }
+        )
+    }
+}
+
+@Composable
+private fun AppActionsMenu(
+    app: InstalledApp,
+    isFavorite: Boolean,
+    expanded: Boolean,
+    onDismiss: () -> Unit,
+    onFavorite: () -> Unit,
+    onInfo: () -> Unit,
+    onUninstall: () -> Unit
+) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        DropdownMenuItem(
+            text = { Text(if (isFavorite) "Remove from favourites" else "Add to favourites") },
+            onClick = onFavorite,
+            leadingIcon = { Icon(Icons.Filled.Star, contentDescription = null) }
+        )
+        DropdownMenuItem(text = { Text("App info") }, onClick = onInfo)
+        DropdownMenuItem(text = { Text("Uninstall") }, onClick = onUninstall)
+    }
+}
+
+@Composable
+private fun AppIcon(icon: androidx.compose.ui.graphics.ImageBitmap?, label: String, modifier: Modifier = Modifier) {
+    if (icon != null) {
+        Image(icon, contentDescription = label, modifier = modifier.clip(RoundedCornerShape(12.dp)))
+    } else {
+        Surface(modifier = modifier, shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)) {}
+    }
+}
+
+@Composable
+private fun FavoriteIcon(isFavorite: Boolean, label: String) {
+    Icon(
+        if (isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
+        contentDescription = if (isFavorite) "Remove " + label + " from favourites" else "Add " + label + " to favourites",
+        tint = if (isFavorite) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
+    )
 }
 
 @Composable
 private fun FavoriteChip(app: InstalledApp, onClick: () -> Unit) {
     val context = LocalContext.current
     val icon = remember(app.packageName) {
-        runCatching {
-            context.packageManager.getApplicationIcon(app.packageName).toBitmap(96, 96).asImageBitmap()
-        }.getOrNull()
+        runCatching { context.packageManager.getApplicationIcon(app.packageName).toBitmap(96, 96).asImageBitmap() }.getOrNull()
     }
-    Card(modifier = Modifier.clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally) {
-            if (icon != null) Image(icon, contentDescription = null, Modifier.size(42.dp))
+    Card(
+        modifier = Modifier.clickable(onClick = onClick),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            AppIcon(icon, app.label, Modifier.size(42.dp))
             Text(app.label, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.labelMedium)
         }
     }
