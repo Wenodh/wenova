@@ -60,7 +60,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [ ] Media-session controls.
 - [x] Optional read-only calendar card for upcoming on-device events (runtime permission requested only when enabled).
 - [x] Local reminders card with create, edit, complete and delete; DataStore persistence and optional notifications.
-- [ ] Weather provider evaluation (optional, offline-aware).
+- [x] Optional Smart weather card using Open-Meteo, manual city entry and no location permission; disabled by default.
 - [x] Battery information card (live status while dashboard is visible).
 - [ ] Profiles and backup/restore.
 
@@ -100,3 +100,4 @@ A feature is complete only when:
 4. Validate refined Retro mode on physical devices, including external keyboards, keypad focus and accessibility.
 5. Validate local reminder notification delivery, permission denial and reboot behavior on physical devices.
 6. Validate focus timer persistence and countdown accuracy across app backgrounding, process recreation and device time changes.
+7. Validate optional weather card with no network, invalid city, refresh and city changes.

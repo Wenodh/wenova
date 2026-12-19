@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
@@ -87,6 +88,7 @@ fun HomeScreen() {
     val dashboardCards by preferences.dashboardCards.collectAsState(initial = DEFAULT_DASHBOARD_CARDS)
     val reminders by preferences.reminders.collectAsState(initial = emptyList())
     val focusSession by preferences.focusSession.collectAsState(initial = FocusSession())
+    val weatherCity by preferences.weatherCity.collectAsState(initial = "")
     val minimalIconSize by preferences.minimalIconSize.collectAsState(initial = 56)
     val minimalCompact by preferences.minimalCompact.collectAsState(initial = false)
     val minimalShowLabels by preferences.minimalShowLabels.collectAsState(initial = true)
@@ -296,7 +298,7 @@ fun HomeScreen() {
         }
 
         if (mode == LauncherMode.SMART) {
-            SmartDashboard(favoriteApps = favoriteApps, cards = dashboardCards, onCardsChanged = { cards -> scope.launch { preferences.setDashboardCards(cards) } }, reminders = reminders, onRemindersChanged = { items -> scope.launch { preferences.setReminders(items) } }, focusSession = focusSession, onFocusSessionChanged = { session -> scope.launch { preferences.setFocusSession(session) } }, onLaunch = ::launchApp, modifier = Modifier.weight(1f))
+            SmartDashboard(favoriteApps = favoriteApps, cards = dashboardCards, onCardsChanged = { cards -> scope.launch { preferences.setDashboardCards(cards) } }, reminders = reminders, onRemindersChanged = { items -> scope.launch { preferences.setReminders(items) } }, focusSession = focusSession, onFocusSessionChanged = { session -> scope.launch { preferences.setFocusSession(session) } }, weatherCity = weatherCity, onWeatherCityChanged = { city -> scope.launch { preferences.setWeatherCity(city) } }, onLaunch = ::launchApp, modifier = Modifier.weight(1f))
         } else {
         if (mode == LauncherMode.MINIMAL && query.isBlank()) {
             Spacer(Modifier.height(24.dp))
@@ -719,6 +721,8 @@ private fun SmartDashboard(
     onRemindersChanged: (List<LocalReminder>) -> Unit,
     focusSession: FocusSession,
     onFocusSessionChanged: (FocusSession) -> Unit,
+    weatherCity: String,
+    onWeatherCityChanged: (String) -> Unit,
     onLaunch: (InstalledApp) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -726,6 +730,10 @@ private fun SmartDashboard(
     val lifecycleOwner = LocalLifecycleOwner.current
     var now by remember { mutableStateOf(java.time.LocalDateTime.now()) }
     var focusNowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var weatherSnapshot by remember { mutableStateOf<WeatherSnapshot?>(null) }
+    var weatherLoading by remember { mutableStateOf(false) }
+    var weatherError by remember { mutableStateOf<String?>(null) }
+    var weatherRefresh by remember { mutableIntStateOf(0) }
     var batteryPercent by remember { mutableStateOf<Int?>(null) }
     var charging by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
@@ -786,6 +794,29 @@ private fun SmartDashboard(
                 }
                 delay(minOf(1_000L, remaining))
             }
+        }
+    }
+    LaunchedEffect("weather" in cards, weatherCity, weatherRefresh) {
+        if ("weather" in cards && weatherCity.isNotBlank()) {
+            lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                weatherSnapshot = null
+                while (true) {
+                    weatherLoading = true
+                    weatherError = null
+                    try {
+                        weatherSnapshot = withContext(Dispatchers.IO) { WeatherService.fetch(weatherCity) }
+                    } catch (error: Exception) {
+                        weatherError = error.message ?: "Weather is unavailable right now."
+                    } finally {
+                        weatherLoading = false
+                    }
+                    delay(30 * 60 * 1000L)
+                }
+            }
+        } else {
+            weatherSnapshot = null
+            weatherError = null
+            weatherLoading = false
         }
     }
     LaunchedEffect("calendar" in cards, calendarPermissionGranted) {
@@ -863,6 +894,7 @@ private fun SmartDashboard(
                             color = MaterialTheme.colorScheme.primary)
                     }
                 }
+                "weather" -> WeatherDashboardCard(city = weatherCity, weather = weatherSnapshot, loading = weatherLoading, error = weatherError, onRefresh = { weatherRefresh++ }, onCityChanged = onWeatherCityChanged)
                 "calendar" -> Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -939,7 +971,7 @@ private fun SmartDashboard(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Choose cards and change their order.")
-                listOf("day" to "Date & time", "battery" to "Battery", "favorites" to "Favourite apps", "calendar" to "Calendar (optional)", "reminders" to "Reminders (local)", "focus" to "Focus session (offline)").forEach { (id, label) ->
+                listOf("day" to "Date & time", "battery" to "Battery", "favorites" to "Favourite apps", "calendar" to "Calendar (optional)", "reminders" to "Reminders (local)", "focus" to "Focus session (offline)", "weather" to "Weather (online · manual city)").forEach { (id, label) ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = id in cards, onCheckedChange = { checked ->
                             if (id == "calendar" && checked && !calendarPermissionGranted) {
@@ -1039,6 +1071,62 @@ private fun ReminderDashboardCard(
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f))
         }
     }
+}
+
+@Composable
+private fun WeatherDashboardCard(
+    city: String,
+    weather: WeatherSnapshot?,
+    loading: Boolean,
+    error: String?,
+    onRefresh: () -> Unit,
+    onCityChanged: (String) -> Unit
+) {
+    var editing by remember { mutableStateOf(false) }
+    var cityDraft by remember(city) { mutableStateOf(city) }
+    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("WEATHER", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                TextButton(onClick = { editing = true }) { Text(if (city.isBlank()) "SET CITY" else "CHANGE CITY") }
+                if (city.isNotBlank()) TextButton(onClick = onRefresh, enabled = !loading) { Text("REFRESH") }
+            }
+            when {
+                city.isBlank() -> Text("Choose a city to see current weather. WENOVA does not access your location.")
+                loading && weather == null -> Text("Loading weather…")
+                weather != null -> {
+                    Text(weather.city, style = MaterialTheme.typography.titleSmall)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("${weather.temperatureC}°", style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Light)
+                        Spacer(Modifier.width(14.dp))
+                        Column {
+                            Text(weather.description, style = MaterialTheme.typography.titleMedium)
+                            Text("Feels like ${weather.feelsLikeC}°C", style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
+                        }
+                    }
+                    Text("Humidity ${weather.humidityPercent}%  ·  Wind ${weather.windKph} km/h",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
+                    Text("Updated ${java.text.SimpleDateFormat("h:mm a", java.util.Locale.getDefault()).format(java.util.Date(weather.fetchedAtMillis))}",
+                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f))
+                }
+            }
+            if (error != null) Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            Text("Weather by Open-Meteo · refreshes every 30 minutes · city only, no GPS",
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f))
+        }
+    }
+    if (editing) AlertDialog(
+        onDismissRequest = { editing = false },
+        title = { Text("Weather location") },
+        text = { OutlinedTextField(value = cityDraft, onValueChange = { cityDraft = it },
+            label = { Text("City (e.g. Hyderabad)") }, singleLine = true) },
+        confirmButton = { TextButton(enabled = cityDraft.isNotBlank(), onClick = {
+            onCityChanged(cityDraft.trim()); editing = false; onRefresh()
+        }) { Text("Save") } },
+        dismissButton = { TextButton(onClick = { editing = false }) { Text("Cancel") } }
+    )
 }
 
 @Composable
