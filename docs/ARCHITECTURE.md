@@ -15,7 +15,7 @@ WENOVA is currently a single-module Kotlin Android application using Jetpack Com
 | App launch | PackageManager launch intent from the Home UI |
 | Package changes | BroadcastReceiver registered for the Home screen lifecycle |
 | Preferences | `data/LauncherPreferences` using Preferences DataStore |
-| Persisted values | Favourite package names/order, app sort mode/custom app order, launcher mode, app drawer grid/list choice, Minimal appearance/gesture settings, Smart dashboard card visibility/order |
+| Persisted values | Favourite package names/order, app sort mode/custom app order, launcher mode, app drawer grid/list choice, Minimal appearance/gesture settings, Smart dashboard card visibility/order (including opt-in calendar card) |
 | UI toolkit | Jetpack Compose and Material 3 |
 | Tests | JVM unit tests for app matching, favourites ordering and ranked T9/app sorting |
 | CI | GitHub Actions on pushes to `main`; unit tests, debug APK assembly and artifact upload |
@@ -46,7 +46,7 @@ flowchart TB
   Launch --> Android
 ```
 
-The Smart dashboard currently reads local date/time and Android battery broadcasts directly while visible; future integrations such as widgets, media sessions and calendar/weather cards will add platform adapters only when implemented.
+The Smart dashboard currently reads local date/time and Android battery broadcasts directly while visible; the optional calendar card reads local Calendar Provider events through a small platform data adapter after READ_CALENDAR permission is granted; future integrations such as widgets, media sessions, reminders and weather remain separate optional work.
 
 ## Target logical boundaries
 
@@ -72,7 +72,7 @@ Currently implemented:
 Planned domain concepts:
 - **Favourite:** package identifier plus user-defined ordering, persisted as a compact package-name sequence in Preferences DataStore.
 - **App ordering:** installed package identifiers in a user-defined sequence, with alphabetical fallback for newly installed apps.
-- **DashboardCard:** the initial Smart dashboard uses stable IDs (`day`, `battery`, `favorites`) and persists visible-card order in Preferences DataStore; rendering remains in the Home UI for the MVP.
+- **DashboardCard:** the Smart dashboard uses stable IDs (`day`, `battery`, `favorites`, optional `calendar`) and persists visible-card order in Preferences DataStore; rendering remains in the Home UI for the MVP.
 - **Profile:** named presentation configuration and active mode.
 - **Theme:** color, typography, icon and spacing configuration.
 
