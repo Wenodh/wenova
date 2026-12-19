@@ -71,6 +71,10 @@ This document describes intended behavior and marks what is implemented today. A
 
 | Feature | Priority | Status | Notes |
 |---|---:|---|---|
+| Large text and accessibility foundations | P1 | Implemented (initial) | Uses scalable Material typography; app-grid labels can expand to three lines, the A–Z rail has larger touch targets and spoken labels, and long settings dialogs scroll. Full TalkBack and device validation remains outstanding. |
+
+| Feature | Priority | Status | Notes |
+|---|---:|---|---|
 | Theme engine | P1 | Planned | Light, dark and custom accent palettes |
 | Icon packs | P2 | Planned | Use supported Android icon-pack conventions where feasible |
 | Gesture configuration | P1 | Implemented (initial) | Minimal swipe-up to All apps and swipe-down to focus search; independently configurable and scoped to the collapsed Minimal surface |
