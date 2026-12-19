@@ -447,7 +447,6 @@ private fun FavoriteManagerDialog(
     onDismiss: () -> Unit
 ) {
     val listState = rememberLazyListState()
-    var draggedPackage by remember { mutableStateOf<String?>(null) }
     var dragOffset by remember { mutableStateOf(0f) }
     val latestApps by rememberUpdatedState(apps)
     val latestOnMove by rememberUpdatedState(onMove)
@@ -478,9 +477,9 @@ private fun FavoriteManagerDialog(
                                             .semantics { contentDescription = "Drag to reorder ${app.label}" }
                                             .pointerInput(app.packageName) {
                                                 detectDragGestures(
-                                                    onDragStart = { draggedPackage = app.packageName; dragOffset = 0f },
-                                                    onDragEnd = { draggedPackage = null; dragOffset = 0f },
-                                                    onDragCancel = { draggedPackage = null; dragOffset = 0f },
+                                                    onDragStart = { dragOffset = 0f },
+                                                    onDragEnd = { dragOffset = 0f },
+                                                    onDragCancel = { dragOffset = 0f },
                                                     onDrag = { change, amount ->
                                                         change.consume()
                                                         dragOffset += amount.y
