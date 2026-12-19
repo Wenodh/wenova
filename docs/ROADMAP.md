@@ -50,6 +50,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Minimal mode (initial favourites-focused surface).
 - [x] Flow mode (initial app list/grid and search).
 - [x] Retro keypad mode (initial keypad and app results).
+- [ ] Refine Retro control deck: centred OK navigation order, actionable upper soft-key hints, CALL/END actions and uniform numeric-key sizing.
 - [x] T9 search (offline label-prefix matching; refinement and device validation remain).
 - [x] Smart dashboard shell (time/date, battery and favourite shortcuts).
 - [x] Smart card visibility, ordering and reset controls with DataStore persistence.
