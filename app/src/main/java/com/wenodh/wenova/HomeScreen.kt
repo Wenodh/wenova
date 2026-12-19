@@ -351,7 +351,7 @@ fun HomeScreen() {
     }
 
     fun requestFocusLaunch(appLabel: String, packageName: String, launch: () -> Unit) {
-        if (focusDelayEnabled && packageName in focusDelayPackages) {
+        if (shouldDelayAppLaunch(focusDelayEnabled, focusDelayPackages, packageName)) {
             focusLaunchSequence += 1
             pendingFocusLaunch = PendingFocusLaunch(focusLaunchSequence, appLabel, focusDelaySeconds, launch)
             remainingFocusSeconds = focusDelaySeconds
