@@ -43,10 +43,10 @@ object CalendarEvents {
             .appendPath(endMillis.toString())
             .build()
         val projection = arrayOf(
-            CalendarContract.Instances.TITLE,
+            CalendarContract.Events.TITLE,
             CalendarContract.Instances.BEGIN,
             CalendarContract.Instances.END,
-            CalendarContract.Instances.ALL_DAY,
+            CalendarContract.Events.ALL_DAY,
             CalendarContract.Events.EVENT_LOCATION
         )
         return try {
