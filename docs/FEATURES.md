@@ -18,7 +18,7 @@ This document describes intended behavior and marks what is implemented today. A
 | Favourites | P0 | Implemented (initial) | Add/remove package names; custom order persists locally; accessible move controls in Minimal's Manage dialog |
 | Persist preferences | P0 | Implemented (initial) | Favourites, four modes, app sorting/order, grid/list, Minimal appearance and gesture preferences use DataStore |
 | Handle unavailable apps | P0 | Implemented (initial) | Missing launch intent is handled with user feedback; catalogue refresh is requested on launch failure |
-| Search apps | P1 | Implemented (initial) | Local, case-insensitive app-label and package-name matching |
+| Search apps | P1 | Implemented (initial) | Local, case-insensitive app-label and package-name matching; exact labels, label prefixes, word prefixes, package prefixes and substring matches are ranked by relevance with deterministic ties |
 | App drawer | P1 | Implemented (initial) | Adaptive grid and vertical list |
 | Alphabet index | P1 | Implemented (initial) | Tap A–Z initial to jump to first matching app |
 | App details/actions | P1 | Implemented (initial) | Long-press menu: up to four app-published Android shortcuts (when available), favourite toggle, Android App info and system uninstall request; shortcut access depends on WENOVA being the active launcher |

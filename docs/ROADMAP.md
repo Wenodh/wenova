@@ -26,7 +26,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 
 ## Milestone 2 — Search and core navigation (P1)
 
-- [x] App-label and package-name search.
+- [x] App-label and package-name search with deterministic relevance ranking (exact, prefix, word-prefix, package-prefix, substring).
 - [x] Flow vertical app list.
 - [x] Adaptive app drawer grid.
 - [x] Alphabetical tap-to-jump navigation.
