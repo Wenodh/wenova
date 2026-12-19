@@ -96,7 +96,6 @@ Planned:
 - Mode/profile selector.
 - Typography controls.
 - Android widget container.
-- Android widget container.
 
 ## Motion implementation note
 
