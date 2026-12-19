@@ -53,7 +53,7 @@ object CalendarEvents {
             context.contentResolver.query(
                 uri,
                 projection,
-                "${CalendarContract.Instances.VISIBLE} = 1 AND ${CalendarContract.Instances.END} >= ?",
+                "${CalendarContract.Instances.END} >= ?",
                 arrayOf(nowMillis.toString()),
                 "${CalendarContract.Instances.BEGIN} ASC"
             )?.use { cursor ->
