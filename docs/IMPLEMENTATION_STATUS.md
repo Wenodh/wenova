@@ -10,6 +10,7 @@ This is the consolidated source of truth for what is implemented, what remains c
 - [x] Minimal: LightOS-inspired text-first home, locale-aware clock/date, favourites, app library, search recovery and responsive clock sizing.
 - [x] Retro: feature-phone shell, keypad, T9 search, explicit result selection, menu/navigation, contextual app actions, persistent long-press shortcuts on digits 1–9 and dedicated dialler flow.
 - [x] Retro control-deck refinement: Up / Left / OK / Right / Down order, clickable upper soft-key hints, CALL/END actions, uniform numeric-key height and compact responsive spacing.
+- [x] Retro adaptive layout: edge-to-edge display uses remaining height; All Apps hides the numeric keypad and an accessible header toggle restores it; directional and phone actions remain visible.
 - [x] Dedicated Retro dialler: independent number entry, keypad editing, Android contact-picker handoff and ACTION_DIAL launch with user confirmation; no broad contacts, direct-call or call-log permission.
 - [x] Retro immersive layout: full available width, no shared launcher max-width/side padding, status bar hidden only in Retro, navigation/gesture inset preserved, and system bars restored when leaving Retro.
 - [x] Smart: configurable dashboard cards, battery, calendar (opt-in), reminders, focus timer and optional manually configured weather.
