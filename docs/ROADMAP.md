@@ -99,4 +99,5 @@ A feature is complete only when:
 3. Validate custom app sorting and ordering persistence after package install/uninstall and process recreation.
 4. Validate refined Retro mode on physical devices, including external keyboards, keypad focus and accessibility.
 5. Validate local reminder notification delivery, permission denial and reboot behavior on physical devices.
-6. Validate focus timer persistence and countdown accuracy across app backgrounding, process recreation and device time changes.\n7. Validate optional weather card with no network, invalid city, refresh and city changes.
+6. Validate focus timer persistence and countdown accuracy across app backgrounding, process recreation and device time changes.
+7. Validate optional weather card with no network, invalid city, refresh and city changes.
