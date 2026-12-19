@@ -77,7 +77,7 @@ class LauncherPreferences(private val context: Context) {
             .put("activeProfile", prefs[ActiveProfileKey].orEmpty())
             .put("retroNumberShortcuts", prefs[RetroNumberShortcutsKey].orEmpty())
             .put("retroKeySounds", prefs[RetroKeySoundsKey] ?: false)
-            .put("retroKeyHaptics", prefs[RetroKeyHapticsKey] ?: false)
+            .put("retroKeyHaptics", prefs[RetroKeyHapticsKey] ?: true)
             .put("focusDelayEnabled", prefs[FocusDelayEnabledKey] ?: false)
             .put("focusDelaySeconds", prefs[FocusDelaySecondsKey] ?: 5)
             .put("focusDelayPackages", JSONArray((prefs[FocusDelayPackagesKey] ?: emptySet()).sorted()))
@@ -163,7 +163,7 @@ class LauncherPreferences(private val context: Context) {
             prefs[ProfilesKey] = values.optString("profiles", "")
             prefs[RetroNumberShortcutsKey] = values.optString("retroNumberShortcuts", "")
             prefs[RetroKeySoundsKey] = values.optBoolean("retroKeySounds", false)
-            prefs[RetroKeyHapticsKey] = values.optBoolean("retroKeyHaptics", false)
+            prefs[RetroKeyHapticsKey] = values.optBoolean("retroKeyHaptics", true)
             prefs[FocusDelayEnabledKey] = focusDelayEnabled
             prefs[FocusDelaySecondsKey] = focusDelaySeconds
             prefs[FocusDelayPackagesKey] = focusDelayPackages
@@ -184,7 +184,7 @@ class LauncherPreferences(private val context: Context) {
 
     val retroNumberShortcuts: Flow<Map<String, String>> = context.launcherDataStore.data.map { decodeRetroShortcuts(it[RetroNumberShortcutsKey].orEmpty()) }
     val retroKeySoundsEnabled: Flow<Boolean> = context.launcherDataStore.data.map { it[RetroKeySoundsKey] ?: false }
-    val retroKeyHapticsEnabled: Flow<Boolean> = context.launcherDataStore.data.map { it[RetroKeyHapticsKey] ?: false }
+    val retroKeyHapticsEnabled: Flow<Boolean> = context.launcherDataStore.data.map { it[RetroKeyHapticsKey] ?: true }
     val focusDelayEnabled: Flow<Boolean> = context.launcherDataStore.data.map { it[FocusDelayEnabledKey] ?: false }
     val focusDelaySeconds: Flow<Int> = context.launcherDataStore.data.map { value ->
         normalizeFocusDelaySeconds(value[FocusDelaySecondsKey] ?: 5)

@@ -340,7 +340,7 @@ Avoid nested cards. The display should read as one coherent screen with rows and
 - T9 results update in place, without a full-screen transition.
 - No bounce on result selection.
 - App launch uses Android's normal transition.
-- Haptics are optional and off by default; enable them in Settings → Retro Key Feedback.
+- Key vibration is enabled by default for a tactile Retro experience and can be disabled in Settings → Retro Key Feedback. It uses a short, amplitude-controlled vibration pulse (30ms at a noticeable but restrained intensity); the device-wide haptic setting is respected.
 - Key sounds are optional and off by default; they use Android system click effects and respect the device sound-effects setting.
 - Respect system animation scale and reduced-motion preferences.
 

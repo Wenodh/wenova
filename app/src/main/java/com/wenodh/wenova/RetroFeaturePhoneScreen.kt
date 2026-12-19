@@ -5,6 +5,11 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.ContactsContract
 import android.widget.Toast
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import android.provider.Settings
 import android.view.HapticFeedbackConstants
 import android.view.SoundEffectConstants
 import android.view.KeyEvent as AndroidKeyEvent
@@ -19,7 +24,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -99,7 +103,32 @@ fun RetroFeaturePhoneScreen(
     val context = LocalContext.current
     val view = LocalView.current
     fun performKeyFeedback() {
-        if (keyHapticsEnabled) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        if (keyHapticsEnabled) {
+            val systemHapticsEnabled = runCatching {
+                Settings.System.getInt(
+                    context.contentResolver,
+                    Settings.System.HAPTIC_FEEDBACK_ENABLED,
+                    1
+                ) != 0
+            }.getOrDefault(true)
+            if (systemHapticsEnabled) {
+                val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    context.getSystemService(VibratorManager::class.java)?.defaultVibrator
+                } else {
+                    context.getSystemService(Vibrator::class.java)
+                }
+                if (vibrator?.hasVibrator() == true) {
+                    val pulse = if (vibrator.hasAmplitudeControl()) {
+                        VibrationEffect.createOneShot(30L, 200)
+                    } else {
+                        VibrationEffect.createOneShot(30L, VibrationEffect.DEFAULT_AMPLITUDE)
+                    }
+                    vibrator.vibrate(pulse)
+                } else {
+                    view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                }
+            }
+        }
         if (keySoundsEnabled) view.playSoundEffect(SoundEffectConstants.CLICK)
     }
     val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
@@ -309,7 +338,6 @@ fun RetroFeaturePhoneScreen(
         Column(
             modifier = Modifier.weight(1f).fillMaxWidth()
                 .background(if (isLight) Color.White else RetroDarkSurface, RetroPixelShape)
-                .border(1.dp, accent.copy(alpha = 0.42f), RetroPixelShape)
                 .padding(horizontal = 14.dp, vertical = 12.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
