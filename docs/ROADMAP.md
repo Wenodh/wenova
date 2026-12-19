@@ -36,6 +36,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Minimal-mode swipe-up to All apps and swipe-down to focus search, with independent local toggles.
 - [x] Initial accessibility and large-text improvements: scrollable settings dialogs, larger alphabet-rail targets and labels that can use additional lines.
 - [ ] Full TalkBack, large-font and physical-device audit.
+- [x] Initial adaptive layout pass: responsive content gutters, compact-safe header actions, adaptive Minimal favourites and width-aware app grid.
 - [x] Persist custom favourite order and accessible Move up/Move down management in Minimal mode.
 - [x] Direct drag-and-drop favourite sorting in Minimal's Manage dialog; accessible move controls remain available.
 - [x] Custom app sorting in Flow and the app drawer (A–Z, Z–A and persisted custom order with accessible move controls).
@@ -121,6 +122,8 @@ A feature is complete only when:
 - Relevant physical-device behavior has been validated or clearly marked unverified.
 
 ## Next engineering tasks
+
+0. Validate responsive layouts at 320/360/393/600/840+ dp widths, portrait/landscape, split-screen, foldable posture changes and 1.0×–2.0× font scales; refine any clipping found on Nothing Phone (2).
 
 1. Validate the redesigned Minimal home on Nothing Phone (2), including empty favourites, 1–3 pinned apps, many favourites, gestures and larger font sizes.
 2. Validate app shortcuts on Nothing Phone (2) after setting WENOVA as the default launcher; compare apps with and without published shortcuts and confirm fallback actions remain available.

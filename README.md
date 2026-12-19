@@ -92,3 +92,8 @@ The GitHub Actions workflow runs on pull requests and pushes to `main` (includin
 ## License
 
 The repository's project license has not yet been selected. Until a license is added, do not assume the source or design assets are licensed for reuse. Third-party components retain their own licenses and notices.
+
+
+## Responsive layouts
+
+WENOVA adapts its home surface to compact phones, standard phones and wider displays. Header actions move to a dedicated horizontally scrollable action row so the mode switch and branding remain readable on narrow screens. Content gutters and app-grid sizing adapt to available width; Minimal favourites use adaptive columns rather than a fixed three-column layout. The app library continues to use adaptive grid cells and a scrollable list option. Dialogs use Material 3's bounded dialog sizing. Physical validation is still required for landscape, split-screen, foldables and Android font scaling.

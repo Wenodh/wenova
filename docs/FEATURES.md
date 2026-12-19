@@ -158,3 +158,12 @@ The MVP is ready for external testing only when:
 - Selecting a shortcut launches the app's own destination directly; the existing favourite, App info and uninstall actions remain below the shortcut section.
 - Shortcut discovery uses Android's `LauncherApps` API on-device. It adds no permission, account, network request or persistent data.
 - Apps without shortcuts continue to show the existing actions. Android may restrict shortcut discovery until WENOVA is selected as the default Home app; unavailable shortcuts fail gracefully.
+
+
+## Responsive layout behavior
+
+- Home content gutters adapt to compact, standard and wide screen widths.
+- Header branding and mode switching stay on the primary row; STYLE, media, widgets and appearance actions occupy a separate horizontally scrollable row to prevent narrow-screen overflow.
+- Minimal favourites use adaptive-width columns instead of a fixed three-column grid.
+- The app drawer and A–Z navigation retain adaptive grid sizing and a separate list layout.
+- Large text remains governed by Android font scaling; long device, landscape, split-screen and foldable combinations remain part of physical-device validation.
