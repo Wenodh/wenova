@@ -100,7 +100,7 @@ The repository's project license has not yet been selected. Until a license is a
 
 ## Responsive layouts
 
-WENOVA adapts its home surface to compact phones, standard phones and wider displays. The shared header stays intentionally compact with a single Settings entry; mode selection and secondary tools live inside Settings. Content gutters and app-grid sizing adapt to available width; Minimal favourites use adaptive columns rather than a fixed three-column layout. The app library continues to use adaptive grid cells and a scrollable list option. Dialogs use Material 3's bounded dialog sizing. Physical validation is still required for landscape, split-screen, foldables and Android font scaling.
+WENOVA adapts its home surface to compact phones, standard phones and wider displays. The shared header stays intentionally compact with a single Settings entry; mode selection and secondary tools live inside Settings. Content gutters and app-grid sizing adapt to available width; Minimal home favourites use a text-first vertical list; its optional app-library grid remains adaptive rather than fixed to three columns. The app library continues to use adaptive grid cells and a scrollable list option. Dialogs use Material 3's bounded dialog sizing. Physical validation is still required for landscape, split-screen, foldables and Android font scaling.
 
 ## Four-mode status
 
