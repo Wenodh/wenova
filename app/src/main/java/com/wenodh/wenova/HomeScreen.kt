@@ -80,6 +80,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardActions
+import androidx.compose.ui.text.input.KeyboardOptions
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -466,7 +469,10 @@ fun HomeScreen() {
                         BasicTextField(
                             value = query,
                             onValueChange = { query = it },
-                            modifier = Modifier.fillMaxWidth().focusRequester(searchFocusRequester),
+                            modifier = Modifier.fillMaxWidth().focusRequester(searchFocusRequester)
+                                .semantics { contentDescription = "Search installed apps" },
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),
                             singleLine = true,
                             textStyle = MaterialTheme.typography.bodyLarge.copy(
                                 color = MaterialTheme.colorScheme.onSurface
@@ -636,12 +642,25 @@ fun HomeScreen() {
         } else {
             Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    if (mode == LauncherMode.RETRO) "MATCHING APPS  ·  " + visibleApps.size else if (query.isBlank()) "ALL APPS  ·  " + visibleApps.size else "RESULTS  ·  " + visibleApps.size,
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        when {
+                            mode == LauncherMode.RETRO -> "MATCHING APPS  ·  ${visibleApps.size}"
+                            mode == LauncherMode.FLOW && query.isBlank() -> "DISCOVER  ·  ${visibleApps.size} APPS"
+                            query.isNotBlank() -> "SEARCH RESULTS  ·  ${visibleApps.size}"
+                            else -> "ALL APPS  ·  ${visibleApps.size}"
+                        },
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    if (mode == LauncherMode.FLOW && query.isBlank()) {
+                        Text(
+                            "Your apps, ready when you are.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
                 if (mode == LauncherMode.FLOW || (mode == LauncherMode.MINIMAL && showAllApps)) {
                     TextButton(onClick = { showAppSortDialog = true }) { Text("SORT") }
                 }
@@ -672,7 +691,8 @@ fun HomeScreen() {
                                 onShortcut = ::launchShortcut,
                                 iconSize = if (mode == LauncherMode.MINIMAL) minimalIconSize.dp else 52.dp,
                                 showLabel = mode != LauncherMode.MINIMAL || minimalShowLabels,
-                                compact = mode == LauncherMode.MINIMAL && minimalCompact
+                                compact = mode == LauncherMode.MINIMAL && minimalCompact,
+                                flowStyle = mode == LauncherMode.FLOW
                             )
                         }
                     }
@@ -1278,18 +1298,21 @@ private fun T9Keypad(
     onClear: () -> Unit
 ) {
     val hapticFeedback = LocalHapticFeedback.current
+    val compactHeight = LocalConfiguration.current.screenHeightDp < 760
+    val keyMinHeight = if (compactHeight) 56.dp else 68.dp
+    val rowSpacing = if (compactHeight) 6.dp else 8.dp
     val keys = listOf(
         listOf("1" to "", "2" to "ABC", "3" to "DEF"),
         listOf("4" to "GHI", "5" to "JKL", "6" to "MNO"),
         listOf("7" to "PQRS", "8" to "TUV", "9" to "WXYZ"),
         listOf("*" to "CLEAR", "0" to "+", "⌫" to "DELETE")
     )
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(rowSpacing)) {
         keys.forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(rowSpacing)) {
                 row.forEach { (digit, letters) ->
                     Surface(
-                        modifier = Modifier.weight(1f).heightIn(min = 62.dp)
+                        modifier = Modifier.weight(1f).heightIn(min = keyMinHeight)
                             .semantics(mergeDescendants = true) {
                                 contentDescription = when (digit) {
                                     "*" -> "Clear T9 search"
@@ -1305,9 +1328,10 @@ private fun T9Keypad(
                                 else -> onDigit(digit)
                             }
                         },
-                        shape = RoundedCornerShape(12.dp),
-                        color = if (digit == "*" || digit == "⌫") Color(0xFF2B4432) else Color(0xFF24372A),
-                        contentColor = Color(0xFFE2F2C5)
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (digit == "*" || digit == "⌫") Color(0xFF3A563B) else Color(0xFF1D3025),
+                        contentColor = Color(0xFFE2F2C5),
+                        shadowElevation = 2.dp
                     ) {
                         Column(Modifier.fillMaxSize().padding(vertical = 7.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -1495,6 +1519,7 @@ private fun SmartDashboard(
         cards.forEach { card ->
             when (card) {
                 "day" -> Card(Modifier.fillMaxWidth().animateContentSize(), shape = RoundedCornerShape(28.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
                     Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1517,6 +1542,7 @@ private fun SmartDashboard(
                     }
                 }
                 "battery" -> Card(Modifier.fillMaxWidth().animateContentSize(), shape = RoundedCornerShape(22.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -1545,6 +1571,7 @@ private fun SmartDashboard(
                 }
                 "weather" -> WeatherDashboardCard(city = weatherCity, weather = weatherSnapshot, loading = weatherLoading, error = weatherError, onRefresh = { weatherRefresh++ }, onCityChanged = onWeatherCityChanged)
                 "calendar" -> Card(Modifier.fillMaxWidth().animateContentSize(), shape = RoundedCornerShape(22.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("UPCOMING", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
@@ -1964,7 +1991,8 @@ private fun AppGridItem(
     onShortcut: (ShortcutInfo) -> Unit,
     iconSize: androidx.compose.ui.unit.Dp = 52.dp,
     showLabel: Boolean = true,
-    compact: Boolean = false
+    compact: Boolean = false,
+    flowStyle: Boolean = false
 ) {
     val context = LocalContext.current
     val icon = remember(app.packageName) {
@@ -1979,9 +2007,17 @@ private fun AppGridItem(
                     stateDescription = if (isFavorite) "Favourite" else "Not a favourite"
                     role = Role.Button
                 }
-                .clip(RoundedCornerShape(18.dp))
+                .clip(RoundedCornerShape(22.dp))
+                .background(
+                    if (flowStyle) MaterialTheme.colorScheme.surface
+                    else Color.Transparent
+                )
                 .combinedClickable(onClick = onClick, onLongClick = { menuExpanded = true })
-                .padding(horizontal = if (compact) 2.dp else 4.dp, vertical = if (compact) 6.dp else 10.dp),
+                .padding(
+                    horizontal = if (compact) 2.dp else if (flowStyle) 8.dp else 4.dp,
+                    vertical = if (compact) 6.dp else if (flowStyle) 12.dp else 10.dp
+                )
+                .animateContentSize(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
@@ -2112,9 +2148,17 @@ private fun MinimalFavoriteTile(
         runCatching { context.packageManager.getApplicationIcon(app.packageName).toBitmap(96, 96).asImageBitmap() }.getOrNull()
     }
     Surface(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) {
+                contentDescription = "Open ${app.label}"
+                role = Role.Button
+            }
+            .clickable(onClick = onClick)
+            .animateContentSize(),
         shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f)
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f),
+        shadowElevation = 1.dp
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = if (compact) 12.dp else 16.dp),

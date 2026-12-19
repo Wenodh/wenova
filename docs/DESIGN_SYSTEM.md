@@ -40,8 +40,8 @@ The first Flow polish pass establishes a clearer WENOVA identity without changin
 
 - A compact wordmark and mode-specific uppercase descriptor replace the generic title/subtitle treatment.
 - Appearance settings sit in a contained circular control; mode switching uses a filled tonal pill.
-- Search uses a softly tinted, rounded surface with a visible clear action and a large touch target.
-- Flow app icons sit in restrained tonal tiles, separating icon artwork from the wallpaper and improving grid rhythm.
+- Search uses a softly tinted, rounded surface with a visible clear action, a large touch target, TalkBack naming and a keyboard Search action that dismisses the IME.
+- Flow app icons sit in restrained tonal tiles inside softly surfaced, rounded app cells, separating icon artwork from the wallpaper and giving the grid a clearer editorial rhythm. Minimal keeps its quieter favourites-first treatment, with slightly clearer tile contrast, restrained elevation and accessible launch semantics.
 - Dark and light brand palettes use neutral surfaces with a restrained lime accent. Follow device continues to use Material You on supported Android versions.
 
 A compact mode identity strip now reinforces the selected experience with a distinct accent, a short purpose statement and a consistent position indicator. It is deliberately shared in structure while keeping each mode's personality clear. The shared foundation is now paired with a first Minimal redesign: a spacious favourites grid, a helpful empty state, an explicit app-library action and gesture guidance. Retro has a dedicated dark terminal shell, LCD-style input display and high-contrast keypad. Smart now uses a time-led greeting, a prominent clock/date hero, a battery percentage and level bar, and clearer empty-dashboard guidance while retaining configurable card order. Concept illustrations remain concepts, not screenshots.
@@ -58,7 +58,7 @@ Motion should explain state changes, not decorate every action.
 | Retro key press | Native pressed state and subtle system haptic | 70–100 ms target |
 | Retro keypad | High-contrast tonal keys and monospaced digit readout | Implemented initial treatment |
 
-Durations are design targets, not hard requirements. Content-size transitions are implemented on the main surface and configurable dashboard content; subtle haptics are used for mode changes and Retro keypad input. The complete set of spatial transitions is not implemented. Android's animator duration scale should be respected; verify reduced-motion behavior and perceived intensity on device.
+Durations are design targets, not hard requirements. Content-size transitions are implemented on the main surface and configurable dashboard content; subtle haptics are used for mode changes and Retro keypad input. The complete set of spatial transitions is not implemented. Flow grid cells now use a restrained surface treatment, while Smart's date/time hero has a stronger elevation hierarchy and supporting battery/calendar cards receive subtle elevation. Android's animator duration scale should be respected; verify reduced-motion behavior and perceived intensity on device.
 
 ## Reduced motion
 
@@ -94,7 +94,7 @@ Currently present in the initial UI:
 - Tonal Flow app-icon tiles and refined neutral brand surfaces.
 - Minimal favourites tiles, pinned-count context, an empty-state invitation and a full-width app-library action.
 - Retro terminal shell with an LCD input display, offline indicator, monospaced keypad labels, dedicated action keys and subtle keypad haptics.
-- Smart dashboard greeting, date context, time hero, battery level bar and animated content resizing.
+- Smart dashboard greeting, date context, time hero, battery level bar, gently elevated primary information cards and animated content resizing.
 - App icon and label.
 - Favourite chip and toggle.
 - Minimal's Manage favourites dialog with accessible Move up/Move down and Remove actions.
