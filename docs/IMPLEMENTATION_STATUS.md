@@ -24,7 +24,8 @@ This is the consolidated source of truth for what is implemented, what remains c
 - [x] Shared launch interception for Minimal, Retro and Smart, including Retro number shortcuts and app-published shortcuts.
 - [x] Local backup/restore support with backward-compatible defaults for older backups.
 - [x] JVM tests for duration normalization and selected-package gating.
-- [ ] UI interaction, TalkBack/reduced-motion and Nothing Phone (2) validation.
+- [x] Compose UI coverage for countdown cancellation, immediate bypass visibility/action and Retro-specific countdown presentation; scheduled in post-merge Android emulator CI.
+- [ ] TalkBack/reduced-motion and Nothing Phone (2) validation.
 - **Scope:** only launches initiated through WENOVA are delayed. Notifications, other launchers and launches started by other apps are not intercepted; no Accessibility Service or persistent overlay is used.
 
 ### Retro number shortcuts
