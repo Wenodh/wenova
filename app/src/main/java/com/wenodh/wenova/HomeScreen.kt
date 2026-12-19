@@ -18,6 +18,7 @@ import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Process
+import android.text.format.DateFormat
 import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
@@ -124,6 +125,14 @@ fun HomeScreen() {
     val searchFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()
+    var clockTick by remember { mutableStateOf(System.currentTimeMillis()) }
+    val minimalDate = remember(clockTick, context) {
+        DateFormat.getLongDateFormat(context).format(java.util.Date(clockTick))
+            .uppercase(java.util.Locale.getDefault())
+    }
+    val minimalTime = remember(clockTick, context) {
+        DateFormat.getTimeFormat(context).format(java.util.Date(clockTick))
+    }
     var apps by remember { mutableStateOf<List<InstalledApp>>(emptyList()) }
     var query by rememberSaveable { mutableStateOf("") }
     var t9Query by rememberSaveable { mutableStateOf("") }
@@ -179,6 +188,14 @@ fun HomeScreen() {
         loading = false
     }
     LaunchedEffect(Unit) { refreshApps() }
+    LaunchedEffect(mode) {
+        if (mode == LauncherMode.MINIMAL) {
+            while (true) {
+                delay(30_000L)
+                clockTick = System.currentTimeMillis()
+            }
+        }
+    }
     LaunchedEffect(onboardingCompleted, mode) {
         if (onboardingCompleted == false) {
             firstRunMode = mode.name
@@ -220,6 +237,8 @@ fun HomeScreen() {
         mode == LauncherMode.FLOW || showAllApps -> filteredApps
         else -> favoriteApps
     }
+    // Minimal is list-first; the shared preference is inverted only for this mode.
+    val displayGridView = if (mode == LauncherMode.MINIMAL) !gridView else gridView
     val letters = remember(visibleApps, query) {
         if (visibleApps.size < 2) emptyList()
         else visibleApps.mapNotNull { it.label.firstOrNull()?.uppercaseChar() }
@@ -307,22 +326,79 @@ fun HomeScreen() {
                 modifier = Modifier.weight(1f).fillMaxWidth()
             )
         } else {
-        Spacer(Modifier.height(22.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "WENOVA",
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = 1.2.sp,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            IconButton(onClick = { showLauncherSettings = true }) {
-                Icon(Icons.Filled.Settings, contentDescription = "Launcher settings")
+        if (mode == LauncherMode.MINIMAL) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(top = 22.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    minimalDate,
+                    style = MaterialTheme.typography.labelMedium,
+                    letterSpacing = 1.15.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    minimalTime,
+                    style = MaterialTheme.typography.displayLarge.copy(fontSize = 68.sp),
+                    fontWeight = FontWeight.Light,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             }
+        } else {
+            Spacer(Modifier.height(22.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "WENOVA",
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 1.2.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                IconButton(onClick = { showLauncherSettings = true }) {
+                    Icon(Icons.Filled.Settings, contentDescription = "Launcher settings")
+                }
+            }
+            Spacer(Modifier.height(if (mode == LauncherMode.RETRO) 4.dp else 12.dp))
         }
-        Spacer(Modifier.height(if (mode == LauncherMode.RETRO) 4.dp else 12.dp))
-        if (mode == LauncherMode.FLOW || mode == LauncherMode.MINIMAL) {
+        if (mode == LauncherMode.MINIMAL) {
+            Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Filled.Search,
+                        contentDescription = "Search apps",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.width(14.dp))
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                        if (query.isEmpty()) {
+                            Text("Search apps", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        BasicTextField(
+                            value = query,
+                            onValueChange = { query = it },
+                            modifier = Modifier.fillMaxWidth().focusRequester(searchFocusRequester)
+                                .semantics { contentDescription = "Search installed apps" },
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),
+                            singleLine = true,
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        )
+                    }
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { query = "" }) {
+                            Icon(Icons.Filled.Close, contentDescription = "Clear search")
+                        }
+                    }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+            }
+        } else if (mode == LauncherMode.FLOW) {
             Surface(
                 modifier = Modifier.fillMaxWidth().height(58.dp),
                 shape = RoundedCornerShape(20.dp),
@@ -438,57 +514,76 @@ fun HomeScreen() {
         if (mode == LauncherMode.SMART) {
             SmartDashboard(favoriteApps = favoriteApps, cards = dashboardCards, onCardsChanged = { cards -> scope.launch { preferences.setDashboardCards(cards) } }, reminders = reminders, onRemindersChanged = { items -> scope.launch { preferences.setReminders(items) } }, focusSession = focusSession, onFocusSessionChanged = { session -> scope.launch { preferences.setFocusSession(session) } }, weatherCity = weatherCity, onWeatherCityChanged = { city -> scope.launch { preferences.setWeatherCity(city) } }, onLaunch = ::launchApp, modifier = Modifier.weight(1f))
         } else {
-        if (mode == LauncherMode.MINIMAL && query.isBlank()) {
-            Spacer(Modifier.height(20.dp))
+        if (mode == LauncherMode.MINIMAL && query.isBlank() && !showAllApps) {
+            Spacer(Modifier.height(22.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("FAVOURITES", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge,
-                    letterSpacing = 1.4.sp, color = MaterialTheme.colorScheme.primary)
-                TextButton(onClick = { showFavoriteManager = true }, enabled = favoriteApps.isNotEmpty()) {
-                    Text("EDIT")
-                }
+                Text(
+                    "FAVOURITES",
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelMedium,
+                    letterSpacing = 1.35.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                TextButton(
+                    onClick = { showFavoriteManager = true },
+                    enabled = favoriteApps.isNotEmpty()
+                ) { Text("EDIT") }
             }
-            Spacer(Modifier.height(8.dp))
             if (favoriteApps.isEmpty()) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f)
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Make this space yours", style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold)
-                        Text("Pin the apps you use most. Long-press any app in All apps to add it here.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        TextButton(onClick = { scope.launch { preferences.setMode(LauncherMode.FLOW) } }) {
-                            Text("Explore apps")
-                        }
-                    }
+                    Text("Your favourites will appear here.", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        "Open All apps and add the apps you use most.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    TextButton(onClick = { showAllApps = true }) { Text("Browse apps") }
                 }
             } else {
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = minimalFavoriteCellWidth(screenWidthDp).dp),
-                    modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp),
-                    contentPadding = PaddingValues(vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp),
+                    contentPadding = PaddingValues(vertical = 2.dp)
                 ) {
                     items(favoriteApps, key = InstalledApp::packageName) { app ->
-                        MinimalFavoriteTile(app, iconSize = minimalIconSize.dp,
-                            showLabel = minimalShowLabels, compact = minimalCompact) { launchApp(app) }
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .heightIn(min = 58.dp)
+                                .semantics(mergeDescendants = true) {
+                                    contentDescription = "Open " + app.label
+                                    role = Role.Button
+                                }
+                                .clickable { launchApp(app) }
+                                .padding(horizontal = 4.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                app.label,
+                                modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                "›",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
                     }
                 }
             }
-            Spacer(Modifier.height(18.dp))
-            FilledTonalButton(
-                onClick = { showAllApps = !showAllApps },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                contentPadding = PaddingValues(vertical = 14.dp)
+            Spacer(Modifier.weight(1f))
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(if (showAllApps) "Close app library" else "Open app library")
+                TextButton(onClick = { showAllApps = true }) { Text("ALL APPS  ↑") }
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = { showLauncherSettings = true }) { Text("SETTINGS") }
             }
-
         }
 
         if (loading) {
@@ -520,11 +615,16 @@ fun HomeScreen() {
                 if (mode == LauncherMode.FLOW || (mode == LauncherMode.MINIMAL && showAllApps)) {
                     TextButton(onClick = { showAppSortDialog = true }) { Text("SORT") }
                 }
+                if (mode == LauncherMode.MINIMAL) {
+                    IconButton(onClick = { showLauncherSettings = true }) {
+                        Icon(Icons.Filled.Settings, contentDescription = "Launcher settings")
+                    }
+                }
                 TextButton(onClick = { scope.launch { preferences.setGridView(!gridView) } }) {
-                    Text(if (gridView) "LIST VIEW" else "GRID VIEW")
+                    Text(if (displayGridView) "LIST VIEW" else "GRID VIEW")
                 }
             }
-            if (gridView) {
+            if (displayGridView) {
                 Row(Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.Top) {
                     LazyVerticalGrid(
                         columns = GridCells.Adaptive(minSize = appGridCellWidth(screenWidthDp, mode == LauncherMode.MINIMAL && minimalCompact).dp),
