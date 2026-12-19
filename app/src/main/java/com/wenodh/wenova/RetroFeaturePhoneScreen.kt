@@ -82,7 +82,8 @@ fun RetroFeaturePhoneScreen(
 
     val orderedApps = remember(apps) { apps.sortedBy { it.label.lowercase() } }
     val searchResults = remember(apps, query, numericMode) {
-        if (numericMode) rankAppSearch(apps, query) else T9Engine.filter(apps, query)
+        if (query.isBlank()) emptyList()
+        else if (numericMode) rankAppSearch(apps, query) else T9Engine.filter(apps, query)
     }
     val recents = remember(apps, recentPackages) {
         val byPackage = apps.associateBy(InstalledApp::packageName)
