@@ -982,21 +982,35 @@ private fun SmartDashboard(
             ) {
                 Text("Choose cards and change their order.")
                 listOf("day" to "Date & time", "battery" to "Battery", "favorites" to "Favourite apps", "calendar" to "Calendar (optional)", "reminders" to "Reminders (local)", "focus" to "Focus session (offline)", "weather" to "Weather (online · manual city)").forEach { (id, label) ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = id in cards, onCheckedChange = { checked ->
-                            if (id == "calendar" && checked && !calendarPermissionGranted) {
-                                calendarPermissionLauncher.launch(Manifest.permission.READ_CALENDAR)
-                            } else {
-                                onCardsChanged(if (checked) cards + id else cards - id)
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = id in cards, onCheckedChange = { checked ->
+                                if (id == "calendar" && checked && !calendarPermissionGranted) {
+                                    calendarPermissionLauncher.launch(Manifest.permission.READ_CALENDAR)
+                                } else {
+                                    onCardsChanged(if (checked) cards + id else cards - id)
+                                }
+                            })
+                            Text(label, Modifier.weight(1f))
+                        }
+                        if (id in cards) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                TextButton(
+                                    enabled = cards.indexOf(id) > 0,
+                                    onClick = {
+                                        val i = cards.indexOf(id)
+                                        onCardsChanged(cards.toMutableList().also { it.add(i - 1, it.removeAt(i)) })
+                                    }
+                                ) { Text("Move up") }
+                                TextButton(
+                                    enabled = cards.indexOf(id) < cards.lastIndex,
+                                    onClick = {
+                                        val i = cards.indexOf(id)
+                                        onCardsChanged(cards.toMutableList().also { it.add(i + 1, it.removeAt(i)) })
+                                    }
+                                ) { Text("Move down") }
                             }
-                        })
-                        Text(label, Modifier.weight(1f))
-                        IconButton(enabled = id in cards && cards.indexOf(id) > 0, onClick = {
-                            val i = cards.indexOf(id); onCardsChanged(cards.toMutableList().also { it.add(i - 1, it.removeAt(i)) })
-                        }) { Text("↑") }
-                        IconButton(enabled = id in cards && cards.indexOf(id) < cards.lastIndex, onClick = {
-                            val i = cards.indexOf(id); onCardsChanged(cards.toMutableList().also { it.add(i + 1, it.removeAt(i)) })
-                        }) { Text("↓") }
+                        }
                     }
                 }
             }
@@ -1185,7 +1199,11 @@ private fun FocusSessionCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f)
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 listOf(15, 25, 45, 60).forEach { minutesPreset ->
                     TextButton(
                         enabled = !isRunning,
