@@ -45,7 +45,7 @@ The exact settings screen can vary by Android version and device manufacturer.
 - Long-press actions for favourite toggle, Android App info and system uninstall request.
 - Preferences DataStore persistence for favourites, mode, System/Light/Dark appearance, grid/list choice, Minimal icon size/spacing/labels and swipe gesture toggles, Smart dashboard card visibility/order, local reminders, offline focus sessions, optional city-based weather, up to 12 named launcher profiles and Retro keypad assignments (digits 1–9).
 - Versioned JSON backup/restore for launcher preferences using Android's system document picker; restore confirms before replacing settings.
-- Material You wallpaper-derived colors on Android 12+ when Follow device is selected; forced Light and Dark brand palettes are also available from the global Appearance control.
+- Material You wallpaper-derived colors on Android 12+ when Follow device is selected; forced Light and Dark brand palettes are available from Appearance in Settings.
 - Package-added, package-removed, package-replaced and package-changed refresh handling while the Home screen is active.
 - JVM unit tests and a GitHub Actions debug APK build workflow.
 - Initial large-text support: long settings dialogs scroll, app-grid labels wrap without a fixed line limit, the A–Z rail uses larger touch targets with spoken labels, and focus presets can scroll horizontally.
