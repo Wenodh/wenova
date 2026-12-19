@@ -47,7 +47,7 @@ This document describes intended behavior and marks what is implemented today. A
 - Results reuse the shared app catalogue and existing grid/list presentation.
 - Retro visual polish, LCD palettes, physical-keyboard input and optional haptics remain planned.
 
-### Smart — planned
+### Smart — initial implementation
 
 - Configurable cards for time/date, calendar, reminders, battery and other supported data.
 - Cards can be hidden, reordered and configured.
@@ -86,7 +86,7 @@ Planned:
 ## 5. Profiles and mode switching
 
 Current:
-- Minimal, Flow and the initial Retro mode can be switched.
+- Minimal, Flow, Retro and the initial Smart mode can be switched.
 - Favourites remain shared across all modes.
 - Mode selection persists locally.
 
@@ -114,7 +114,7 @@ The MVP is ready for external testing only when:
 - Grid/list selection persists after restart.
 - Search returns correct app results.
 - Package changes refresh the app catalogue reliably.
-- Minimal and Flow are initial usable surfaces; Retro has an initial keypad/T9 implementation; Smart remains planned.
+- Minimal and Flow are initial usable surfaces; Retro has an initial keypad/T9 implementation; Smart has time/date, battery and favourite shortcuts.
 - Core flows work without mandatory network access or an account.
 - Core flows pass TalkBack and large-font checks.
 - Process recreation, OEM behavior and Home navigation are validated on physical devices.

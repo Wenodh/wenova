@@ -4,6 +4,8 @@ import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
 import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
@@ -45,6 +47,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import com.wenodh.wenova.data.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -143,7 +146,7 @@ fun HomeScreen() {
             Column(Modifier.weight(1f)) {
                 Text("WENOVA", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text(
-                    when (mode) { LauncherMode.FLOW -> "Find it. Open it. Move on."; LauncherMode.MINIMAL -> "Your space. Your pace."; LauncherMode.RETRO -> "Dial in. Find fast." },
+                    when (mode) { LauncherMode.FLOW -> "Find it. Open it. Move on."; LauncherMode.MINIMAL -> "Your space. Your pace."; LauncherMode.RETRO -> "Dial in. Find fast."; LauncherMode.SMART -> "A little smarter, every day." },
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
                 )
             }
@@ -151,16 +154,17 @@ fun HomeScreen() {
                 val nextMode = when (mode) {
                     LauncherMode.FLOW -> LauncherMode.MINIMAL
                     LauncherMode.MINIMAL -> LauncherMode.RETRO
-                    LauncherMode.RETRO -> LauncherMode.FLOW
+                    LauncherMode.RETRO -> LauncherMode.SMART
+                    LauncherMode.SMART -> LauncherMode.FLOW
                 }
                 scope.launch { preferences.setMode(nextMode) }
                 showAllApps = false
                 query = ""
                 t9Query = ""
-            }) { Text(when (mode) { LauncherMode.FLOW -> "MINIMAL"; LauncherMode.MINIMAL -> "RETRO"; LauncherMode.RETRO -> "FLOW" }) }
+            }) { Text(when (mode) { LauncherMode.FLOW -> "MINIMAL"; LauncherMode.MINIMAL -> "RETRO"; LauncherMode.RETRO -> "SMART"; LauncherMode.SMART -> "FLOW" }) }
         }
         Spacer(Modifier.height(20.dp))
-        if (mode != LauncherMode.RETRO) OutlinedTextField(
+        if (mode == LauncherMode.FLOW || mode == LauncherMode.MINIMAL) OutlinedTextField(
             value = query, onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(), singleLine = true,
             shape = RoundedCornerShape(18.dp), placeholder = { Text("Search apps") },
@@ -179,6 +183,9 @@ fun HomeScreen() {
             )
         }
 
+        if (mode == LauncherMode.SMART) {
+            SmartDashboard(favoriteApps = favoriteApps, onLaunch = ::launchApp, modifier = Modifier.weight(1f))
+        } else {
         if (mode == LauncherMode.MINIMAL && query.isBlank()) {
             Spacer(Modifier.height(24.dp))
             Text("FAVOURITES", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
