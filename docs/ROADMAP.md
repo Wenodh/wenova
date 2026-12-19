@@ -27,7 +27,6 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 ## Milestone 2 — Search and core navigation (P1)
 
 - [x] App-label and package-name search with deterministic relevance ranking (exact, prefix, word-prefix, package-prefix, substring).
-- [x] Flow vertical app list.
 - [x] Adaptive app drawer grid.
 - [x] Alphabetical tap-to-jump navigation.
 - [x] Long-press app actions (favourite toggle, App info, uninstall request).
@@ -39,16 +38,15 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Initial adaptive layout pass: responsive content gutters, compact-safe header actions, adaptive Minimal favourites and width-aware app grid.
 - [x] Persist custom favourite order and accessible Move up/Move down management in Minimal mode.
 - [x] Direct drag-and-drop favourite sorting in Minimal's Manage dialog; accessible move controls remain available.
-- [x] Custom app sorting in Flow and the app drawer (A–Z, Z–A and persisted custom order with accessible move controls).
+- [x] Custom app sorting in Minimal's app library (A–Z, Z–A and persisted custom order with accessible move controls).
 
 **Exit criteria:** app discovery is fast, predictable and accessible.
 
 - [x] Minimal appearance settings: icon size, compact spacing and app-label visibility, persisted in DataStore.
 
-## Milestone 3 — Four modes
+## Milestone 3 — Three modes
 
 - [x] Minimal mode (initial favourites-focused surface).
-- [x] Flow mode (initial app list/grid and search).
 - [x] Retro keypad mode (initial keypad and app results).
 - [x] Refine Retro control deck: Up / Left / OK / Right / Down order, actionable upper soft-key hints, CALL/END actions and uniform numeric-key sizing.
 - [x] Add a dedicated Retro in-app dialler with independent number entry, contact-picker handoff and Android ACTION_DIAL integration.
@@ -75,7 +73,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 ## Milestone 3B — Visual identity and mode refinement (P1)
 
 - [x] Establish a stronger WENOVA header hierarchy.
-- [x] Add a consistent visual foundation across all four experiences; the later simplified-home pass removes the persistent identity strip.
+- [x] Add a consistent visual foundation across all three experiences; the later simplified-home pass removes the persistent identity strip.
 - [x] Replace the generic search field with a soft-surface search control and clear action.
 - [x] Introduce tonal app-icon tiles and refine light/dark neutral surface palettes.
 - [x] First Minimal redesign: spacious favourites grid, helpful empty state and app-library action (historical first pass; superseded by the later LightOS-inspired text-first Minimal home).
@@ -83,10 +81,10 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Consolidate Retro Up, Down, Left, Right and OK controls into one equal-width horizontal row with consistent button height.
 - [x] Recompose Smart with a time-led greeting, date context, clearer time hero, battery status and progress treatment while preserving optional card order and settings.
 - [x] Add restrained content-size transitions and subtle system haptic feedback for mode switching and Retro keypad input; Android animator scale can suppress motion.
-- [ ] Capture real device screenshots for all four modes and validate on Nothing Phone (2).
-- [x] Refine the first Flow app-cell surface treatment and strengthen Smart's primary/supporting card elevation hierarchy.
+- [ ] Capture real device screenshots for all three modes and validate on Nothing Phone (2).
+- [x] Strengthen Smart's primary/supporting card elevation hierarchy.
 - [x] Improve Minimal favourite-tile contrast, touch feedback and launch semantics; enlarge Retro keypad targets and distinguish action keys.
-- [x] Give Flow's app library an accessible app-search label and IME Search action.
+- [x] Give Minimal's app library an accessible app-search label and IME Search action.
 - [x] Keep app catalogue content full-width beside the alphabet rail; constrain the rail so it cannot crowd the app list on narrow phones.
 - [x] Bound Retro keypad keys to consistent responsive heights so the complete keypad remains compact and usable.
 - [x] Adapt Retro keypad row spacing and minimum key height to shorter displays without dropping below accessible touch-target sizing.
@@ -139,7 +137,7 @@ A feature is complete only when:
 
 ## Next engineering tasks
 
-1. Validate all four modes on Nothing Phone (2), including Minimal empty/short/long favourites, Flow search and sorting, Retro T9/assigned digits, and Smart cards/integrations.
+1. Validate all four modes on Nothing Phone (2), including Minimal empty/short/long favourites, Minimal app-library search and sorting, Retro T9/assigned digits, and Smart cards/integrations.
 2. Validate responsive layouts at 320/360/393/600/840+ dp widths, portrait/landscape, split-screen, foldable posture changes and 1.0×–2.0× font scales; refine any clipping found.
 3. Validate app shortcuts on Nothing Phone (2) after setting WENOVA as the default launcher; compare apps with and without published shortcuts and confirm fallback actions remain available.
 3. Install the latest debug APK on the Nothing Phone (2) and validate first-run setup, mode selection and default Home settings hand-off.
@@ -177,13 +175,13 @@ The Retro shell, menu/navigation surfaces, T9 search, explicit launch, horizonta
 - [x] Replace Minimal's tile-first home with a locale-aware clock/date and ordered text-first favourites.
 - [x] Simplify Minimal search into an unobtrusive text entry row.
 - [x] Make the Minimal app library list-first and remove app icons/card decoration from its default list rows.
-- [x] Keep Grid view optional without changing Flow's default grid behavior.
+- [x] Keep Grid view optional in Minimal's All apps destination.
 - [x] Keep Settings accessible without a persistent multi-control header on Minimal.
 - [x] Reuse existing app discovery, search ranking, favourites, package refresh, contextual actions and DataStore.
 - [ ] Confirm the latest post-merge Android CI run is green; merge-only CI is intentional and does not provide pre-merge checks.
 - [ ] Verify compact/standard/large layouts, landscape, split-screen and 1.0×–2.0× font scales.
 - [ ] Validate keyboard focus, search selection, gestures, Back behavior and return-from-app behavior on a physical device.
-- [ ] Complete Flow, Retro and Smart regression checks.
+- [ ] Complete Minimal, Retro and Smart regression checks.
 
 **Exit criteria:** Minimal feels like a quiet, native-feeling text-first launcher without losing access to installed apps or existing management features. Do not claim physical-device validation until it has actually been performed.
 
@@ -199,7 +197,7 @@ The Retro shell, menu/navigation surfaces, T9 search, explicit launch, horizonta
 - [x] Preserve existing search ranking and installed-app-only scope.
 - [ ] Verify CI, IME and keyboard behavior on physical Android devices.
 - [ ] Validate TalkBack announcement order and large font scales.
-- [ ] Recheck Flow, Retro and Smart for regressions.
+- [ ] Recheck Minimal, Retro and Smart for regressions.
 
 **Exit criteria:** a user can search, recover from a misspelling and browse the app library without losing their place or needing to guess what to do next.
 
@@ -229,7 +227,7 @@ This section separates work that can be implemented and tested in the repository
 - [x] Keep reminder scheduling inexact and battery-conscious; no exact-alarm permission or persistent background service is introduced.
 
 ### Still requires physical-device validation
-- [ ] TalkBack traversal and action announcements across Minimal, Flow, Retro and Smart.
+- [ ] TalkBack traversal and action announcements across Minimal, Retro and Smart.
 - [ ] Font scales 1.0×, 1.3×, 1.5× and 2.0× at 320/360/393/600/840+ dp widths.
 - [ ] Portrait, landscape, split-screen, foldable posture changes and safe-inset behavior.
 - [ ] Nothing Phone (2) validation for Home role, package changes, app shortcuts, keypad/external keyboard, widgets, media sessions, notifications and reboot recovery.
@@ -245,6 +243,6 @@ This section separates work that can be implemented and tested in the repository
 ### Exit rule
 Do not mark a device, policy or release item complete from source inspection alone. Attach the tested device/Android version, font scale, window size, result and any known limitation to the relevant release checklist.
 
-## Four-mode completion rule
+## Three-mode completion rule
 
-Minimal, Flow, Retro and Smart each have an initial implementation in the repository. LightOS-inspired behavior is the design direction for Minimal only; it is not an additional mode. A mode's initial implementation checkbox does not close its device, accessibility, compatibility or release-validation work. Use [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) as the consolidated status source.
+Minimal, Retro and Smart each have an initial implementation in the repository. LightOS-inspired behavior is the design direction for Minimal. A mode's initial implementation checkbox does not close its device, accessibility, compatibility or release-validation work. Use [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) as the consolidated status source.
