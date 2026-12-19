@@ -1290,7 +1290,7 @@ private fun T9Keypad(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { (digit, letters) ->
                     Surface(
-                        modifier = Modifier.weight(1f).heightIn(min = 62.dp)
+                        modifier = Modifier.weight(1f).heightIn(min = 68.dp)
                             .semantics(mergeDescendants = true) {
                                 contentDescription = when (digit) {
                                     "*" -> "Clear T9 search"
@@ -1306,9 +1306,10 @@ private fun T9Keypad(
                                 else -> onDigit(digit)
                             }
                         },
-                        shape = RoundedCornerShape(12.dp),
-                        color = if (digit == "*" || digit == "⌫") Color(0xFF2B4432) else Color(0xFF24372A),
-                        contentColor = Color(0xFFE2F2C5)
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (digit == "*" || digit == "⌫") Color(0xFF3A563B) else Color(0xFF1D3025),
+                        contentColor = Color(0xFFE2F2C5),
+                        shadowElevation = 2.dp
                     ) {
                         Column(Modifier.fillMaxSize().padding(vertical = 7.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -2124,9 +2125,17 @@ private fun MinimalFavoriteTile(
         runCatching { context.packageManager.getApplicationIcon(app.packageName).toBitmap(96, 96).asImageBitmap() }.getOrNull()
     }
     Surface(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) {
+                contentDescription = "Open ${app.label}"
+                role = Role.Button
+            }
+            .clickable(onClick = onClick)
+            .animateContentSize(),
         shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f)
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f),
+        shadowElevation = 1.dp
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = if (compact) 12.dp else 16.dp),
