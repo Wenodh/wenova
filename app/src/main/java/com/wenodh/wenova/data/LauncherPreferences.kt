@@ -31,6 +31,8 @@ private val MinimalCompactKey = booleanPreferencesKey("minimal_compact_spacing")
 private val MinimalShowLabelsKey = booleanPreferencesKey("minimal_show_labels")
 private val SwipeUpToAppsKey = booleanPreferencesKey("minimal_swipe_up_to_apps")
 private val SwipeDownToSearchKey = booleanPreferencesKey("minimal_swipe_down_to_search")
+private val ProfilesKey = stringPreferencesKey("launcher_profiles")
+private val ActiveProfileKey = stringPreferencesKey("active_launcher_profile")
 val DEFAULT_DASHBOARD_CARDS = listOf("day", "battery", "favorites")
 val SUPPORTED_DASHBOARD_CARDS = DEFAULT_DASHBOARD_CARDS + listOf("calendar", "reminders", "focus", "weather")
 
@@ -59,6 +61,8 @@ class LauncherPreferences(private val context: Context) {
             .put("minimalShowLabels", prefs[MinimalShowLabelsKey] ?: true)
             .put("swipeUpToApps", prefs[SwipeUpToAppsKey] ?: true)
             .put("swipeDownToSearch", prefs[SwipeDownToSearchKey] ?: true)
+            .put("profiles", prefs[ProfilesKey].orEmpty())
+            .put("activeProfile", prefs[ActiveProfileKey].orEmpty())
         return JSONObject()
             .put("format", "wenova-backup")
             .put("schemaVersion", 1)
@@ -129,9 +133,17 @@ class LauncherPreferences(private val context: Context) {
             prefs[MinimalShowLabelsKey] = showLabels
             prefs[SwipeUpToAppsKey] = swipeUp
             prefs[SwipeDownToSearchKey] = swipeDown
+            prefs[ProfilesKey] = values.optString("profiles", "")
+            values.optString("activeProfile").takeIf { it.isNotBlank() }?.let { prefs[ActiveProfileKey] = it }
         }
     }
 
+    val profiles: Flow<List<LauncherProfile>> = context.launcherDataStore.data.map {
+        LauncherProfileCodec.decode(it[ProfilesKey].orEmpty())
+    }
+    val activeProfileId: Flow<String?> = context.launcherDataStore.data.map {
+        it[ActiveProfileKey]?.takeIf(String::isNotBlank)
+    }
     val favorites: Flow<Set<String>> = context.launcherDataStore.data.map {
         it[FavoritesKey] ?: emptySet()
     }
@@ -170,6 +182,79 @@ class LauncherPreferences(private val context: Context) {
     val onboardingCompleted: Flow<Boolean?> = context.launcherDataStore.data.map {
         it[OnboardingCompletedKey] ?: false
     }
+    suspend fun saveProfile(name: String): LauncherProfile {
+        val cleanName = name.trim().take(32)
+        require(cleanName.isNotBlank()) { "Enter a profile name." }
+        val current = context.launcherDataStore.data.first()
+        val existing = LauncherProfileCodec.decode(current[ProfilesKey].orEmpty())
+        require(existing.size < 12) { "You can save up to 12 profiles." }
+        require(existing.none { it.name.equals(cleanName, ignoreCase = true) }) { "A profile with that name already exists." }
+        val profile = LauncherProfile(
+            id = java.util.UUID.randomUUID().toString(),
+            name = cleanName,
+            mode = runCatching { LauncherMode.valueOf(current[ModeKey] ?: LauncherMode.FLOW.name) }.getOrDefault(LauncherMode.FLOW),
+            themeMode = runCatching { ThemeMode.valueOf(current[ThemeModeKey] ?: ThemeMode.SYSTEM.name) }.getOrDefault(ThemeMode.SYSTEM),
+            gridView = current[GridViewKey] ?: true,
+            appSortMode = runCatching { AppSortMode.valueOf(current[AppSortModeKey] ?: AppSortMode.NAME_ASC.name) }.getOrDefault(AppSortMode.NAME_ASC),
+            appOrder = current[AppOrderKey].orEmpty().split(",").filter(String::isNotBlank).distinct().take(500),
+            favoriteOrder = current[FavoriteOrderKey].orEmpty().split(",").filter { it.isNotBlank() && it in (current[FavoritesKey] ?: emptySet()) }.distinct(),
+            dashboardCards = (current[DashboardCardsKey] ?: DEFAULT_DASHBOARD_CARDS.joinToString(",")).split(",").filter { it in SUPPORTED_DASHBOARD_CARDS }.distinct(),
+            minimalIconSize = (current[MinimalIconSizeKey] ?: 56).coerceIn(40, 72),
+            minimalCompact = current[MinimalCompactKey] ?: false,
+            minimalShowLabels = current[MinimalShowLabelsKey] ?: true,
+            swipeUpToApps = current[SwipeUpToAppsKey] ?: true,
+            swipeDownToSearch = current[SwipeDownToSearchKey] ?: true
+        )
+        context.launcherDataStore.edit { prefs ->
+            prefs[ProfilesKey] = LauncherProfileCodec.encode(existing + profile)
+            prefs[ActiveProfileKey] = profile.id
+        }
+        return profile
+    }
+
+    suspend fun applyProfile(id: String) {
+        val profile = LauncherProfileCodec.decode(context.launcherDataStore.data.first()[ProfilesKey].orEmpty())
+            .firstOrNull { it.id == id } ?: error("That profile is no longer available.")
+        context.launcherDataStore.edit { prefs ->
+            prefs[ModeKey] = profile.mode.name
+            prefs[ThemeModeKey] = profile.themeMode.name
+            prefs[GridViewKey] = profile.gridView
+            prefs[AppSortModeKey] = profile.appSortMode.name
+            prefs[AppOrderKey] = profile.appOrder.joinToString(",")
+            prefs[FavoriteOrderKey] = profile.favoriteOrder.filter { it in (prefs[FavoritesKey] ?: emptySet()) }.joinToString(",")
+            prefs[DashboardCardsKey] = profile.dashboardCards.joinToString(",")
+            prefs[MinimalIconSizeKey] = profile.minimalIconSize
+            prefs[MinimalCompactKey] = profile.minimalCompact
+            prefs[MinimalShowLabelsKey] = profile.minimalShowLabels
+            prefs[SwipeUpToAppsKey] = profile.swipeUpToApps
+            prefs[SwipeDownToSearchKey] = profile.swipeDownToSearch
+            prefs[ActiveProfileKey] = profile.id
+        }
+    }
+
+    suspend fun renameProfile(id: String, name: String) {
+        val cleanName = name.trim().take(32)
+        require(cleanName.isNotBlank()) { "Enter a profile name." }
+        context.launcherDataStore.edit { prefs ->
+            val profiles = LauncherProfileCodec.decode(prefs[ProfilesKey].orEmpty())
+            require(profiles.none { it.id != id && it.name.equals(cleanName, ignoreCase = true) }) {
+                "A profile with that name already exists."
+            }
+            require(profiles.any { it.id == id }) { "That profile is no longer available." }
+            prefs[ProfilesKey] = LauncherProfileCodec.encode(profiles.map {
+                if (it.id == id) it.copy(name = cleanName) else it
+            })
+        }
+    }
+
+    suspend fun deleteProfile(id: String) {
+        context.launcherDataStore.edit { prefs ->
+            val remaining = LauncherProfileCodec.decode(prefs[ProfilesKey].orEmpty()).filterNot { it.id == id }
+            prefs[ProfilesKey] = LauncherProfileCodec.encode(remaining)
+            if (prefs[ActiveProfileKey] == id) prefs.remove(ActiveProfileKey)
+        }
+    }
+
     suspend fun toggleFavorite(packageName: String, current: Set<String>) {
         context.launcherDataStore.edit { prefs ->
             val storedFavorites = prefs[FavoritesKey] ?: current

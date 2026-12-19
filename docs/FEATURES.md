@@ -87,7 +87,7 @@ This document describes intended behavior and marks what is implemented today. A
 | Long-press menu | P1 | Implemented (initial) | Favourite toggle, App info and uninstall request |
 | Android widgets | P2 | Implemented (initial) | A WIDGETS action opens a native host panel. Users can browse installed providers, approve binding through Android when required, complete provider configuration, display interactive AppWidgetHostView instances and remove them. Widget IDs persist locally; no account, network request or broad permission is added. Widget instances/content are not part of settings backup. Provider sizing, rotation and OEM behavior still need device validation. |
 | Media controls | P2 | Implemented (initial) | A music-note action opens a media panel. Uses MediaSessionManager and MediaController to discover the active session and send previous/play/pause/next transport commands; displays track, artist, source app and playback state. Requires the user to explicitly enable WENOVA in Android Notification access. WENOVA does not inspect notification content. No audio is played or routed by WENOVA; the source app and Android retain playback/output ownership. Validate provider compatibility on physical devices. |
-| Profiles | P2 | Planned | Save mode, layout, theme and favourites presentation presets |
+| Profiles | P2 | Implemented (initial) | Save, apply, rename and delete up to 12 local profiles. Captures mode, appearance, grid/list, app sorting/order, favourite order, Smart cards and Minimal appearance/gestures. Actual favourite membership, installed apps, reminders and widget instances remain shared/local and are not changed. Profiles are included in settings backup/restore. |
 | Backup/restore | P1 | Implemented (initial) | Versioned JSON export/import through Android's document picker; includes launcher preferences, favourites, app ordering, dashboard layout, reminders and focus session. Restore validates format/version and confirms before replacing local settings. Installed apps and widget data are not included. |
 | Usage insights | Later | Not committed | Requires special permission and platform compatibility review |
 | Focus sessions | P1 | Implemented (initial) | Local countdown only; no app blocking or notification delivery |
@@ -167,3 +167,12 @@ The MVP is ready for external testing only when:
 - Minimal favourites use adaptive-width columns instead of a fixed three-column grid.
 - The app drawer and A–Z navigation retain adaptive grid sizing and a separate list layout.
 - Large text remains governed by Android font scaling; long device, landscape, split-screen and foldable combinations remain part of physical-device validation.
+
+
+### Named launcher profiles
+
+- Open **PROFILES** from the home header to save the current presentation as a named profile.
+- Apply a saved profile to restore its mode, appearance, grid/list choice, app sorting/order, favourite ordering, Smart dashboard card order and Minimal appearance/gesture preferences.
+- Rename or delete saved profiles. Up to 12 profiles are stored locally in Preferences DataStore.
+- Profiles intentionally do not snapshot installed apps, actual favourite membership, reminders, focus-session progress, weather city, calendar data or widget instances. These remain shared or device-local so switching a work/personal presentation cannot silently remove apps or personal data.
+- Profiles are included in JSON settings backup/restore. Older version-1 backups without profile data remain supported.

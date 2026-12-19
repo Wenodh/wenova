@@ -116,6 +116,8 @@ fun HomeScreen() {
     val minimalShowLabels by preferences.minimalShowLabels.collectAsState(initial = true)
     val swipeUpToApps by preferences.swipeUpToApps.collectAsState(initial = true)
     val swipeDownToSearch by preferences.swipeDownToSearch.collectAsState(initial = true)
+    val savedProfiles by preferences.profiles.collectAsState(initial = emptyList())
+    val activeProfileId by preferences.activeProfileId.collectAsState(initial = null)
     val searchFocusRequester = remember { FocusRequester() }
     val retroFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -129,6 +131,7 @@ fun HomeScreen() {
     var showAppearanceSettings by rememberSaveable { mutableStateOf(false) }
     var showWidgets by rememberSaveable { mutableStateOf(false) }
     var showMediaControls by rememberSaveable { mutableStateOf(false) }
+    var showProfiles by rememberSaveable { mutableStateOf(false) }
     var showFirstRunSetup by rememberSaveable { mutableStateOf(false) }
     var firstRunMode by rememberSaveable { mutableStateOf(LauncherMode.FLOW.name) }
     var showAppSortDialog by rememberSaveable { mutableStateOf(false) }
@@ -368,6 +371,7 @@ fun HomeScreen() {
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            TextButton(onClick = { showProfiles = true }) { Text("PROFILES") }
             if (mode == LauncherMode.MINIMAL) {
                 TextButton(onClick = { showMinimalSettings = true }) { Text("STYLE") }
             }
@@ -711,6 +715,17 @@ fun HomeScreen() {
             onDismiss = { showAppearanceSettings = false }
         )
     }
+    if (showProfiles) {
+        LauncherProfilesDialog(
+            profiles = savedProfiles,
+            activeProfileId = activeProfileId,
+            onSave = { name -> scope.launch { runCatching { preferences.saveProfile(name) }.onFailure { Toast.makeText(context, it.message ?: "Profile could not be saved", Toast.LENGTH_LONG).show() } } },
+            onApply = { id -> scope.launch { runCatching { preferences.applyProfile(id) }.onSuccess { showAllApps = false; query = ""; t9Query = ""; Toast.makeText(context, "Profile applied", Toast.LENGTH_SHORT).show() }.onFailure { Toast.makeText(context, it.message ?: "Profile could not be applied", Toast.LENGTH_LONG).show() } } },
+            onRename = { id, name -> scope.launch { runCatching { preferences.renameProfile(id, name) }.onFailure { Toast.makeText(context, it.message ?: "Profile could not be renamed", Toast.LENGTH_LONG).show() } } },
+            onDelete = { id -> scope.launch { preferences.deleteProfile(id) } },
+            onDismiss = { showProfiles = false }
+        )
+    }
     if (showWidgets) {
         WidgetsDialog(onDismiss = { showWidgets = false })
     }
@@ -855,6 +870,93 @@ private fun FirstRunSetupDialog(
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Not now") }
         }
+    )
+}
+
+@Composable
+private fun LauncherProfilesDialog(
+    profiles: List<LauncherProfile>,
+    activeProfileId: String?,
+    onSave: (String) -> Unit,
+    onApply: (String) -> Unit,
+    onRename: (String, String) -> Unit,
+    onDelete: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var newName by rememberSaveable { mutableStateOf("") }
+    var renameId by rememberSaveable { mutableStateOf<String?>(null) }
+    var renameName by rememberSaveable { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Launcher profiles") },
+        text = {
+            Column(
+                modifier = Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text("Save this setup or switch between saved layouts. Profiles include mode, appearance, app ordering, favourites presentation and Smart dashboard layout. Your installed apps and actual favourite membership are not changed.")
+                OutlinedTextField(
+                    value = newName,
+                    onValueChange = { newName = it.take(32) },
+                    label = { Text("New profile name") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedButton(
+                    onClick = { onSave(newName); newName = "" },
+                    enabled = newName.isNotBlank() && profiles.size < 12,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(if (profiles.size >= 12) "PROFILE LIMIT REACHED" else "SAVE CURRENT SETUP") }
+                if (profiles.isEmpty()) {
+                    Text("No saved profiles yet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                profiles.forEach { profile ->
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(profile.name, fontWeight = FontWeight.SemiBold)
+                                    Text("${profile.mode.name.lowercase().replaceFirstChar { it.uppercase() }} · ${profile.themeMode.name.lowercase()}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                if (activeProfileId == profile.id) {
+                                    Text("ACTIVE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                            if (renameId == profile.id) {
+                                OutlinedTextField(
+                                    value = renameName,
+                                    onValueChange = { renameName = it.take(32) },
+                                    label = { Text("Rename profile") },
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
+                                    TextButton(onClick = { renameId = null }) { Text("Cancel") }
+                                    TextButton(onClick = { onRename(profile.id, renameName); renameId = null }) { Text("Save name") }
+                                }
+                            } else {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    TextButton(onClick = { onApply(profile.id) }, modifier = Modifier.weight(1f)) { Text("APPLY") }
+                                    TextButton(onClick = { renameId = profile.id; renameName = profile.name }) { Text("RENAME") }
+                                    TextButton(onClick = { onDelete(profile.id) }) { Text("DELETE") }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } }
     )
 }
 

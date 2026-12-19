@@ -43,7 +43,7 @@ The exact settings screen can vary by Android version and device manufacturer.
 - Local search by app label and package name.
 - A–Z navigation rail for visible app initials.
 - Long-press actions for favourite toggle, Android App info and system uninstall request.
-- Preferences DataStore persistence for favourites, mode, System/Light/Dark appearance, grid/list choice, Minimal icon size/spacing/labels and swipe gesture toggles, plus Smart dashboard card visibility/order, local reminders, offline focus sessions and the optional city-based weather card.
+- Preferences DataStore persistence for favourites, mode, System/Light/Dark appearance, grid/list choice, Minimal icon size/spacing/labels and swipe gesture toggles, plus Smart dashboard card visibility/order, local reminders, offline focus sessions, optional city-based weather and up to 12 named launcher profiles.
 - Versioned JSON backup/restore for launcher preferences using Android's system document picker; restore confirms before replacing settings.
 - Material You wallpaper-derived colors on Android 12+ when Follow device is selected; forced Light and Dark brand palettes are also available from the global Appearance control.
 - Package-added, package-removed, package-replaced and package-changed refresh handling while the Home screen is active.
@@ -88,6 +88,7 @@ The generated debug APK is suitable for development testing, not production dist
 - [ ] Pin and unpin favourites; force-stop and reopen WENOVA.
 - [ ] In Minimal, manage favourites, move apps up/down, remove one and verify the saved order after restart.
 - [ ] Switch between Minimal, Flow, Retro and Smart; confirm the mode survives restart.
+- [ ] Save profiles for different modes, apply each, rename/delete profiles, verify the 12-profile limit and confirm profiles survive backup/restore.
 - [ ] In Retro, verify T9 digit mapping, result filtering, clear and backspace.
 - [ ] In Smart, verify local time/date updates, battery/charging changes and favourite app shortcuts.
 - [ ] In Smart, hide/show cards, reorder them, reset the layout and verify it survives force-stop/restart.

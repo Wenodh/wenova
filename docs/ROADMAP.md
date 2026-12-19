@@ -90,7 +90,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Local reminders card with create, edit, complete and delete; DataStore persistence and optional notifications.
 - [x] Optional Smart weather card using Open-Meteo, manual city entry and no location permission; disabled by default.
 - [x] Battery information card (live status while dashboard is visible).
-- [ ] Named launcher profiles.
+- [x] Initial named launcher profiles: save, apply, rename and delete up to 12 local presentation presets; profile settings are included in settings backup/restore.
 - [x] Versioned local backup/restore for launcher preferences using Android's document picker; import is validated and requires confirmation.
 
 **Exit criteria:** integrations are optional, permission-transparent and do not harm Home reliability. Native widget hosting is an initial implementation; provider compatibility, resize behavior, rotation and long-running host lifecycle still need physical-device validation. Widget instances are local and are not included in JSON settings backups. Media controls require the user to explicitly enable WENOVA in Android Notification access; WENOVA uses this only to discover media sessions and send transport commands, and does not inspect notification content. Session behavior varies by player and must be validated on-device.
@@ -123,7 +123,8 @@ A feature is complete only when:
 
 ## Next engineering tasks
 
-0. Validate responsive layouts at 320/360/393/600/840+ dp widths, portrait/landscape, split-screen, foldable posture changes and 1.0×–2.0× font scales; refine any clipping found on Nothing Phone (2).
+0. Complete the responsive pass with landscape/split-screen/foldable-aware composition and font-scale UI tests.
+1. Validate responsive layouts at 320/360/393/600/840+ dp widths, portrait/landscape, split-screen, foldable posture changes and 1.0×–2.0× font scales; refine any clipping found on Nothing Phone (2).
 
 1. Validate the redesigned Minimal home on Nothing Phone (2), including empty favourites, 1–3 pinned apps, many favourites, gestures and larger font sizes.
 2. Validate app shortcuts on Nothing Phone (2) after setting WENOVA as the default launcher; compare apps with and without published shortcuts and confirm fallback actions remain available.
