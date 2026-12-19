@@ -329,6 +329,7 @@ This milestone changes visual styling only. It does not change app navigation, k
 - [x] Add immediate theme switching under Settings → Appearance.
 - [x] Add per-surface glass depth, restrained specular edge highlights and layered translucent treatments to Smart dashboard cards and non-text-only app rows.
 - [x] Add compact visual preview swatches for all five theme styles in Appearance settings.
+- [x] Animate key theme colour tokens during style/light-dark changes to avoid abrupt palette jumps.
 - [ ] Add automated contrast/accessibility coverage; validate transparency and text contrast across wallpapers and light/dark modes.
 - [ ] Evaluate true backdrop blur only if a reliable, low-cost Android implementation is available; current glass treatment intentionally avoids per-card blur.
 - [ ] Validate all three launcher modes, especially Retro LCD readability, on Nothing Phone (2).
