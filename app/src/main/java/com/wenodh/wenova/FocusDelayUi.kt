@@ -27,6 +27,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.wenodh.wenova.data.InstalledApp
 import com.wenodh.wenova.data.matches
@@ -133,22 +135,30 @@ fun FocusDelayCountdownDialog(
     appLabel: String,
     remainingSeconds: Int,
     allowImmediateBypass: Boolean,
+    retroMode: Boolean = false,
     onCancel: () -> Unit,
     onOpenNow: () -> Unit
 ) {
     AlertDialog(
         onDismissRequest = onCancel,
-        title = { Text("Before opening $appLabel") },
+        title = { Text(if (retroMode) "FOCUS PAUSE" else "Before opening $appLabel", fontFamily = if (retroMode) FontFamily.Monospace else FontFamily.Default) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (retroMode) {
+                    Text(appLabel.uppercase(), style = MaterialTheme.typography.titleMedium,
+                        fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+                }
                 Text(
                     remainingSeconds.coerceAtLeast(0).toString(),
                     style = MaterialTheme.typography.displayLarge,
+                    fontFamily = if (retroMode) FontFamily.Monospace else FontFamily.Default,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    "Take a moment. This app will open automatically when the timer ends.",
-                    style = MaterialTheme.typography.bodyMedium
+                    if (retroMode) "WAIT BEFORE OPENING" else "Take a moment. This app will open automatically when the timer ends.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontFamily = if (retroMode) FontFamily.Monospace else FontFamily.Default
                 )
             }
         },
