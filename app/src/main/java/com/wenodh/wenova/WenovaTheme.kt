@@ -20,8 +20,11 @@ private val WenovaDarkColors = darkColorScheme(
     primary = Color(0xFFA8EE65),
     onPrimary = Color(0xFF172018),
     background = Color(0xFF0C1115),
-    surface = Color(0xFF172128),
+    surface = Color(0xFF151B20),
     onSurface = Color(0xFFF3F6F2),
+    surfaceVariant = Color(0xFF222B32),
+    onSurfaceVariant = Color(0xFFB8C3C9),
+    outlineVariant = Color(0xFF354149),
     secondary = Color(0xFF8DBD72)
 )
 
@@ -31,6 +34,9 @@ private val WenovaLightColors = lightColorScheme(
     background = Color(0xFFF6F8F3),
     surface = Color.White,
     onSurface = Color(0xFF171D17),
+    surfaceVariant = Color(0xFFE9EEE7),
+    onSurfaceVariant = Color(0xFF4E5B4D),
+    outlineVariant = Color(0xFFD5DED2),
     secondary = Color(0xFF526D3C)
 )
 
