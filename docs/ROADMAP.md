@@ -128,8 +128,6 @@ A user-controlled pause before WENOVA launches selected apps, intended to interr
 
 **Acceptance criteria:** with Focus Delay enabled, selected apps launched through any WENOVA mode show the configured pause and then open automatically unless cancelled. Unselected apps and all apps when the master switch is off launch normally. The behavior is local, transparent and does not claim system-wide app blocking.
 
-**Acceptance criteria:** selected apps launched through WENOVA show the configured pause and then open automatically unless cancelled. Unselected apps and all apps when the master switch is off launch normally. This is a local launcher feature, not system-wide app blocking.
-
 ## Milestone 5 — Wellbeing and release readiness
 
 - [x] Offline Smart focus-session card with 15/25/45/60-minute presets, pause/resume/reset and persisted countdown state.
