@@ -1,5 +1,6 @@
 package com.wenodh.wenova
 
+import android.content.Intent
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -25,6 +26,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -70,6 +72,7 @@ fun RetroFeaturePhoneScreen(
     onAssignNumberShortcut: (InstalledApp, String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val compactHeight = LocalConfiguration.current.screenHeightDp < 820
     val background = if (isLight) RetroLight else RetroDark
@@ -314,19 +317,20 @@ fun RetroFeaturePhoneScreen(
             }
             Spacer(Modifier.height(6.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(when (page) {
-                    RetroPage.HOME -> "MENU"
-                    else -> "MENU"
-                }, color = mutedText, fontSize = 10.sp, fontFamily = FontFamily.Monospace,
-                    modifier = Modifier.weight(1f))
+                Text("MENU", color = mutedText, fontSize = 10.sp, fontFamily = FontFamily.Monospace,
+                    modifier = Modifier.weight(1f).clickable(role = Role.Button) { go(RetroPage.MENU) }
+                        .semantics { contentDescription = "Open menu" })
                 Text(when (page) {
                     RetroPage.SEARCH -> if (selectedApp != null) "OPEN" else "OK"
                     RetroPage.HOME -> "OPEN"
                     else -> "SELECT"
                 }, color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
-                Text("BACK", color = mutedText, fontSize = 10.sp,
-                    fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+                    fontFamily = FontFamily.Monospace,
+                    modifier = Modifier.weight(1f).clickable(role = Role.Button) { activate() },
+                    textAlign = TextAlign.Center)
+                Text("BACK", color = mutedText, fontSize = 10.sp, fontFamily = FontFamily.Monospace,
+                    modifier = Modifier.weight(1f).clickable(role = Role.Button) { back() }
+                        .semantics { contentDescription = "Go back" }, textAlign = TextAlign.End)
             }
         }
 
@@ -339,14 +343,25 @@ fun RetroFeaturePhoneScreen(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 RetroDirectionKey("↑", "Move up", keyColor, focusedColor, primaryText,
                     modifier = Modifier.weight(1f)) { moveSelection(-1) }
-                RetroDirectionKey("↓", "Move down", keyColor, focusedColor, primaryText,
-                    modifier = Modifier.weight(1f)) { moveSelection(1) }
                 RetroDirectionKey("←", "Move left", keyColor, focusedColor, primaryText,
                     modifier = Modifier.weight(1f)) { moveSelection(-1) }
-                RetroDirectionKey("→", "Move right", keyColor, focusedColor, primaryText,
-                    modifier = Modifier.weight(1f)) { moveSelection(1) }
                 RetroDirectionKey("OK", "Select", keyColor, focusedColor, accent,
                     modifier = Modifier.weight(1f), onClick = ::activate, emphasized = true)
+                RetroDirectionKey("→", "Move right", keyColor, focusedColor, primaryText,
+                    modifier = Modifier.weight(1f)) { moveSelection(1) }
+                RetroDirectionKey("↓", "Move down", keyColor, focusedColor, primaryText,
+                    modifier = Modifier.weight(1f)) { moveSelection(1) }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                RetroDeckAction("CALL", keyColor, accent, Modifier.weight(1f)) {
+                    runCatching { context.startActivity(Intent(Intent.ACTION_DIAL)) }
+                }
+                RetroDeckAction("END", focusedColor, primaryText, Modifier.weight(1f)) {
+                    // END exits the current Retro flow; Android controls active-call termination.
+                    query = ""
+                    numericMode = false
+                    go(RetroPage.HOME)
+                }
             }
             Spacer(Modifier.height(2.dp))
             val keypadRows = listOf(
@@ -386,17 +401,6 @@ fun RetroFeaturePhoneScreen(
                             })
                     }
                 }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                RetroSoftKey("MENU", keyColor, primaryText, Modifier.weight(1f)) { go(RetroPage.MENU) }
-                RetroSoftKey("OK", focusedColor, accent, Modifier.weight(1f), enabled = when (page) {
-                    RetroPage.SEARCH -> selectedApp != null
-                    RetroPage.ALL_APPS -> orderedApps.isNotEmpty()
-                    RetroPage.FAVOURITES -> favoriteApps.isNotEmpty()
-                    RetroPage.RECENTS -> recents.isNotEmpty()
-                    else -> true
-                }, onClick = ::activate)
-                RetroSoftKey("BACK", keyColor, primaryText, Modifier.weight(1f)) { back() }
             }
         }
     }
@@ -451,11 +455,11 @@ private fun RetroNumericKey(
     digit: String, letters: String, keyColor: Color, focusedColor: Color,
     primaryText: Color, modifier: Modifier = Modifier, onClick: () -> Unit, onLongClick: () -> Unit
 ) {
-    Surface(Modifier.then(modifier).heightIn(min = 48.dp).combinedClickable(
+    Surface(Modifier.then(modifier).height(54.dp).combinedClickable(
         role = Role.Button, onClick = onClick, onLongClick = onLongClick
     ).semantics { contentDescription = if (letters.isBlank()) digit else "$digit, $letters" },
         shape = RoundedCornerShape(12.dp), color = if (digit == "5") focusedColor else keyColor) {
-        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        Column(Modifier.fillMaxWidth().fillMaxHeight().padding(vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Text(digit, fontSize = 19.sp, color = primaryText, fontWeight = FontWeight.SemiBold,
                 fontFamily = FontFamily.Monospace)
@@ -465,18 +469,26 @@ private fun RetroNumericKey(
     }
 }
 
+
 @Composable
-private fun RetroSoftKey(
+private fun RetroDeckAction(
     label: String, keyColor: Color, textColor: Color, modifier: Modifier = Modifier,
-    enabled: Boolean = true, onClick: () -> Unit
+    onClick: () -> Unit
 ) {
-    Surface(Modifier.then(modifier).heightIn(min = 48.dp).clickable(
-        enabled = enabled, role = Role.Button, onClick = onClick
-    ).semantics { contentDescription = label },
-        shape = RoundedCornerShape(12.dp), color = keyColor, contentColor = textColor) {
+    Surface(
+        modifier = modifier.height(40.dp).clickable(role = Role.Button, onClick = onClick)
+            .semantics {
+                contentDescription = if (label == "CALL") "Open phone dialer" else
+                    "End Retro session and return home; does not end an active phone call"
+            },
+        shape = RoundedCornerShape(10.dp),
+        color = keyColor,
+        contentColor = textColor
+    ) {
         Box(contentAlignment = Alignment.Center) {
             Text(label, fontSize = 10.sp, fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp, fontFamily = FontFamily.Monospace)
+                letterSpacing = 1.2.sp, fontFamily = FontFamily.Monospace)
         }
     }
 }
+
