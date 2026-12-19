@@ -43,3 +43,10 @@ This is an in-process, screen-lifecycle-scoped receiver, not a permanent backgro
 - The alphabet rail displays A–Z initials only and jumps to the first matching item. It is not a draggable fast-scroll control.
 - Custom app ordering applies to Flow and the app drawer; it is independent of Minimal favourites ordering. App sort mode and custom order persist in Preferences DataStore.
 - Physical-device accessibility and large-font validation is still required.
+
+
+## Minimal search and result navigation
+
+Minimal resets its app-list/grid scroll position to the beginning whenever the query, destination or presentation changes. A no-results query presents a direct Clear search action; clearing retains search focus and requests the keyboard so another query can be entered immediately. An empty All apps view offers a return-to-Home action.
+
+Search matching and ranking remain shared with the existing installed-app catalogue. No contacts, notification content, cloud results or additional permissions are introduced.
