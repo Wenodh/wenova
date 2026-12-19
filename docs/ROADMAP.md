@@ -246,3 +246,12 @@ Do not mark a device, policy or release item complete from source inspection alo
 ## Three-mode completion rule
 
 Minimal, Retro and Smart each have an initial implementation in the repository. LightOS-inspired behavior is the design direction for Minimal. A mode's initial implementation checkbox does not close its device, accessibility, compatibility or release-validation work. Use [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) as the consolidated status source.
+
+
+## Retro adaptive display refinement
+
+- [x] Remove redundant outer screen margins and let the display occupy the remaining vertical space.
+- [x] Size the keypad and navigation deck by their required control heights rather than proportional screen weights.
+- [x] Hide the numeric keypad automatically on All Apps and provide an accessible header toggle to show it again.
+- [x] Rename the Retro app-search destination to Find while preserving T9 and numeric matching behavior.
+- [ ] Validate spacing, keypad toggle reachability and list scrolling on Nothing Phone (2), including compact-height and landscape windows.

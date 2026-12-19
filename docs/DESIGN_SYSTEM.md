@@ -83,7 +83,7 @@ Currently present in the initial UI:
 - Compact WENOVA wordmark and a single Settings entry in the shared home header.
 - Soft-surface app search with an explicit clear action.
 - Minimal locale-aware clock/date, text-first ordered favourites, search and separate All apps destination.
-- Retro feature-phone shell with a scrollable upper display, one horizontal row of equal-height Up / Down / Left / Right / OK navigation buttons, a 12-key numeric keypad, fixed MENU / OK / BACK soft keys, contextual display hints and explicit T9 result selection.
+- Retro feature-phone shell with an edge-to-edge, height-flexible upper display, compact 48dp directional controls, CALL / END actions, an optional 12-key keypad that hides on All Apps and can be restored from the display header, contextual display hints and explicit Find/T9 result selection.
 - Smart dashboard greeting, date context, time hero, battery level bar, gently elevated primary information cards and animated content resizing.
 - App icon and label.
 - Favourite chip and toggle.
@@ -144,3 +144,8 @@ These are three presentations within one launcher. A redesign or theme direction
 - The dialler does not access call history or SMS and adds no READ_CONTACTS, CALL_PHONE or READ_CALL_LOG permission. END exits the current Retro flow to Home and is not a cellular hang-up action.
 - Numeric keys use a uniform fixed height, including digit 1 without a letter caption.
 - Use reclaimed vertical space for useful phone actions while preserving minimum touch-target dimensions.
+
+
+## Retro adaptive layout
+
+The Retro upper display owns the remaining vertical space after the control deck. The keypad is content-sized rather than assigned a percentage of the screen. All Apps hides only the numeric keypad, retaining navigation, CALL / END and the header toggle. The display header exposes an accessible KEYPAD / HIDE action. Standard-height numeric keys are 56dp; compact windows use 48dp to preserve the display without reducing below a practical touch target.
