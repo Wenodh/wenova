@@ -4,6 +4,7 @@ import android.content.Context
 import android.provider.CalendarContract
 import java.time.Instant
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -15,7 +16,7 @@ data class CalendarEvent(
     val location: String
 ) {
     fun displayTime(zoneId: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.getDefault()): String {
-        val start = Instant.ofEpochMilli(beginMillis).atZone(zoneId)
+        val start = Instant.ofEpochMilli(beginMillis).atZone(if (allDay) ZoneOffset.UTC else zoneId)
         if (allDay) {
             return "All day · " + start.format(DateTimeFormatter.ofPattern("EEE, d MMM", locale))
         }
@@ -52,7 +53,7 @@ object CalendarEvents {
             context.contentResolver.query(
                 uri,
                 projection,
-                "${CalendarContract.Instances.END} >= ?",
+                "${CalendarContract.Instances.VISIBLE} = 1 AND ${CalendarContract.Instances.END} >= ?",
                 arrayOf(nowMillis.toString()),
                 "${CalendarContract.Instances.BEGIN} ASC"
             )?.use { cursor ->
