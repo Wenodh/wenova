@@ -52,6 +52,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Retro keypad mode (initial keypad and app results).
 - [x] Refine Retro control deck: Up / Left / OK / Right / Down order, actionable upper soft-key hints, CALL/END actions and uniform numeric-key sizing.
 - [x] Add a dedicated Retro in-app dialler with independent number entry, contact-picker handoff and Android ACTION_DIAL integration.
+- [x] Give Retro an immersive full-width layout, hide the status bar while active, preserve the navigation/gesture inset and restore system bars in other modes.
 - [x] T9 search (offline label-prefix matching; refinement and device validation remain).
 - [x] Smart dashboard shell (time/date, battery and favourite shortcuts).
 - [x] Smart card visibility, ordering and reset controls with DataStore persistence.
@@ -166,7 +167,7 @@ The detailed product specification and phased implementation plan live in [RETRO
 - [x] Phase 4 — contextual app actions and configurable persistent number shortcuts (digits 1–9); stale assignments are cleared when apps disappear.
 - [ ] Phase 5 — accessibility, visual polish and Nothing Phone (2) validation.
 
-The Retro shell, menu/navigation surfaces, T9 search, explicit launch, horizontal navigation controls, dedicated number-entry dialler, contact-picker handoff, contextual app actions and persistent number shortcuts are implemented. The full accessibility/device audit remains open. Implementation status does not imply OEM or physical-device validation.
+The Retro shell, menu/navigation surfaces, T9 search, explicit launch, horizontal navigation controls, dedicated number-entry dialler, contact-picker handoff, contextual app actions, persistent number shortcuts and immersive full-width/status-bar treatment are implemented. The full accessibility/device audit remains open. Implementation status does not imply OEM or physical-device validation.
 
 
 ## Milestone 3C — LightOS-inspired Minimal home (P1)
