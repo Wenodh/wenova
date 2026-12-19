@@ -122,7 +122,6 @@ fun HomeScreen() {
     val savedProfiles by preferences.profiles.collectAsState(initial = emptyList())
     val activeProfileId by preferences.activeProfileId.collectAsState(initial = null)
     val searchFocusRequester = remember { FocusRequester() }
-    val retroFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()
     var apps by remember { mutableStateOf<List<InstalledApp>>(emptyList()) }
@@ -186,7 +185,6 @@ fun HomeScreen() {
             showFirstRunSetup = true
         }
     }
-    LaunchedEffect(mode) { if (mode == LauncherMode.RETRO) retroFocusRequester.requestFocus() }
 
     DisposableEffect(context) {
         val filter = android.content.IntentFilter().apply {
@@ -274,31 +272,6 @@ fun HomeScreen() {
             .animateContentSize()
             .wrapContentWidth(Alignment.CenterHorizontally)
             .widthIn(max = 840.dp)
-            .focusRequester(retroFocusRequester)
-            .focusable(enabled = mode == LauncherMode.RETRO)
-            .onPreviewKeyEvent { event ->
-                if (mode != LauncherMode.RETRO || event.type != KeyEventType.KeyDown) false
-                else {
-                    val code = event.nativeKeyEvent.keyCode
-                    when (code) {
-                        in AndroidKeyEvent.KEYCODE_0..AndroidKeyEvent.KEYCODE_9 -> {
-                            if (t9Query.length < 16) t9Query += (code - AndroidKeyEvent.KEYCODE_0).toString()
-                            true
-                        }
-                        in AndroidKeyEvent.KEYCODE_NUMPAD_0..AndroidKeyEvent.KEYCODE_NUMPAD_9 -> {
-                            if (t9Query.length < 16) t9Query += (code - AndroidKeyEvent.KEYCODE_NUMPAD_0).toString()
-                            true
-                        }
-                        AndroidKeyEvent.KEYCODE_DEL -> { if (t9Query.isNotEmpty()) t9Query = t9Query.dropLast(1); true }
-                        AndroidKeyEvent.KEYCODE_FORWARD_DEL, AndroidKeyEvent.KEYCODE_ESCAPE -> { t9Query = ""; true }
-                        AndroidKeyEvent.KEYCODE_ENTER, AndroidKeyEvent.KEYCODE_NUMPAD_ENTER -> {
-                            t9Apps.firstOrNull()?.let(::launchApp)
-                            true
-                        }
-                        else -> false
-                    }
-                }
-            }
             .windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = horizontalContentPadding)
             .pointerInput(mode, showAllApps, swipeUpToApps, swipeDownToSearch) {
                 if (mode == LauncherMode.MINIMAL && !showAllApps) {

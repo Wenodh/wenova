@@ -13,8 +13,8 @@ class T9EngineTest {
     }
 
     @Test fun encodesWordsWithZeroSeparators() {
-        assertEquals("46630277", T9Engine.encodeWords("Home Apps"))
-        assertEquals("9683068742", T9Engine.encodeWords("You Music"))
+        assertEquals("466302777", T9Engine.encodeWords("Home Apps"))
+        assertEquals("968068742", T9Engine.encodeWords("You Music"))
     }
 
     @Test fun matchesExactFullNameAndPrefixes() {

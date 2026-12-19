@@ -363,7 +363,7 @@ private fun RetroDirectionKey(
     label: String, description: String, keyColor: Color, focusedColor: Color,
     textColor: Color, emphasized: Boolean = false, onClick: () -> Unit
 ) {
-    Surface(Modifier.size(width = 64.dp, height = 36.dp).clickable(role = Role.Button, onClick = onClick)
+    Surface(Modifier.size(width = 64.dp, height = 48.dp).clickable(role = Role.Button, onClick = onClick)
         .semantics { contentDescription = description },
         shape = RoundedCornerShape(10.dp), color = if (emphasized) focusedColor else keyColor) {
         Box(contentAlignment = Alignment.Center) {
