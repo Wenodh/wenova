@@ -73,7 +73,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Establish a stronger WENOVA header hierarchy and mode-specific descriptors.
 - [x] Replace the generic search field with a soft-surface search control and clear action.
 - [x] Introduce tonal app-icon tiles and refine light/dark neutral surface palettes.
-- [ ] Redesign Minimal as a complete favourites-first home experience.
+- [x] First Minimal redesign: spacious favourites grid, pinned count, helpful empty state, app-library action and gesture guidance.
 - [ ] Give Retro a distinctive LCD/keypad visual system with tactile feedback.
 - [ ] Recompose Smart as a deliberate glanceable dashboard instead of generic stacked cards.
 - [ ] Add restrained, interruptible mode and interaction motion after visual layouts stabilize.
@@ -121,13 +121,14 @@ A feature is complete only when:
 
 ## Next engineering tasks
 
-1. Validate app shortcuts on Nothing Phone (2) after setting WENOVA as the default launcher; compare apps with and without published shortcuts and confirm fallback actions remain available.
-2. Install the latest debug APK on the Nothing Phone (2) and validate first-run setup, mode selection and default Home settings hand-off.
-3. Validate Home selection, package broadcasts, Minimal customization/gestures and grid/list persistence on a physical device.
-4. Validate custom app sorting and ordering persistence after package install/uninstall and process recreation.
-5. Validate refined Retro mode on physical devices, including external keyboards, keypad focus and accessibility.
-6. Validate local reminder notification delivery, permission denial and reboot behavior on physical devices.
-7. Validate focus timer persistence and countdown accuracy across app backgrounding, process recreation and device time changes.
-8. Validate optional weather card with no network, invalid city, refresh and city changes.
-9. Verify all four modes and dialogs at Android font scales of 1.0×, 1.3×, 1.5× and 2.0×; confirm no clipped actions or unreadable app names.
-10. Complete TalkBack navigation checks for app discovery, alphabet navigation, dashboard customization and reorder actions.
+1. Validate the redesigned Minimal home on Nothing Phone (2), including empty favourites, 1–3 pinned apps, many favourites, gestures and larger font sizes.
+2. Validate app shortcuts on Nothing Phone (2) after setting WENOVA as the default launcher; compare apps with and without published shortcuts and confirm fallback actions remain available.
+3. Install the latest debug APK on the Nothing Phone (2) and validate first-run setup, mode selection and default Home settings hand-off.
+4. Validate Home selection, package broadcasts, Minimal customization/gestures and grid/list persistence on a physical device.
+5. Validate custom app sorting and ordering persistence after package install/uninstall and process recreation.
+6. Validate refined Retro mode on physical devices, including external keyboards, keypad focus and accessibility.
+7. Validate local reminder notification delivery, permission denial and reboot behavior on physical devices.
+8. Validate focus timer persistence and countdown accuracy across app backgrounding, process recreation and device time changes.
+9. Validate optional weather card with no network, invalid city, refresh and city changes.
+10. Verify all four modes and dialogs at Android font scales of 1.0×, 1.3×, 1.5× and 2.0×; confirm no clipped actions or unreadable app names.
+11. Complete TalkBack navigation checks for app discovery, alphabet navigation, dashboard customization and reorder actions.
