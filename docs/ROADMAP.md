@@ -200,3 +200,16 @@ The first runtime PR combines the shell and initial menu/navigation surfaces so 
 - [ ] Recheck Flow, Retro and Smart for regressions.
 
 **Exit criteria:** a user can search, recover from a misspelling and browse the app library without losing their place or needing to guess what to do next.
+
+### Milestone 3E — Minimal responsive typography safeguard (P1)
+
+**Runtime implementation branch:** `feat/minimal-responsive-accessibility-polish`
+
+- [x] Size the Minimal clock against available window width and Android font scale.
+- [x] Keep the clock on one line in compact windows.
+- [x] Add unit coverage for compact, standard and larger-font sizing.
+- [ ] Verify clock rendering on physical devices at 1.0×, 1.3×, 1.5× and 2.0× font scales.
+- [ ] Validate landscape, split-screen and foldable window changes.
+- [ ] Complete TalkBack and four-mode regression checks.
+
+**Exit criteria:** the Minimal clock remains readable without horizontal clipping across supported window sizes and system text settings.

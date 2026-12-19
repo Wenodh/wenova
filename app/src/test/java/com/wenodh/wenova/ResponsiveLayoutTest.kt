@@ -25,6 +25,13 @@ class ResponsiveLayoutTest {
         assertEquals(104, minimalFavoriteCellWidth(600))
     }
 
+    @Test fun minimalClockShrinksForNarrowWindowsAndLargerFontScales() {
+        assertEquals(68f, minimalClockFontSize(393, 1f))
+        assertEquals(57.6f, minimalClockFontSize(320, 1f), 0.01f)
+        assertEquals(34f, minimalClockFontSize(393, 2f))
+        assertEquals(28f, minimalClockFontSize(240, 2f))
+    }
+
     @Test fun tabletContentUsesAReadableMaximumWidth() {
         assertEquals(393, maxLauncherContentWidth(393))
         assertEquals(840, maxLauncherContentWidth(1200))

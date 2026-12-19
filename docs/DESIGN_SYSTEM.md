@@ -131,3 +131,7 @@ The first Minimal implementation uses existing Material 3 semantic colors and ty
 The app library's default Minimal list follows the same text-first rule: app labels are primary, app icons and card surfaces are omitted, and the existing favourite toggle remains a secondary action. The optional grid view retains app icons.
 
 No LightOS proprietary assets, fonts or copied interface resources are used. Flow, Retro and Smart keep their existing visual identities.
+
+## Minimal clock responsiveness
+
+The Minimal clock uses a width- and font-scale-aware base size so its time string remains a single line on compact windows and larger accessibility text settings. The system font scale is still respected by Compose; the base size is reduced proportionally to protect the available width. Verify the visual result on physical devices at multiple font scales and in landscape/split-screen.

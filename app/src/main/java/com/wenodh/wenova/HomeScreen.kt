@@ -352,9 +352,17 @@ fun HomeScreen() {
                 )
                 Text(
                     minimalTime,
-                    style = MaterialTheme.typography.displayLarge.copy(fontSize = 68.sp),
+                    modifier = Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.displayLarge.copy(
+                        fontSize = minimalClockFontSize(
+                            screenWidthDp,
+                            LocalConfiguration.current.fontScale
+                        ).sp
+                    ),
                     fontWeight = FontWeight.Light,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         } else {
@@ -2260,4 +2268,11 @@ private fun FavoriteChip(
             if (showLabel) Text(app.label, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.labelMedium)
         }
     }
+}
+
+
+internal fun minimalClockFontSize(screenWidthDp: Int, fontScale: Float): Float {
+    val safeWidth = screenWidthDp.coerceAtLeast(240)
+    val safeFontScale = fontScale.coerceAtLeast(1f)
+    return minOf(68f, (safeWidth * 0.18f) / safeFontScale).coerceAtLeast(28f)
 }
