@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.util.Locale
 
 class CalendarEventTest {
     private val zone = ZoneId.of("UTC")
@@ -11,7 +12,7 @@ class CalendarEventTest {
     @Test fun allDayEventShowsDateWithoutTime() {
         val start = ZonedDateTime.of(2026, 12, 20, 0, 0, 0, 0, zone).toInstant().toEpochMilli()
         val event = CalendarEvent("Holiday", start, start + 86_400_000, true, "")
-        assertEquals("All day · Sun, 20 Dec", event.displayTime(zone))
+        assertEquals("All day · Sun, 20 Dec", event.displayTime(zone, Locale.US))
     }
 
     @Test fun timedEventShowsStartAndEndTimes() {
