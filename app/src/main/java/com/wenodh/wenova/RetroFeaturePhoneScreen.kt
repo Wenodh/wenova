@@ -60,6 +60,7 @@ fun RetroFeaturePhoneScreen(
     modifier: Modifier = Modifier
 ) {
     val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    val compactHeight = LocalConfiguration.current.screenHeightDp < 820
     val background = if (isLight) RetroLight else RetroDark
     val keyColor = if (isLight) RetroLightKey else RetroDarkKey
     val focusedColor = if (isLight) RetroLightFocus else RetroDarkFocus
@@ -171,7 +172,7 @@ fun RetroFeaturePhoneScreen(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Column(
-            modifier = Modifier.weight(0.46f).fillMaxWidth()
+            modifier = Modifier.weight(if (compactHeight) 0.40f else 0.46f).fillMaxWidth()
                 .background(if (isLight) Color.White else RetroDarkSurface, RoundedCornerShape(22.dp))
                 .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
@@ -273,7 +274,7 @@ fun RetroFeaturePhoneScreen(
         }
 
         Column(
-            modifier = Modifier.weight(0.54f).fillMaxWidth(),
+            modifier = Modifier.weight(if (compactHeight) 0.60f else 0.54f).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
