@@ -62,7 +62,8 @@ This document describes intended behavior and marks what is implemented today. A
 - Users can show/hide the initial date/time, battery and favourite-app cards, reorder them with accessible up/down controls, and reset the default layout.
 - Card visibility and order persist locally in Preferences DataStore.
 - Optional Calendar card reads the next 7 days of on-device events after the user explicitly grants Android's READ_CALENDAR permission. It is read-only, refreshes while the dashboard is visible and does not send calendar data over the network.
-- Local Reminders card supports creating, editing, completing and deleting reminders. Titles, due times and completion state persist in Preferences DataStore. Notifications use Android inexact alarms and are optional; Android 13+ asks for notification permission when the user first saves a reminder. If permission is denied, reminders remain visible in the dashboard without notifications. Alarm schedules may need to be recreated after a device reboot when WENOVA is next opened.\n- Network-backed weather remains a future integration.
+- Local Reminders card supports creating, editing, completing and deleting reminders. Titles, due times and completion state persist in Preferences DataStore. Notifications use Android inexact alarms and are optional; Android 13+ asks for notification permission when the user first saves a reminder. If permission is denied, reminders remain visible in the dashboard without notifications. Alarm schedules may need to be recreated after a device reboot when WENOVA is next opened.
+- Network-backed weather remains a future integration.
 
 ## 3. Shared features
 
