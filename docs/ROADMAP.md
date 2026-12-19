@@ -84,7 +84,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 ## Milestone 4 — Integrations
 
 - [x] Initial native Android widget hosting: browse installed widget providers, request Android binding approval when needed, run provider configuration activities, display hosted widgets and remove them.
-- [ ] Media-session controls.
+- [x] Initial media-session controls: discover active Android media sessions through the user-enabled notification-listener access and expose play/pause, previous/next, track, artist, source app and playback state.
 - [x] Optional read-only calendar card for upcoming on-device events (runtime permission requested only when enabled).
 - [x] Local reminders card with create, edit, complete and delete; DataStore persistence and optional notifications.
 - [x] Optional Smart weather card using Open-Meteo, manual city entry and no location permission; disabled by default.
@@ -92,7 +92,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [ ] Named launcher profiles.
 - [x] Versioned local backup/restore for launcher preferences using Android's document picker; import is validated and requires confirmation.
 
-**Exit criteria:** integrations are optional, permission-transparent and do not harm Home reliability. Native widget hosting is an initial implementation; provider compatibility, resize behavior, rotation and long-running host lifecycle still need physical-device validation. Widget instances are local and are not included in JSON settings backups.
+**Exit criteria:** integrations are optional, permission-transparent and do not harm Home reliability. Native widget hosting is an initial implementation; provider compatibility, resize behavior, rotation and long-running host lifecycle still need physical-device validation. Widget instances are local and are not included in JSON settings backups. Media controls require the user to explicitly enable WENOVA in Android Notification access; WENOVA uses this only to discover media sessions and send transport commands, and does not inspect notification content. Session behavior varies by player and must be validated on-device.
 
 ## Milestone 5 — Wellbeing and release readiness
 

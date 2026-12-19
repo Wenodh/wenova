@@ -6,7 +6,7 @@
 <p align="center"><strong>A customizable native Android launcher combining minimalism, fast app discovery, retro interaction and useful intelligence.</strong></p>
 <p align="center"><em>Your phone. Your experience.</em></p>
 
-> **Project status:** Early, installable Android launcher foundation. Four distinct modes, a configurable Smart dashboard, local reminders/focus, native Android widget hosting, and local settings backup/restore are implemented at an initial level. Physical-device validation and release hardening remain outstanding.
+> **Project status:** Early, installable Android launcher foundation. Four distinct modes, a configurable Smart dashboard, local reminders/focus, native Android widget hosting, media-session controls, and local settings backup/restore are implemented at an initial level. Physical-device validation and release hardening remain outstanding.
 
 ## The idea
 
@@ -35,6 +35,7 @@ The current Android app includes:
 - Smart dashboard with live time/date, battery status, favourite-app shortcuts, an optional read-only calendar card, a local reminders card, an offline focus timer and an optional city-based weather card; visibility and ordering are customizable and persisted locally. Weather is opt-in, uses Open-Meteo and does not request device location. Calendar access is requested only when the user enables that card.
 - A–Z rail that jumps to the first matching app initial.
 - Native Android widget host: browse installed widget providers, complete Android binding/configuration flows, display interactive widgets and remove them from the WIDGETS panel. Widget instances remain local to this device.
+- Media controls for active music/podcast sessions: track, artist, source app, playback state and previous/play/pause/next controls. Requires the user to enable WENOVA in Android Notification access; WENOVA does not inspect notification content or play audio itself.
 - Long-press actions to toggle favourites, open Android App info, or request uninstall through Android.
 - Persistent favourites and custom favourite order, mode selection, grid/list preference, Minimal appearance/gesture settings and Smart card layout using Preferences DataStore.
 - Minimal customization for icon size, spacing and label visibility, plus configurable swipe-up and swipe-down home gestures.
@@ -50,7 +51,6 @@ The app catalogue is refreshed on launcher screen entry and after supported pack
 
 - Additional Retro themes and richer per-mode motion treatments.
 - Named launcher profiles.
-- Media-session controls.
 - Advanced onboarding and guided customization beyond the initial mode and default-launcher setup.
 - Icon packs and advanced per-mode customization.
 - Usage insights (subject to Android permission and policy review).
