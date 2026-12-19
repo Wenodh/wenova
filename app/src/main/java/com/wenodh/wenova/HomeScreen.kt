@@ -131,9 +131,11 @@ fun HomeScreen() {
         if (uri != null) scope.launch {
             runCatching {
                 val backup = preferences.createBackup()
-                val output = context.contentResolver.openOutputStream(uri)
-                    ?: error("Could not create the backup file.")
-                output.bufferedWriter(Charsets.UTF_8).use { it.write(backup) }
+                withContext(Dispatchers.IO) {
+                    val output = context.contentResolver.openOutputStream(uri)
+                        ?: error("Could not create the backup file.")
+                    output.bufferedWriter(Charsets.UTF_8).use { it.write(backup) }
+                }
             }.onSuccess {
                 Toast.makeText(context, "WENOVA backup saved", Toast.LENGTH_SHORT).show()
             }.onFailure {
@@ -146,9 +148,11 @@ fun HomeScreen() {
     ) { uri ->
         if (uri != null) scope.launch {
             runCatching {
-                val input = context.contentResolver.openInputStream(uri)
-                    ?: error("Could not open the selected backup.")
-                input.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                withContext(Dispatchers.IO) {
+                    val input = context.contentResolver.openInputStream(uri)
+                        ?: error("Could not open the selected backup.")
+                    input.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                }
             }.onSuccess { pendingBackupRestore = it }
                 .onFailure { Toast.makeText(context, it.message ?: "Backup could not be opened", Toast.LENGTH_LONG).show() }
         }
