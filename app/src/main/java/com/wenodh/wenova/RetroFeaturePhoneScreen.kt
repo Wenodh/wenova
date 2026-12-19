@@ -93,7 +93,7 @@ fun RetroFeaturePhoneScreen(
         RetroPage.FAVOURITES -> favoriteApps.map(InstalledApp::label)
         RetroPage.RECENTS -> recents.map(InstalledApp::label)
         RetroPage.SEARCH -> searchResults.map(InstalledApp::label)
-        RetroPage.SETTINGS -> listOf("Launcher Settings", "Help")
+        RetroPage.SETTINGS -> listOf("Launcher Settings")
         RetroPage.HOME -> emptyList()
     }
     val selectedApp = when (page) {
@@ -101,6 +101,7 @@ fun RetroFeaturePhoneScreen(
         RetroPage.FAVOURITES -> favoriteApps.getOrNull(selectedIndex)
         RetroPage.RECENTS -> recents.getOrNull(selectedIndex)
         RetroPage.SEARCH -> searchResults.getOrNull(selectedIndex)
+        RetroPage.HOME -> favoriteApps.getOrNull(selectedIndex)
         else -> null
     }
 
@@ -137,7 +138,7 @@ fun RetroFeaturePhoneScreen(
     }
     fun activate() {
         when (page) {
-            RetroPage.HOME -> if (favoriteApps.isNotEmpty()) launchSelected(favoriteApps.first())
+            RetroPage.HOME -> launchSelected(selectedApp)
             RetroPage.MENU -> when (selectedIndex) {
                 0 -> go(RetroPage.ALL_APPS)
                 1 -> go(RetroPage.FAVOURITES)
@@ -308,7 +309,14 @@ fun RetroFeaturePhoneScreen(
                                         if (query.isNotEmpty()) query = query.dropLast(1)
                                     }
                                     "0" -> if (page == RetroPage.SEARCH && !numericMode && query.length < 24) query += "0"
-                                    "#" -> { numericMode = !numericMode; selectedIndex = 0 }
+                                    "#" -> {
+                                        if (page != RetroPage.SEARCH) {
+                                            pageName = RetroPage.SEARCH.name
+                                            query = ""
+                                            numericMode = true
+                                        } else numericMode = !numericMode
+                                        selectedIndex = 0
+                                    }
                                     else -> enterSearch(digit)
                                 }
                             },
