@@ -54,6 +54,11 @@ Keep first-pass Minimal customization local and lightweight: icon size, compact 
 
 Default to **Follow device**. On Android 12 and newer, use the platform's wallpaper-derived dynamic color palette and follow the system light/dark setting. Offer explicit Light and Dark WENOVA brand palettes for users who prefer a fixed appearance. Persist the selection locally in Preferences DataStore. Do not add a network dependency or request permissions for appearance.
 
+### DEC-015 — First-run launcher setup
+**Status:** Initial implementation
+
+Show a one-time, skippable welcome after the first preference read. Let users select one of the four existing modes and provide a direct hand-off to Android's Home app settings. Never silently change the default Home app; Android remains the authority and the user makes the selection. Persist only the onboarding completion flag and chosen mode locally. Existing installations see the setup once after upgrading, with their currently saved mode preselected.
+
 ## Open decisions
 
 ### DEC-009 — Weather provider
