@@ -63,7 +63,7 @@ This document describes intended behavior and marks what is implemented today. A
 - Card visibility and order persist locally in Preferences DataStore.
 - Optional Calendar card reads the next 7 days of on-device events after the user explicitly grants Android's READ_CALENDAR permission. It is read-only, refreshes while the dashboard is visible and does not send calendar data over the network.
 - Local Reminders card supports creating, editing, completing and deleting reminders. Titles, due times and completion state persist in Preferences DataStore. Notifications use Android inexact alarms and are optional; Android 13+ asks for notification permission when the user first saves a reminder. If permission is denied, reminders remain visible in the dashboard without notifications. Alarm schedules may need to be recreated after a device reboot when WENOVA is next opened.
-- Focus Session card is optional and fully offline. It offers 15, 25, 45 and 60-minute sessions, pause/resume/reset, and persists the end timestamp so the countdown remains accurate after leaving and reopening WENOVA. It does not block apps, run a foreground service or request notification permission; completion is shown when the dashboard is next visible.\n- Network-backed weather remains a future integration.
+- Focus Session card is optional and fully offline. It offers 15, 25, 45 and 60-minute sessions, pause/resume/reset, and persists the end timestamp so the countdown remains accurate after leaving and reopening WENOVA. It does not block apps, run a foreground service or request notification permission; completion is shown when the dashboard is next visible.\n- Optional Weather card uses Open-Meteo current conditions for a city entered manually by the user. It is disabled by default, refreshes every 30 minutes while visible, and supports manual refresh and city changes. It does not request GPS or any location permission. Network failures and unknown cities are shown in the card; weather is not available offline. Weather requests require the Android INTERNET permission.\n
 
 ## 3. Shared features
 
@@ -109,8 +109,8 @@ Planned:
 
 ## 6. Privacy and permissions
 
-- No account required for core use.
-- No network access or runtime permission is currently required by the implemented launcher foundation.
+- No account required for core use. The optional weather card makes network requests only after the user enables it and enters a city; it does not access device location.
+- Core launcher features require no network access or runtime permission. The optional weather card uses network access only when enabled; it never requests location permission.
 - App discovery uses the manifest's launcher-activity package visibility query.
 - Future usage access, contacts and notification integrations must be optional and clearly explained. Calendar access is requested only when the user enables the Calendar dashboard card.
 - Avoid broad package visibility declarations; review Play policy before distribution.
