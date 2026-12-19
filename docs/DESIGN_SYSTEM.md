@@ -46,10 +46,10 @@ Motion should explain state changes, not decorate every action.
 | Mode switch | Content-size transition; subtle system haptic on explicit mode change | 180–240 ms target |
 | Dashboard card changes | Interruptible content-size transition | 180–220 ms target |
 | Favourite toggle | Brief scale/opacity feedback | 100–140 ms target |
-| Retro key press | Native pressed state and subtle system haptic | 70–100 ms target |
+| Retro key press | Native pressed state and a distinct tactile click pulse | Immediate; OEM-tuned effect |
 | Retro keypad | High-contrast tonal keys and monospaced digit readout | Implemented initial treatment |
 
-Durations are design targets, not hard requirements. Content-size transitions are implemented on the main surface and configurable dashboard content; subtle haptics are used for mode changes and Retro keypad input. The complete set of spatial transitions is not implemented. Smart's date/time hero has a stronger elevation hierarchy and supporting battery/calendar cards receive subtle elevation. Android's animator duration scale should be respected; verify reduced-motion behavior and perceived intensity on device.
+Durations are design targets, not hard requirements. Content-size transitions are implemented on the main surface and configurable dashboard content; Retro keypad input uses Android’s predefined click vibration (with a short fallback pulse on older Android versions). The complete set of spatial transitions is not implemented. Smart's date/time hero has a stronger elevation hierarchy and supporting battery/calendar cards receive subtle elevation. Android's animator duration scale should be respected; verify reduced-motion behavior and perceived intensity on device.
 
 ## Reduced motion
 
