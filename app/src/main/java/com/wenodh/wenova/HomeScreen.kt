@@ -121,6 +121,12 @@ fun HomeScreen() {
     val swipeUpToApps by preferences.swipeUpToApps.collectAsState(initial = true)
     val swipeDownToSearch by preferences.swipeDownToSearch.collectAsState(initial = true)
     val retroNumberShortcuts by preferences.retroNumberShortcuts.collectAsState(initial = emptyMap())
+    LaunchedEffect(apps, retroNumberShortcuts) {
+        val installedPackages = apps.mapTo(emptySet()) { it.packageName }
+        retroNumberShortcuts.filterValues { it !in installedPackages }.keys.forEach { digit ->
+            preferences.setRetroNumberShortcut(digit, null)
+        }
+    }
     val savedProfiles by preferences.profiles.collectAsState(initial = emptyList())
     val activeProfileId by preferences.activeProfileId.collectAsState(initial = null)
     val searchFocusRequester = remember { FocusRequester() }
