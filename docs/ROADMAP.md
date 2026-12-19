@@ -68,6 +68,19 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 
 **Exit criteria:** WENOVA respects device appearance by default, remains readable in forced light/dark modes, and feels consistent with Android system surfaces.
 
+## Milestone 3B — Visual identity and mode refinement (P1)
+
+- [x] Establish a stronger WENOVA header hierarchy and mode-specific descriptors.
+- [x] Replace the generic search field with a soft-surface search control and clear action.
+- [x] Introduce tonal app-icon tiles and refine light/dark neutral surface palettes.
+- [ ] Redesign Minimal as a complete favourites-first home experience.
+- [ ] Give Retro a distinctive LCD/keypad visual system with tactile feedback.
+- [ ] Recompose Smart as a deliberate glanceable dashboard instead of generic stacked cards.
+- [ ] Add restrained, interruptible mode and interaction motion after visual layouts stabilize.
+- [ ] Capture real device screenshots for all four modes and validate on Nothing Phone (2).
+
+**Exit criteria:** each mode has a recognizable visual identity, consistent component quality, accessible contrast and verified physical-device layouts.
+
 ## Milestone 4 — Integrations
 
 - [ ] Android widget hosting.
