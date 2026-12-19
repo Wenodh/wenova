@@ -57,7 +57,7 @@ Default to **Follow device**. On Android 12 and newer, use the platform's wallpa
 ### DEC-015 — First-run launcher setup
 **Status:** Initial implementation
 
-Show a one-time, skippable welcome after the first preference read. Let users select one of the four existing modes and provide a direct hand-off to Android's Home app settings. Never silently change the default Home app; Android remains the authority and the user makes the selection. Persist only the onboarding completion flag and chosen mode locally. Existing installations see the setup once after upgrading, with their currently saved mode preselected.
+Show a one-time, skippable welcome after the first preference read. Let users select one of the three existing modes and provide a direct hand-off to Android's Home app settings. Never silently change the default Home app; Android remains the authority and the user makes the selection. Persist only the onboarding completion flag and chosen mode locally. Existing installations see the setup once after upgrading, with their currently saved mode preselected.
 
 ## Open decisions
 
