@@ -120,6 +120,7 @@ fun HomeScreen() {
     val favoriteOrder by preferences.favoriteOrder.collectAsState(initial = emptyList())
     val mode by preferences.mode.collectAsState(initial = LauncherMode.MINIMAL)
     val themeMode by preferences.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
+    val themeStyle by preferences.themeStyle.collectAsState(initial = ThemeStyle.CLASSIC)
     val activity = remember(context) {
         var current: Context? = context
         while (current != null && current !is android.app.Activity && current is ContextWrapper) {
@@ -1026,7 +1027,9 @@ fun HomeScreen() {
     if (showAppearanceSettings) {
         ThemeSettingsDialog(
             selected = themeMode,
+            selectedStyle = themeStyle,
             onSelect = { selected -> scope.launch { preferences.setThemeMode(selected) } },
+            onStyleSelect = { selected -> scope.launch { preferences.setThemeStyle(selected) } },
             onExportBackup = {
                 val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US).format(java.util.Date())
                 backupExportLauncher.launch("wenova-backup-$stamp.json")
@@ -1282,49 +1285,67 @@ private fun LauncherProfilesDialog(
 @Composable
 private fun ThemeSettingsDialog(
     selected: ThemeMode,
+    selectedStyle: ThemeStyle,
     onSelect: (ThemeMode) -> Unit,
+    onStyleSelect: (ThemeStyle) -> Unit,
     onExportBackup: () -> Unit,
     onImportBackup: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val styles = listOf(
+        Triple(ThemeStyle.CLASSIC, "Classic", "WENOVA's familiar clean look. Uses Android wallpaper colours in Follow device mode."),
+        Triple(ThemeStyle.LIQUID_GLASS, "Liquid Glass", "Translucent, layered surfaces with cool highlights and soft contrast."),
+        Triple(ThemeStyle.AMOLED, "AMOLED", "Deep black backgrounds designed for OLED screens."),
+        Triple(ThemeStyle.CLASSIC_PIXEL, "Classic Pixel", "A crisp, playful palette inspired by classic pixel interfaces."),
+        Triple(ThemeStyle.SOFT, "Soft", "Warm, muted colours with a gentler visual tone.")
+    )
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Appearance") },
         text = {
             Column(
-                modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
+                modifier = Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                Text("COLOUR MODE", style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary)
                 listOf(
-                    Triple(
-                        ThemeMode.SYSTEM,
-                        "Follow device",
-                        "Use Android wallpaper colors when available and follow your device's light or dark setting."
-                    ),
-                    Triple(ThemeMode.LIGHT, "Light", "Use WENOVA's light color palette."),
-                    Triple(ThemeMode.DARK, "Dark", "Use WENOVA's dark color palette.")
+                    Triple(ThemeMode.SYSTEM, "Follow device", "Follow Android light/dark mode and use wallpaper colours with Classic."),
+                    Triple(ThemeMode.LIGHT, "Light", "Use the selected theme's light palette."),
+                    Triple(ThemeMode.DARK, "Dark", "Use the selected theme's dark palette.")
                 ).forEach { (theme, label, description) ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth().clickable { onSelect(theme) },
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    Row(Modifier.fillMaxWidth().clickable { onSelect(theme) }, verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = selected == theme, onClick = { onSelect(theme) })
                         Column(Modifier.weight(1f)) {
                             Text(label, style = MaterialTheme.typography.bodyLarge)
-                            Text(
-                                description,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f)
-                            )
+                            Text(description, style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
                 HorizontalDivider()
+                Text("THEME STYLE", style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary)
+                styles.forEach { (style, label, description) ->
+                    Row(Modifier.fillMaxWidth().clickable { onStyleSelect(style) },
+                        verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = selectedStyle == style, onClick = { onStyleSelect(style) })
+                        Column(Modifier.weight(1f)) {
+                            Text(label, style = MaterialTheme.typography.bodyLarge)
+                            Text(description, style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+                if (selectedStyle == ThemeStyle.LIQUID_GLASS) {
+                    Text("Liquid Glass uses translucent colour layers and subtle outlines. Blur strength depends on Android rendering and is intentionally kept lightweight.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                HorizontalDivider()
                 Text("BACKUP & RESTORE", style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary)
-                Text("Move your WENOVA setup to another phone. Backup files stay wherever you save them.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Your colour mode and theme style are included in WENOVA backups.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedButton(onClick = onExportBackup, modifier = Modifier.fillMaxWidth()) {
                     Text("EXPORT SETTINGS")
                 }
