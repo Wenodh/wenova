@@ -42,7 +42,7 @@ The exact settings screen can vary by Android version and device manufacturer.
 - Local search by app label and package name.
 - A–Z navigation rail for visible app initials.
 - Long-press actions for favourite toggle, Android App info and system uninstall request.
-- Preferences DataStore persistence for favourites, mode, grid/list choice, Minimal icon size/spacing/labels and swipe gesture toggles, plus Smart dashboard card visibility/order, local reminders and offline focus sessions.
+- Preferences DataStore persistence for favourites, mode, grid/list choice, Minimal icon size/spacing/labels and swipe gesture toggles, plus Smart dashboard card visibility/order, local reminders, offline focus sessions and the optional city-based weather card.
 - Package-added, package-removed, package-replaced and package-changed refresh handling while the Home screen is active.
 - JVM unit tests and a GitHub Actions debug APK build workflow.
 
@@ -66,7 +66,7 @@ The generated debug APK is suitable for development testing, not production dist
 - Package broadcasts are observed only while the Home screen is composed. The catalogue is also loaded when the screen starts.
 - The app catalogue currently deduplicates launchable activities by package name, so apps with multiple launcher activities appear once.
 - The alphabet rail supports tap-to-jump, not draggable fast scrolling.
-- Retro/T9 has an initial keypad; Smart has configurable date/time, battery and favourite-app cards plus an optional read-only calendar card and local reminders. Card visibility/order and reminder state persist locally. Advanced themes, widgets, gestures, media controls, icon packs, profiles and backup/restore remain unimplemented.
+- Retro/T9 has an initial keypad; Smart has configurable date/time, battery and favourite-app cards plus an optional read-only calendar card and local reminders. Card visibility/order and reminder state persist locally. Advanced themes, widgets, media controls, icon packs, profiles and backup/restore remain unimplemented. Weather is optional, manually configured and network-backed.
 - Core launcher features do not require network access. The optional Smart Calendar card requests READ_CALENDAR only after the user enables it; it reads on-device events and does not upload them.
 - Physical-device, accessibility and OEM-specific behavior still require validation.
 
@@ -83,7 +83,7 @@ The generated debug APK is suitable for development testing, not production dist
 - [ ] In Smart, hide/show cards, reorder them, reset the layout and verify it survives force-stop/restart.
 - [ ] Enable the optional Calendar card, grant/deny READ_CALENDAR, verify upcoming events and verify the card handles revoked permission.
 - [ ] Create, edit, complete and delete local reminders; verify notification permission behavior and persistence after force-stop/restart.\n- [ ] Start, pause, resume and reset each focus duration; verify countdown accuracy after backgrounding and force-stop/restart.
-- [ ] Verify reminder notification delivery and document reboot behavior on the Nothing Phone (2).
+- [ ] Verify reminder notification delivery and document reboot behavior on the Nothing Phone (2).\n- [ ] Enable Weather, enter a city, test refresh/city changes and confirm graceful offline/unknown-city states.
 - [ ] Switch between grid and list; confirm the choice survives restart.
 - [ ] Search by partial app labels and package names, including mixed case.
 - [ ] Install, update and uninstall an app while WENOVA is open; verify the catalogue refreshes.
