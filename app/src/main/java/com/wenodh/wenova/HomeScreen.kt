@@ -124,6 +124,35 @@ fun HomeScreen() {
     var showAppSortDialog by rememberSaveable { mutableStateOf(false) }
     var showAppOrderManager by rememberSaveable { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
+    var pendingBackupRestore by remember { mutableStateOf<String?>(null) }
+    val backupExportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) scope.launch {
+            runCatching {
+                val backup = preferences.createBackup()
+                val output = context.contentResolver.openOutputStream(uri)
+                    ?: error("Could not create the backup file.")
+                output.bufferedWriter(Charsets.UTF_8).use { it.write(backup) }
+            }.onSuccess {
+                Toast.makeText(context, "WENOVA backup saved", Toast.LENGTH_SHORT).show()
+            }.onFailure {
+                Toast.makeText(context, it.message ?: "Backup could not be saved", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+    val backupImportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) scope.launch {
+            runCatching {
+                val input = context.contentResolver.openInputStream(uri)
+                    ?: error("Could not open the selected backup.")
+                input.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            }.onSuccess { pendingBackupRestore = it }
+                .onFailure { Toast.makeText(context, it.message ?: "Backup could not be opened", Toast.LENGTH_LONG).show() }
+        }
+    }
 
     suspend fun refreshApps() {
         apps = withContext(Dispatchers.IO) { AppCatalog(context.packageManager).load() }
@@ -646,7 +675,33 @@ fun HomeScreen() {
         ThemeSettingsDialog(
             selected = themeMode,
             onSelect = { selected -> scope.launch { preferences.setThemeMode(selected) } },
+            onExportBackup = {
+                val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US).format(java.util.Date())
+                backupExportLauncher.launch("wenova-backup-$stamp.json")
+            },
+            onImportBackup = { backupImportLauncher.launch(arrayOf("application/json", "text/json", "text/plain")) },
             onDismiss = { showAppearanceSettings = false }
+        )
+    }
+    if (pendingBackupRestore != null) {
+        AlertDialog(
+            onDismissRequest = { pendingBackupRestore = null },
+            title = { Text("Restore WENOVA settings?") },
+            text = {
+                Text("This replaces the current WENOVA preferences with the selected backup, including favourites, mode, appearance, dashboard layout and reminders. Installed apps are not changed.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val backup = pendingBackupRestore
+                    pendingBackupRestore = null
+                    if (backup != null) scope.launch {
+                        runCatching { preferences.restoreBackup(backup) }
+                            .onSuccess { Toast.makeText(context, "WENOVA settings restored", Toast.LENGTH_LONG).show() }
+                            .onFailure { Toast.makeText(context, it.message ?: "Backup could not be restored", Toast.LENGTH_LONG).show() }
+                    }
+                }) { Text("Restore settings") }
+            },
+            dismissButton = { TextButton(onClick = { pendingBackupRestore = null }) { Text("Cancel") } }
         )
     }
     if (showMinimalSettings) {
@@ -773,6 +828,8 @@ private fun FirstRunSetupDialog(
 private fun ThemeSettingsDialog(
     selected: ThemeMode,
     onSelect: (ThemeMode) -> Unit,
+    onExportBackup: () -> Unit,
+    onImportBackup: () -> Unit,
     onDismiss: () -> Unit
 ) {
     AlertDialog(
@@ -806,6 +863,18 @@ private fun ThemeSettingsDialog(
                             )
                         }
                     }
+                }
+                HorizontalDivider()
+                Text("BACKUP & RESTORE", style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary)
+                Text("Move your WENOVA setup to another phone. Backup files stay wherever you save them.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(onClick = onExportBackup, modifier = Modifier.fillMaxWidth()) {
+                    Text("EXPORT SETTINGS")
+                }
+                OutlinedButton(onClick = onImportBackup, modifier = Modifier.fillMaxWidth()) {
+                    Text("RESTORE FROM BACKUP")
                 }
             }
         },
