@@ -137,7 +137,7 @@ class LauncherPreferences(private val context: Context) {
         val focusDelaySeconds = values.optInt("focusDelaySeconds", 5).takeIf { it in setOf(3, 5, 10, 15) } ?: 5
         val focusDelayPackages = values.optJSONArray("focusDelayPackages")?.let { array ->
             (0 until array.length()).mapNotNull { index ->
-                array.optString(index).takeIf { it.matches(Regex("[A-Za-z0-9_]+(\\\\.[A-Za-z0-9_]+)+")) }
+                array.optString(index).takeIf { it.matches(Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+")) }
             }.take(500).toSet()
         } ?: emptySet()
         val focusDelayAllowBypass = values.optBoolean("focusDelayAllowBypass", true)
@@ -370,7 +370,7 @@ class LauncherPreferences(private val context: Context) {
     }
     suspend fun setFocusDelayPackages(packages: Set<String>) {
         context.launcherDataStore.edit {
-            it[FocusDelayPackagesKey] = packages.filter { value -> value.matches(Regex("[A-Za-z0-9_]+(\\\\.[A-Za-z0-9_]+)+")) }.take(500).toSet()
+            it[FocusDelayPackagesKey] = packages.filter { value -> value.matches(Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+")) }.take(500).toSet()
         }
     }
     suspend fun setFocusDelayAllowImmediateBypass(enabled: Boolean) { context.launcherDataStore.edit { it[FocusDelayBypassKey] = enabled } }
