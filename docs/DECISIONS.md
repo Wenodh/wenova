@@ -12,7 +12,7 @@ Use Kotlin and Android APIs as the foundation. WENOVA is a real HOME application
 ### DEC-002 — One application with four modes
 **Status:** Accepted; partially implemented
 
-Minimal, Flow, Retro and Smart are presentation modes backed by shared app discovery, favourites and preferences. They are not separate applications. Minimal and Flow have initial implementations; Retro and Smart are not implemented yet.
+Minimal, Flow, Retro and Smart are presentation modes backed by shared app discovery, favourites and preferences. They are not separate applications. Minimal, Flow, Retro and Smart have initial implementations; each still requires refinement and physical-device validation.
 
 ### DEC-003 — Offline-first core
 **Status:** Accepted
@@ -44,7 +44,7 @@ The app module currently uses minSdk 26, compileSdk 35 and targetSdk 35. Revisit
 
 Preferences DataStore is used for favourites, mode and grid/list preference. Room remains deferred until structured data and queries justify a database.
 
-## Open decisions
+### DEC-013 — Minimal presentation and gestures\n**Status:** Initial implementation\n\nKeep first-pass Minimal customization local and lightweight: icon size, compact spacing and label visibility plus two optional vertical gestures. Persist settings with Preferences DataStore. Limit gesture recognition to the collapsed Minimal home surface to avoid competing with app-list scrolling. Revisit gesture affordances after physical-device testing.\n\n## Open decisions
 
 ### DEC-009 — Weather provider
 **Status:** Open

@@ -32,14 +32,14 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Alphabetical tap-to-jump navigation.
 - [x] Long-press app actions (favourite toggle, App info, uninstall request).
 - [x] Persist grid/list preference across restarts.
-- [ ] Gesture configuration.
+- [x] Minimal-mode swipe-up to All apps and swipe-down to focus search, with independent local toggles.
 - [ ] Accessibility and large-font audit.
 - [x] Persist custom favourite order and accessible Move up/Move down management in Minimal mode.
 - [ ] Direct drag-and-drop favourite sorting and custom app sorting.
 
 **Exit criteria:** app discovery is fast, predictable and accessible.
 
-## Milestone 3 — Four modes
+- [x] Minimal appearance settings: icon size, compact spacing and app-label visibility, persisted in DataStore.\n\n## Milestone 3 — Four modes
 
 - [x] Minimal mode (initial favourites-focused surface).
 - [x] Flow mode (initial app list/grid and search).
@@ -92,6 +92,6 @@ A feature is complete only when:
 
 1. Verify the latest main-branch CI build and download/install the debug APK.
 2. Validate Home selection, package broadcasts and grid/list persistence on a physical device.
-3. Improve Minimal layout and add drag-to-reorder favourites.
+3. Add direct drag-to-reorder favourites and custom app sorting.
 4. Refine Retro/T9 visual design, ranking and device behavior using the shared app catalogue.
 5. Expand Smart with optional calendar/reminder cards and user-configurable card visibility.

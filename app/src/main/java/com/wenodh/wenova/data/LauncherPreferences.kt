@@ -2,6 +2,7 @@ package com.wenodh.wenova.data
 
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -15,6 +16,11 @@ private val FavoriteOrderKey = stringPreferencesKey("favorite_package_order")
 private val ModeKey = stringPreferencesKey("launcher_mode")
 private val GridViewKey = booleanPreferencesKey("app_drawer_grid_view")
 private val DashboardCardsKey = stringPreferencesKey("smart_dashboard_cards")
+private val MinimalIconSizeKey = intPreferencesKey("minimal_icon_size")
+private val MinimalCompactKey = booleanPreferencesKey("minimal_compact_spacing")
+private val MinimalShowLabelsKey = booleanPreferencesKey("minimal_show_labels")
+private val SwipeUpToAppsKey = booleanPreferencesKey("minimal_swipe_up_to_apps")
+private val SwipeDownToSearchKey = booleanPreferencesKey("minimal_swipe_down_to_search")
 val DEFAULT_DASHBOARD_CARDS = listOf("day", "battery", "favorites")
 
 enum class LauncherMode { MINIMAL, FLOW, RETRO, SMART }
@@ -28,6 +34,11 @@ class LauncherPreferences(private val context: Context) {
         prefs[FavoriteOrderKey].orEmpty().split(",").filter { it.isNotBlank() && it in current }.distinct()
     }
     val gridView: Flow<Boolean> = context.launcherDataStore.data.map { it[GridViewKey] ?: true }
+    val minimalIconSize: Flow<Int> = context.launcherDataStore.data.map { it[MinimalIconSizeKey] ?: 56 }
+    val minimalCompact: Flow<Boolean> = context.launcherDataStore.data.map { it[MinimalCompactKey] ?: false }
+    val minimalShowLabels: Flow<Boolean> = context.launcherDataStore.data.map { it[MinimalShowLabelsKey] ?: true }
+    val swipeUpToApps: Flow<Boolean> = context.launcherDataStore.data.map { it[SwipeUpToAppsKey] ?: true }
+    val swipeDownToSearch: Flow<Boolean> = context.launcherDataStore.data.map { it[SwipeDownToSearchKey] ?: true }
     val dashboardCards: Flow<List<String>> = context.launcherDataStore.data.map { prefs ->
         if (DashboardCardsKey !in prefs) DEFAULT_DASHBOARD_CARDS
         else prefs[DashboardCardsKey].orEmpty().split(",").filter { it in DEFAULT_DASHBOARD_CARDS }.distinct()
@@ -60,6 +71,11 @@ class LauncherPreferences(private val context: Context) {
     suspend fun setGridView(enabled: Boolean) {
         context.launcherDataStore.edit { it[GridViewKey] = enabled }
     }
+    suspend fun setMinimalIconSize(size: Int) { context.launcherDataStore.edit { it[MinimalIconSizeKey] = size.coerceIn(40, 72) } }
+    suspend fun setMinimalCompact(enabled: Boolean) { context.launcherDataStore.edit { it[MinimalCompactKey] = enabled } }
+    suspend fun setMinimalShowLabels(enabled: Boolean) { context.launcherDataStore.edit { it[MinimalShowLabelsKey] = enabled } }
+    suspend fun setSwipeUpToApps(enabled: Boolean) { context.launcherDataStore.edit { it[SwipeUpToAppsKey] = enabled } }
+    suspend fun setSwipeDownToSearch(enabled: Boolean) { context.launcherDataStore.edit { it[SwipeDownToSearchKey] = enabled } }
     suspend fun setDashboardCards(cards: List<String>) {
         context.launcherDataStore.edit { it[DashboardCardsKey] = cards.filter { card -> card in DEFAULT_DASHBOARD_CARDS }.distinct().joinToString(",") }
     }
