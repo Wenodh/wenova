@@ -121,12 +121,6 @@ fun HomeScreen() {
     val swipeUpToApps by preferences.swipeUpToApps.collectAsState(initial = true)
     val swipeDownToSearch by preferences.swipeDownToSearch.collectAsState(initial = true)
     val retroNumberShortcuts by preferences.retroNumberShortcuts.collectAsState(initial = emptyMap())
-    LaunchedEffect(apps, retroNumberShortcuts) {
-        val installedPackages = apps.mapTo(emptySet()) { it.packageName }
-        retroNumberShortcuts.filterValues { it !in installedPackages }.keys.forEach { digit ->
-            preferences.setRetroNumberShortcut(digit, null)
-        }
-    }
     val savedProfiles by preferences.profiles.collectAsState(initial = emptyList())
     val activeProfileId by preferences.activeProfileId.collectAsState(initial = null)
     val searchFocusRequester = remember { FocusRequester() }
@@ -141,6 +135,12 @@ fun HomeScreen() {
         DateFormat.getTimeFormat(context).format(java.util.Date(clockTick))
     }
     var apps by remember { mutableStateOf<List<InstalledApp>>(emptyList()) }
+    LaunchedEffect(apps, retroNumberShortcuts) {
+        val installedPackages = apps.mapTo(emptySet()) { it.packageName }
+        retroNumberShortcuts.filterValues { it !in installedPackages }.keys.forEach { digit ->
+            preferences.setRetroNumberShortcut(digit, null)
+        }
+    }
     var query by rememberSaveable { mutableStateOf("") }
     var t9Query by rememberSaveable { mutableStateOf("") }
     var showAllApps by rememberSaveable { mutableStateOf(false) }
