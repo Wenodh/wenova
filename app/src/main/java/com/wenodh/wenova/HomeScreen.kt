@@ -335,7 +335,9 @@ fun HomeScreen() {
                                     scope.launch { preferences.toggleFavorite(app.packageName, favorites) }
                                 },
                                 onAppInfo = { openAppInfo(app) },
-                                onUninstall = { requestUninstall(app) }
+                                onUninstall = { requestUninstall(app) },
+                                iconSize = if (mode == LauncherMode.MINIMAL) minimalIconSize.dp else 40.dp,
+                                showLabel = mode != LauncherMode.MINIMAL || minimalShowLabels
                             )
                         }
                     }
@@ -658,7 +660,9 @@ private fun AppRow(
     onClick: () -> Unit,
     onFavoriteClick: () -> Unit,
     onAppInfo: () -> Unit,
-    onUninstall: () -> Unit
+    onUninstall: () -> Unit,
+    iconSize: androidx.compose.ui.unit.Dp = 40.dp,
+    showLabel: Boolean = true
 ) {
     val context = LocalContext.current
     val icon = remember(app.packageName) {
@@ -677,8 +681,8 @@ private fun AppRow(
                     .padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AppIcon(icon, app.label, Modifier.size(40.dp))
-                Text(app.label, Modifier.weight(1f).padding(horizontal = 14.dp), style = MaterialTheme.typography.bodyLarge)
+                AppIcon(icon, app.label, Modifier.size(iconSize))
+                if (showLabel) Text(app.label, Modifier.weight(1f).padding(horizontal = 14.dp), style = MaterialTheme.typography.bodyLarge)
                 IconButton(onClick = onFavoriteClick) {
                     FavoriteIcon(isFavorite, app.label)
                 }
