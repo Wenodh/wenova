@@ -124,7 +124,7 @@ A feature is complete only when:
 ## Next engineering tasks
 
 0. Complete the responsive pass with landscape/split-screen/foldable-aware composition and font-scale UI tests.
-1. Validate responsive layouts at 320/360/393/600/840+ dp widths, portrait/landscape, split-screen, foldable posture changes and 1.0×–2.0× font scales; refine any clipping found on Nothing Phone (2).
+2. Validate responsive layouts at 320/360/393/600/840+ dp widths, portrait/landscape, split-screen, foldable posture changes and 1.0×–2.0× font scales; refine any clipping found on Nothing Phone (2).
 
 1. Validate the redesigned Minimal home on Nothing Phone (2), including empty favourites, 1–3 pinned apps, many favourites, gestures and larger font sizes.
 2. Validate app shortcuts on Nothing Phone (2) after setting WENOVA as the default launcher; compare apps with and without published shortcuts and confirm fallback actions remain available.

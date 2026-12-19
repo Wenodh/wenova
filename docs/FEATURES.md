@@ -123,9 +123,7 @@ Current:
 - Mode selection persists locally.
 
 Planned:
-- Profiles with named presentation preferences.
-- Duplicate, rename and delete custom profiles.
-- Persist the active profile.
+- Duplicate and reorder profiles remain future enhancements; save, apply, rename and delete are implemented.
 - First-run setup is skippable; users can choose a mode immediately or set WENOVA as default later.
 
 ## 6. Privacy and permissions
