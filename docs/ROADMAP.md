@@ -184,3 +184,19 @@ The first runtime PR combines the shell and initial menu/navigation surfaces so 
 - [ ] Complete Flow, Retro and Smart regression checks.
 
 **Exit criteria:** Minimal feels like a quiet, native-feeling text-first launcher without losing access to installed apps or existing management features. Do not claim physical-device validation until it has actually been performed.
+
+
+### Milestone 3D — Minimal search and navigation polish (P1)
+
+**Runtime implementation branch:** `feat/minimal-search-navigation-polish`
+
+- [x] Reset Minimal search/app-library result scroll position when query or destination changes.
+- [x] Add an actionable no-results state with Clear search.
+- [x] Keep the search field focused and keyboard available after clearing a query.
+- [x] Add a direct return-to-Home action for an empty app library.
+- [x] Preserve existing search ranking and installed-app-only scope.
+- [ ] Verify CI, IME and keyboard behavior on physical Android devices.
+- [ ] Validate TalkBack announcement order and large font scales.
+- [ ] Recheck Flow, Retro and Smart for regressions.
+
+**Exit criteria:** a user can search, recover from a misspelling and browse the app library without losing their place or needing to guess what to do next.
