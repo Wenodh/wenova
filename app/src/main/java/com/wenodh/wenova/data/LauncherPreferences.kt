@@ -194,8 +194,11 @@ class LauncherPreferences(private val context: Context) {
     suspend fun setRetroNumberShortcut(digit: String, packageName: String?) {
         require(digit in "123456789")
         context.launcherDataStore.edit { prefs ->
-            val current = JSONObject(prefs[RetroNumberShortcutsKey].orEmpty())
-            if (packageName == null) current.remove(digit) else current.put(digit, packageName)
+            val current = JSONObject(prefs[RetroNumberShortcutsKey].orEmpty().ifBlank { "{}" })
+            if (packageName == null) current.remove(digit) else {
+                require(packageName.matches(Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+")))
+                current.put(digit, packageName)
+            }
             prefs[RetroNumberShortcutsKey] = current.toString()
         }
     }
