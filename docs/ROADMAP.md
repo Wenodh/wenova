@@ -318,3 +318,17 @@ This milestone changes visual styling only. It does not change app navigation, k
 - [x] Use Android system click effects and a short amplitude-controlled vibration pulse; declare only the normal VIBRATE permission, with no audio assets or added dependency.
 - [x] Apply feedback to on-screen navigation, soft actions, app rows, keypad and CALL/END controls.
 - [ ] Validate Android sound-effect settings, silent/vibrate modes, haptic settings and accessibility on Nothing Phone (2).
+
+
+## Milestone 3J — Selectable themes and Liquid Glass (P1)
+
+- [x] Introduce an independent theme-style setting alongside System / Light / Dark colour mode.
+- [x] Preserve Classic as the default and retain Android dynamic wallpaper colours for Classic + Follow device.
+- [x] Add Liquid Glass, AMOLED, Classic Pixel and Soft palettes.
+- [x] Persist theme style and include it in backup/restore with a backwards-compatible Classic default.
+- [x] Add immediate theme switching under Settings → Appearance.
+- [ ] Add per-surface glass depth, subtle highlights and carefully scoped blur only where supported and performant.
+- [ ] Add theme preview swatches and automated contrast/accessibility coverage.
+- [ ] Validate all three launcher modes, especially Retro LCD readability, on Nothing Phone (2).
+
+**Design boundary:** Liquid Glass is a visual treatment, not a new launcher mode. It must not alter navigation, app launch behavior, keypad dimensions or accessibility targets. Retro keeps its pixel-era geometry and LCD palette as its identity; theme integration must not flatten it into a generic glass UI.
