@@ -15,6 +15,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -58,7 +59,7 @@ fun RetroFeaturePhoneScreen(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isLight = MaterialTheme.colorScheme.isLight
+    val isLight = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val background = if (isLight) RetroLight else RetroDark
     val keyColor = if (isLight) RetroLightKey else RetroDarkKey
     val focusedColor = if (isLight) RetroLightFocus else RetroDarkFocus
@@ -339,6 +340,7 @@ fun RetroFeaturePhoneScreen(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun RetroListRow(
     label: String,
