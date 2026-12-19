@@ -51,7 +51,7 @@ This document describes intended behavior and marks what is implemented today. A
 - Fixed lower soft keys: MENU / OK / BACK; contextual hints appear in the upper display.
 - Main Menu opens All Apps, Favourites, Recent Apps, Search and Settings.
 - Home shows a clock and a compact favourites list; All Apps, Favourites, Recent Apps and T9 results render in the upper display.
-- D-pad moves the selected result; OK launches only the explicitly selected app. Results never auto-launch.
+- Up, Down, Left, Right and OK navigation controls sit together in one horizontal row with equal widths and matching fixed heights; Up/Down move selection and Left/Right are reserved for meaningful horizontal navigation contexts. OK launches only the explicitly selected app. Results never auto-launch.
 - Numeric keys start live T9 search; `*` deletes (long-press clears), `0` inserts a word separator and `#` toggles literal numeric search.
 - Predictive T9 uses telephone-keypad digit signatures, exact/prefix/word/partial ranking and deterministic ties. Search remains offline.
 - Recent Apps tracks launches initiated through the current Retro session; no usage-access permission is requested.

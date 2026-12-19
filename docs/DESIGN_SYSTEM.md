@@ -93,7 +93,7 @@ Currently present in the initial UI:
 - Soft-surface app search with an explicit clear action.
 - Tonal Flow app-icon tiles and refined neutral brand surfaces.
 - Minimal favourites tiles, pinned-count context, an empty-state invitation and a full-width app-library action.
-- Retro feature-phone shell with a scrollable upper display, permanently visible D-pad and 12-key keypad, fixed MENU / OK / BACK soft keys, contextual display hints and explicit T9 result selection.
+- Retro feature-phone shell with a scrollable upper display, one horizontal row of equal-height Up / Down / Left / Right / OK navigation buttons, a 12-key numeric keypad, fixed MENU / OK / BACK soft keys, contextual display hints and explicit T9 result selection.
 - Smart dashboard greeting, date context, time hero, battery level bar, gently elevated primary information cards and animated content resizing.
 - App icon and label.
 - Favourite chip and toggle.

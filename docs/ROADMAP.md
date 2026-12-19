@@ -77,6 +77,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Introduce tonal app-icon tiles and refine light/dark neutral surface palettes.
 - [x] First Minimal redesign: spacious favourites grid, helpful empty state and app-library action.
 - [x] First Retro visual redesign: dedicated LCD terminal panel, monospaced readout, tactile high-contrast keypad and physical-keyboard guidance.
+- [x] Consolidate Retro Up, Down, Left, Right and OK controls into one equal-width horizontal row with consistent button height.
 - [x] Recompose Smart with a time-led greeting, date context, clearer time hero, battery status and progress treatment while preserving optional card order and settings.
 - [x] Add restrained content-size transitions and subtle system haptic feedback for mode switching and Retro keypad input; Android animator scale can suppress motion.
 - [ ] Capture real device screenshots for all four modes and validate on Nothing Phone (2).

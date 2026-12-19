@@ -311,19 +311,18 @@ fun RetroFeaturePhoneScreen(
             verticalArrangement = Arrangement.spacedBy(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                RetroDirectionKey("↑", "Move up", keyColor, focusedColor, primaryText) { moveSelection(-1) }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                RetroDirectionKey("←", "Move left", keyColor, focusedColor, primaryText) { moveSelection(-1) }
-                Spacer(Modifier.width(8.dp))
+            // Keep the complete navigation cluster on one line with equal-sized hit targets.
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                RetroDirectionKey("↑", "Move up", keyColor, focusedColor, primaryText,
+                    modifier = Modifier.weight(1f)) { moveSelection(-1) }
+                RetroDirectionKey("↓", "Move down", keyColor, focusedColor, primaryText,
+                    modifier = Modifier.weight(1f)) { moveSelection(1) }
+                RetroDirectionKey("←", "Move left", keyColor, focusedColor, primaryText,
+                    modifier = Modifier.weight(1f)) { moveSelection(-1) }
+                RetroDirectionKey("→", "Move right", keyColor, focusedColor, primaryText,
+                    modifier = Modifier.weight(1f)) { moveSelection(1) }
                 RetroDirectionKey("OK", "Select", keyColor, focusedColor, accent,
-                    onClick = ::activate, emphasized = true)
-                Spacer(Modifier.width(8.dp))
-                RetroDirectionKey("→", "Move right", keyColor, focusedColor, primaryText) { moveSelection(1) }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                RetroDirectionKey("↓", "Move down", keyColor, focusedColor, primaryText) { moveSelection(1) }
+                    modifier = Modifier.weight(1f), onClick = ::activate, emphasized = true)
             }
             Spacer(Modifier.height(2.dp))
             val keypadRows = listOf(
@@ -405,9 +404,9 @@ private fun RetroListRow(
 @Composable
 private fun RetroDirectionKey(
     label: String, description: String, keyColor: Color, focusedColor: Color,
-    textColor: Color, emphasized: Boolean = false, onClick: () -> Unit
+    textColor: Color, modifier: Modifier = Modifier, emphasized: Boolean = false, onClick: () -> Unit
 ) {
-    Surface(Modifier.size(width = 64.dp, height = 48.dp).clickable(role = Role.Button, onClick = onClick)
+    Surface(modifier.fillMaxWidth().height(48.dp).clickable(role = Role.Button, onClick = onClick)
         .semantics { contentDescription = description },
         shape = RoundedCornerShape(10.dp), color = if (emphasized) focusedColor else keyColor) {
         Box(contentAlignment = Alignment.Center) {
