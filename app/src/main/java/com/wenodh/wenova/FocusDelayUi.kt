@@ -16,14 +16,20 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.wenodh.wenova.data.InstalledApp
+import com.wenodh.wenova.data.matches
 
 private enum class FocusSuggestion(val title: String) {
     SOCIAL("Social"),
@@ -56,11 +62,12 @@ private fun suggestedFocusPackages(context: Context, apps: List<InstalledApp>, s
 fun FocusDelayAppsDialog(
     apps: List<InstalledApp>,
     selectedPackages: Set<String>,
-    onToggle: (String, Boolean) -> Unit,
-    onAddSuggestions: (Set<String>) -> Unit,
+    onSave: (Set<String>) -> Unit,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    var draftPackages by remember { mutableStateOf(selectedPackages) }
+    var query by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Choose apps") },
@@ -74,10 +81,17 @@ fun FocusDelayAppsDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text("Search apps") }
+                )
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     FocusSuggestion.values().forEach { suggestion ->
                         OutlinedButton(
-                            onClick = { onAddSuggestions(suggestedFocusPackages(context, apps, suggestion)) },
+                            onClick = { draftPackages = draftPackages + suggestedFocusPackages(context, apps, suggestion) },
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text("Add suggested " + suggestion.title, maxLines = 1)
@@ -85,18 +99,20 @@ fun FocusDelayAppsDialog(
                     }
                 }
                 Text(
-                    selectedPackages.size.toString() + " selected",
+                    draftPackages.size.toString() + " selected",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
-                apps.forEach { app ->
+                apps.filter { it.matches(query) }.forEach { app ->
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Checkbox(
-                            checked = app.packageName in selectedPackages,
-                            onCheckedChange = { onToggle(app.packageName, it) }
+                            checked = app.packageName in draftPackages,
+                            onCheckedChange = { checked ->
+                                draftPackages = if (checked) draftPackages + app.packageName else draftPackages - app.packageName
+                            }
                         )
                         Column(Modifier.weight(1f)) {
                             Text(app.label, style = MaterialTheme.typography.bodyMedium)
@@ -107,7 +123,8 @@ fun FocusDelayAppsDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } }
+        confirmButton = { TextButton(onClick = { onSave(draftPackages); onDismiss() }) { Text("Save") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
 }
 
