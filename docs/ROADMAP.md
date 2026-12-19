@@ -150,3 +150,7 @@ A feature is complete only when:
 10. Verify all four modes and dialogs at Android font scales of 1.0×, 1.3×, 1.5× and 2.0×; confirm no clipped actions or unreadable app names.
 11. Complete TalkBack navigation checks for app discovery, alphabet navigation, dashboard customization and reorder actions.
 12. Test backup export/import across devices or clean installs, including malformed and unsupported backup files.
+
+## Retro Feature Phone Mode
+
+The detailed product specification and phased implementation plan live in [RETRO_FEATURE_PHONE_MODE.md](RETRO_FEATURE_PHONE_MODE.md). It defines the persistent upper display/lower keypad layout, fixed MENU / OK / BACK soft keys, predictive T9 digit-signature matching, contextual hints, first-use guidance, WENOVA-launched Recent Apps, number shortcuts, visual tokens, accessibility, responsive behaviour and release acceptance criteria. Treat it as the source of truth for the Retro redesign. The redesign phases are currently **Planned**; documentation and CI success do not mean runtime features have shipped. Track each phase separately as Planned, In progress, Implemented or Device validated.
