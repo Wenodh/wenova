@@ -474,8 +474,8 @@ fun HomeScreen() {
             onContinue = {
                 val selected = runCatching { LauncherMode.valueOf(firstRunMode) }.getOrDefault(LauncherMode.FLOW)
                 scope.launch {
-                    preferences.setMode(selected)
                     preferences.setOnboardingCompleted(true)
+                    preferences.setMode(selected)
                 }
                 showFirstRunSetup = false
             },
