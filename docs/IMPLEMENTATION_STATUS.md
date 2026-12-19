@@ -9,7 +9,8 @@ This is the consolidated source of truth for what is implemented, what remains c
 ### Launcher modes
 - [x] Minimal: LightOS-inspired text-first home, locale-aware clock/date, favourites, app library, search recovery and responsive clock sizing.
 - [x] Flow: searchable app catalogue, grid/list presentation, app sorting/order, favourites and Android-published app shortcuts.
-- [x] Retro: feature-phone shell, keypad, T9 search, explicit result selection, menu/navigation, one-row equal-size navigation controls, contextual app actions and persistent long-press shortcuts on digits 1–9.
+- [x] Retro: feature-phone shell, keypad, T9 search, explicit result selection, menu/navigation, contextual app actions and persistent long-press shortcuts on digits 1–9.
+- [ ] Retro control-deck refinement: centred OK navigation order, clickable upper soft-key hints, CALL/END actions, uniform numeric-key height and compact responsive spacing.
 - [x] Smart: configurable dashboard cards, battery, calendar (opt-in), reminders, focus timer and optional manually configured weather.
 - [x] Shared: app discovery, package-change refresh, themes, onboarding, preferences, profiles, backup/restore, native widget hosting and foreground-scoped media controls.
 
