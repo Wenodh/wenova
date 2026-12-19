@@ -147,7 +147,7 @@ fun RetroFeaturePhoneScreen(
             title = { Text(app.label, maxLines = 1) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(onClick = { contextualApp = null; launchSelected(app) }) { Text("Open app") }
+                    TextButton(onClick = { contextualApp = null; onLaunch(app) }) { Text("Open app") }
                     TextButton(onClick = { contextualApp = null; onToggleFavorite(app) }) { Text("Toggle favourite") }
                     Text("Assign long-press shortcut")
                     Row(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
