@@ -8,7 +8,6 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import com.wenodh.wenova.data.LocalReminder
 
 object ReminderNotifications {
@@ -31,6 +30,7 @@ object ReminderNotifications {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         context.getSystemService(AlarmManager::class.java).cancel(pending)
+        context.getSystemService(NotificationManager::class.java).cancel(reminderId.hashCode())
     }
 
     private fun pendingIntent(context: Context, reminder: LocalReminder): PendingIntent {
@@ -43,7 +43,7 @@ object ReminderNotifications {
         )
     }
 
-    fun show(context: Context, title: String) {
+    fun show(context: Context, title: String, notificationId: Int) {
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL_ID, "Reminders", NotificationManager.IMPORTANCE_DEFAULT)
@@ -59,13 +59,14 @@ object ReminderNotifications {
             .setAutoCancel(true)
             .apply { if (contentIntent != null) setContentIntent(contentIntent) }
             .build()
-        runCatching { manager.notify(title.hashCode(), notification) }
+        runCatching { manager.notify(notificationId, notification) }
     }
 }
 
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val title = intent.getStringExtra("title") ?: return
-        ReminderNotifications.show(context, title)
+        val reminderId = intent.getStringExtra("reminder_id") ?: return
+        ReminderNotifications.show(context, title, reminderId.hashCode())
     }
 }
