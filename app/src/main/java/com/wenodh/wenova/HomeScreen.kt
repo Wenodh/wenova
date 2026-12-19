@@ -241,12 +241,9 @@ fun HomeScreen() {
     val displayGridView = if (mode == LauncherMode.MINIMAL) !gridView else gridView
 
     BackHandler(enabled = mode == LauncherMode.MINIMAL && (showAllApps || query.isNotBlank())) {
-        if (query.isNotBlank()) {
-            query = ""
-            keyboardController?.hide()
-        } else {
-            showAllApps = false
-        }
+        keyboardController?.hide()
+        query = ""
+        if (showAllApps) showAllApps = false
     }
     val letters = remember(visibleApps, query) {
         if (visibleApps.size < 2) emptyList()
