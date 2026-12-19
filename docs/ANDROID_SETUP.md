@@ -1,19 +1,26 @@
 # Android development setup
 
-## Requirements
+## Project toolchain
 
-- Android Studio with Android SDK Platform 35 installed.
-- JDK 17 and Gradle 8.9 (CI installs this Gradle version).
-- An Android device or emulator running Android 8.0 (API 26) or newer.
+The current app module is configured with:
+
+- Minimum Android version: Android 8.0 (API 26).
+- Compile SDK: 35.
+- Target SDK: 35.
+- JDK: 17.
+- Gradle: 8.9 in CI.
+- Kotlin and Jetpack Compose in a single Android application module.
+
+Install Android Studio with Android SDK Platform 35 and a JDK 17 installation. The repository currently does not include the Gradle wrapper binary; CI installs Gradle 8.9 explicitly.
 
 ## Open and run
 
 1. Clone the repository and open its root folder in Android Studio.
 2. Allow Android Studio to sync the Gradle project.
 3. Install Android SDK Platform 35 if prompted.
-4. Select the `app` run configuration and run it on a device or emulator.
+4. Select the `app` run configuration and run it on an Android 8.0+ device or emulator.
 
-The first scaffold uses a single Android application module. It intentionally avoids a multi-module setup until there is a concrete need.
+The project intentionally remains a single application module until there is a concrete need to split it.
 
 ## Set WENOVA as the default Home app
 
@@ -27,29 +34,52 @@ The exact settings screen can vary by Android version and device manufacturer.
 
 ## Current implementation
 
-- Android HOME and regular launcher intent filters.
-- Launchable-app discovery through PackageManager and the Android package visibility query for launcher activities.
-- App launching through package launch intents.
-- Local favourites and Minimal/Flow mode preference using Preferences DataStore.
-- Local app-label search.
-- Debug APK build and JVM unit tests in GitHub Actions.
+- Android HOME/DEFAULT and regular LAUNCHER intent filters.
+- PackageManager discovery of launchable activities, constrained by the manifest's launcher-activity package visibility query.
+- App icon and label rendering, plus app launching.
+- Initial Minimal and Flow surfaces.
+- Adaptive app grid and vertical list.
+- Local search by app label and package name.
+- A–Z navigation rail for visible app initials.
+- Long-press actions for favourite toggle, Android App info and system uninstall request.
+- Preferences DataStore persistence for favourites, mode and grid/list choice.
+- Package-added, package-removed, package-replaced and package-changed refresh handling while the Home screen is active.
+- JVM unit tests and a GitHub Actions debug APK build workflow.
+
+## Build and CI
+
+The workflow at `.github/workflows/android-ci.yml` runs only on pushes to `main`. It does not run for pull-request commits. It:
+
+1. Checks out the source.
+2. Sets up JDK 17 and Gradle 8.9.
+3. Runs `gradle testDebugUnitTest`.
+4. Runs `gradle assembleDebug`.
+5. Uploads `app/build/outputs/apk/debug/app-debug.apk` as the `wenova-debug-apk` artifact.
+
+The generated debug APK is suitable for development testing, not production distribution. No release-signing configuration is currently provided.
 
 ## Known MVP boundaries
 
 - Minimal and Flow are early functional surfaces, not final visual designs.
-- Favourites can be pinned/unpinned; drag-to-reorder is not implemented yet.
-- The app catalogue refreshes on initial Home screen load. Full package install/update/uninstall event handling is a follow-up.
-- Widgets, gestures, Retro/T9, Smart dashboard, media controls, icon packs and backup/restore are not included yet.
-- No network access, account, analytics or runtime permissions are required by this scaffold.
-- This PR does not include a Gradle wrapper binary. Android Studio can import the project; CI installs Gradle 8.9 explicitly.
+- Favourites can be added and removed; drag-to-reorder is not implemented.
+- Package broadcasts are observed only while the Home screen is composed. The catalogue is also loaded when the screen starts.
+- The app catalogue currently deduplicates launchable activities by package name, so apps with multiple launcher activities appear once.
+- The alphabet rail supports tap-to-jump, not draggable fast scrolling.
+- Retro/T9, Smart dashboard, widgets, gestures, media controls, icon packs, profiles and backup/restore are not implemented.
+- The current app does not request runtime permissions or require network access.
+- Physical-device, accessibility and OEM-specific behavior still require validation.
 
 ## Device validation checklist
 
 - [ ] Install the debug APK on the Nothing Phone (2).
-- [ ] Set WENOVA as the default Home app.
+- [ ] Set WENOVA as the default Home app and verify Home navigation.
 - [ ] Verify app icons, labels and app launching.
 - [ ] Pin and unpin favourites; force-stop and reopen WENOVA.
 - [ ] Switch between Minimal and Flow; confirm the mode survives restart.
-- [ ] Search by partial and mixed-case app labels.
-- [ ] Switch back to the existing launcher.
+- [ ] Switch between grid and list; confirm the choice survives restart.
+- [ ] Search by partial app labels and package names, including mixed case.
+- [ ] Install, update and uninstall an app while WENOVA is open; verify the catalogue refreshes.
+- [ ] Repeat package changes after returning to WENOVA from another app.
 - [ ] Check gesture navigation and three-button navigation.
+- [ ] Check large font, TalkBack, portrait and landscape behavior.
+- [ ] Switch back to the existing launcher.

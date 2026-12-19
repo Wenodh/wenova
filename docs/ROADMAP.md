@@ -1,6 +1,6 @@
 # WENOVA — Roadmap
 
-This roadmap is a sequence of outcomes, not calendar promises. Priorities may change after device testing.
+This roadmap tracks implementation outcomes, not calendar promises. A checked item means an initial implementation exists; it does not imply full device, accessibility or release validation.
 
 ## Milestone 0 — Product and repository foundation
 
@@ -10,37 +10,38 @@ This roadmap is a sequence of outcomes, not calendar promises. Priorities may ch
 - [ ] Select project license after deciding source and asset reuse policy.
 - [x] Create Android project scaffold and CI.
 
-**Exit criteria:** repository conventions and a reproducible Android build exist.
+**Exit criteria:** repository conventions and a reproducible Android build exist. CI build history and artifact availability should be checked before each release.
 
 ## Milestone 1 — Launcher shell (P0)
 
-- [x] HOME activity and system default-launcher selection.
-- [x] Installed-app catalogue.
+- [x] HOME activity and system default-launcher selection flow.
+- [x] Installed-app catalogue using PackageManager.
 - [x] App icon/label rendering.
 - [x] Launch selected apps.
 - [x] Basic home surface and favourites.
-- [x] Persist favourites and settings.
-- [x] Handle app install/uninstall/update events while the launcher is active.
+- [x] Persist favourites and mode preference.
+- [x] Handle app install/uninstall/update package broadcasts while the Home screen is active.
 
-**Exit criteria:** install APK, set WENOVA as Home, launch apps, restart device and retain favourites.
+**Remaining validation:** physical-device Home navigation, package event behavior across OEMs and process recreation.
 
 ## Milestone 2 — Search and core navigation (P1)
 
 - [x] App-label and package-name search.
 - [x] Flow vertical app list.
-- [x] App drawer grid.
-- [x] Alphabetical navigation.
-- [x] Long-press app actions (favourites, app info, uninstall request).
+- [x] Adaptive app drawer grid.
+- [x] Alphabetical tap-to-jump navigation.
+- [x] Long-press app actions (favourite toggle, App info, uninstall request).
 - [x] Persist grid/list preference across restarts.
 - [ ] Gesture configuration.
-- [ ] Accessibility and large-font pass.
+- [ ] Accessibility and large-font audit.
+- [ ] Drag-to-reorder favourites and custom app sorting.
 
 **Exit criteria:** app discovery is fast, predictable and accessible.
 
 ## Milestone 3 — Four modes
 
-- [x] Minimal mode (initial surface).
-- [x] Flow mode (initial vertical list and grid).
+- [x] Minimal mode (initial favourites-focused surface).
+- [x] Flow mode (initial app list/grid and search).
 - [ ] Retro keypad mode.
 - [ ] T9 search.
 - [ ] Smart dashboard shell.
@@ -64,11 +65,14 @@ This roadmap is a sequence of outcomes, not calendar promises. Priorities may ch
 - [ ] Focus sessions.
 - [ ] Usage insights feasibility and permission review.
 - [ ] Performance and battery profiling.
-- [x] Initial GitHub Actions debug APK build and unit-test workflow.
+- [x] Initial GitHub Actions debug APK build and unit-test workflow configuration.
+- [ ] Verify latest main-branch CI run and retain an installable debug artifact.
 - [ ] Compatibility testing across Android versions and OEMs.
+- [ ] Accessibility and TalkBack validation.
 - [ ] Privacy policy and Play Store policy review if publishing.
+- [ ] Release signing and distribution setup.
 
-**Exit criteria:** release candidate passes documented functional, accessibility and performance checks.
+**Exit criteria:** release candidate passes documented functional, accessibility, compatibility and performance checks.
 
 ## Definition of done
 
@@ -80,9 +84,12 @@ A feature is complete only when:
 - Accessibility semantics are present.
 - It does not introduce avoidable network or background work.
 - Documentation and screenshots reflect the actual implementation.
+- Relevant physical-device behavior has been validated or clearly marked unverified.
 
 ## Next engineering tasks
 
-1. Validate package broadcasts and launcher behavior on a physical device.
-2. Improve Minimal layout and add drag-to-reorder favourites.
-3. Implement Retro/T9 and Smart as shared-data presentation modes.
+1. Verify the latest main-branch CI build and download/install the debug APK.
+2. Validate Home selection, package broadcasts and grid/list persistence on a physical device.
+3. Improve Minimal layout and add drag-to-reorder favourites.
+4. Implement Retro/T9 using the shared app catalogue.
+5. Design and implement Smart as optional, permission-transparent cards.

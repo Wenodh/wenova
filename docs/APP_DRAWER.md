@@ -1,39 +1,43 @@
 # App drawer and navigation
 
-WENOVA's app drawer is designed to make a large installed-app collection quick to scan without requiring an account or network access.
+WENOVA's app drawer makes a large installed-app collection quick to scan without an account or network access.
 
 ## Available interactions
 
-- **Grid view:** adaptive icon grid for quick visual scanning.
-- **List view:** compact vertical list with labels and favourite controls.
-- **Search:** matches both app labels and package names, ignoring case.
-- **Alphabet rail:** tap a visible initial to jump to the first matching app.
-- **Long press:** opens app actions.
-  - Add to favourites (shared with Minimal mode).
-  - App info (Android system app-details screen).
-  - Uninstall (Android system confirmation flow).
+- **Grid view:** adaptive icon grid for visual scanning.
+- **List view:** vertical list with app labels and favourite controls.
+- **Search:** matches app labels and package names, ignoring case and trimming surrounding whitespace.
+- **Alphabet rail:** tap a visible A–Z initial to jump to the first matching app.
+- **Favourite toggle:** pin or unpin an app from the list; the same favourite state is used by Minimal mode.
+- **Long press:** opens app actions:
+  - Add to favourites or remove from favourites.
+  - App info, using Android's application-details settings screen.
+  - Uninstall, by requesting Android's system confirmation flow.
 
-## Platform behavior
+## Persistence
 
-- WENOVA requests the Android system app-info screen rather than trying to modify app settings itself.
-- Uninstall is a request to Android. System apps, device policy, or OEM restrictions may prevent removal; Android owns the final confirmation and result.
-- The alphabet rail uses the first visible character of each app label and only displays A–Z initials.
-- Search is local and uses the already-loaded installed-app catalogue.
+The selected grid/list layout is stored in Preferences DataStore under `app_drawer_grid_view`. Grid view is the default when no value has been saved. The preference is shared between Flow and Minimal's All apps view.
 
-## Current limitations
+Favourites and the selected Minimal/Flow mode are also stored locally using Preferences DataStore.
 
-- App install, removal, and update broadcasts are not yet observed. Returning to/restarting WENOVA reloads the catalogue; automatic refresh is a follow-up.
-- Alphabetical navigation currently jumps to the first matching item, not a draggable fast-scroll thumb.
+## Package catalogue refresh
+
+The catalogue is loaded when the Home screen starts. While the Home screen is active, WENOVA registers a receiver for:
+
+- `ACTION_PACKAGE_ADDED`
+- `ACTION_PACKAGE_REMOVED`
+- `ACTION_PACKAGE_REPLACED`
+- `ACTION_PACKAGE_CHANGED`
+
+A package event triggers a catalogue reload off the main thread. During an app update Android can emit a temporary package-removed event with `EXTRA_REPLACING`; WENOVA ignores that intermediate removal and refreshes when the replacement event arrives. The receiver is unregistered when the Home screen is disposed.
+
+This is an in-process, screen-lifecycle-scoped receiver, not a permanent background service. If WENOVA is not active, it reloads the catalogue the next time the Home screen starts.
+
+## Platform behavior and limitations
+
+- App discovery uses PackageManager launcher-activity queries and the manifest's corresponding package-visibility query.
+- Multiple launcher activities belonging to one package are currently collapsed into one app entry.
+- App info and uninstall are delegated to Android. System apps, device policy or OEM restrictions may prevent removal; Android owns the final confirmation and result.
+- The alphabet rail displays A–Z initials only and jumps to the first matching item. It is not a draggable fast-scroll control.
+- The catalogue is sorted by app label; custom sorting and drag-to-reorder are not implemented.
 - Physical-device accessibility and large-font validation is still required.
-
-## Live package catalogue updates
-
-While WENOVA is open, it listens for Android package-added, package-removed, package-replaced and package-changed broadcasts. The installed-app catalogue is reloaded off the main thread when these events arrive.
-
-During an app update Android can emit a temporary removal event with `EXTRA_REPLACING`; WENOVA ignores that intermediate removal and refreshes on the replacement event instead. This avoids treating an update as a true uninstall.
-
-The receiver is registered only while the launcher screen is composed and is unregistered when the screen is disposed. The catalogue is also loaded on a fresh launcher start.
-
-## Persistent drawer layout
-
-The selected grid/list layout is stored in Preferences DataStore under the `app_drawer_grid_view` key. New installs default to grid view; changing the layout is retained across app restarts. This preference is shared by Flow and Minimal's All apps view.
