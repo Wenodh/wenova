@@ -1,7 +1,7 @@
 # WENOVA — LightOS-Inspired Minimalist Launcher Experience
 
 > **Document type:** Product, UX and implementation specification  
-> **Status:** Product specification; first runtime implementation slice in progress. See the implementation status at the end of this document.  
+> **Status:** Product and UX specification. The first Minimal runtime slice and subsequent search/navigation and responsive-clock polish are merged. See the repository-alignment status at the end of this document; device and accessibility validation remain open.  
 > **Target:** Existing WENOVA Android launcher  
 > **Platform:** Native Android, Kotlin and Jetpack Compose  
 > **Design reference:** Light Phone III / LightOS interaction philosophy  
@@ -1897,3 +1897,22 @@ Validation still required: CI, keyboard/IME behavior on physical Android devices
 ## Responsive clock and large text
 
 The Minimal clock now derives its base text size from the available window width and Android's configured font scale. It stays on one line in narrow windows and reduces its base size as system text scaling increases, while remaining large on standard and wide layouts. This is an initial layout safeguard, not a substitute for full device testing at 1.0×–2.0× font scales.
+
+## Repository alignment and current status — 2026-12-19
+
+This specification remains the detailed product/UX source for the LightOS-inspired **Minimal** mode. It is not a fifth mode and does not replace Flow, Retro or Smart.
+
+Merged runtime slices now cover:
+- Locale-aware live clock/date and a text-first, ordered favourites home.
+- Quiet search entry, local ranked results and explicit Clear Search recovery.
+- A list-first All apps destination with optional grid presentation.
+- Search/result scroll reset, empty-catalogue recovery and Back navigation.
+- Responsive clock sizing for narrow windows and larger Android font scales.
+
+Still not claimed as complete:
+- Physical-device validation on Nothing Phone (2) and other OEMs.
+- Full TalkBack and large-font audit across all modes.
+- Landscape, split-screen, foldable and process/lifecycle validation.
+- Deferred concepts in this specification (such as folders, alternate search providers or deeper customization) that are not listed as implemented in the repository's [implementation status](IMPLEMENTATION_STATUS.md).
+
+When this document's earlier delivery-plan wording conflicts with the current repository status, use [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for what is merged and [ROADMAP.md](ROADMAP.md) for remaining project work.
