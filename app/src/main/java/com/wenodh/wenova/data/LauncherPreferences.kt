@@ -191,7 +191,7 @@ class LauncherPreferences(private val context: Context) {
     val focusSession: Flow<FocusSession> = context.launcherDataStore.data.map { FocusSessionCodec.decode(it[FocusSessionKey].orEmpty()) }
     val weatherCity: Flow<String> = context.launcherDataStore.data.map { it[WeatherCityKey].orEmpty() }
     val mode: Flow<LauncherMode> = context.launcherDataStore.data.map {
-        runCatching { LauncherMode.valueOf(it[ModeKey] ?: LauncherMode.FLOW.name) }
+        runCatching { LauncherMode.valueOf(it[ModeKey] ?: LauncherMode.MINIMAL.name) }
             .getOrDefault(LauncherMode.MINIMAL)
     }
     val themeMode: Flow<ThemeMode> = context.launcherDataStore.data.map {
@@ -223,7 +223,7 @@ class LauncherPreferences(private val context: Context) {
         val profile = LauncherProfile(
             id = java.util.UUID.randomUUID().toString(),
             name = cleanName,
-            mode = runCatching { LauncherMode.valueOf(current[ModeKey] ?: LauncherMode.FLOW.name) }.getOrDefault(LauncherMode.FLOW),
+            mode = runCatching { LauncherMode.valueOf(current[ModeKey] ?: LauncherMode.MINIMAL.name) }.getOrDefault(LauncherMode.MINIMAL),
             themeMode = runCatching { ThemeMode.valueOf(current[ThemeModeKey] ?: ThemeMode.SYSTEM.name) }.getOrDefault(ThemeMode.SYSTEM),
             gridView = current[GridViewKey] ?: true,
             appSortMode = runCatching { AppSortMode.valueOf(current[AppSortModeKey] ?: AppSortMode.NAME_ASC.name) }.getOrDefault(AppSortMode.NAME_ASC),
