@@ -25,7 +25,7 @@ fun rankAppSearch(apps: List<InstalledApp>, query: String): List<InstalledApp> {
         return when {
             label.equals(term, ignoreCase = true) -> 0
             label.startsWith(term, ignoreCase = true) -> 1
-            label.split(Regex("\\\\s+")).any { it.startsWith(term, ignoreCase = true) } -> 2
+            label.split(Regex("\\s+")).any { it.startsWith(term, ignoreCase = true) } -> 2
             packageName.startsWith(term, ignoreCase = true) -> 3
             label.contains(term, ignoreCase = true) -> 4
             packageName.contains(term, ignoreCase = true) -> 5
