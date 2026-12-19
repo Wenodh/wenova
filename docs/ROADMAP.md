@@ -80,6 +80,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Recompose Smart with a time-led greeting, date context, clearer time hero, battery status and progress treatment while preserving optional card order and settings.
 - [x] Add restrained content-size transitions and subtle system haptic feedback for mode switching and Retro keypad input; Android animator scale can suppress motion.
 - [ ] Capture real device screenshots for all four modes and validate on Nothing Phone (2).
+- [x] Refine the first Flow app-cell surface treatment and strengthen Smart's primary/supporting card elevation hierarchy.
 - [ ] Refine each mode's typography, surface hierarchy and motion after reviewing physical-device screenshots.
 
 **Exit criteria:** each mode has a recognizable visual identity, consistent component quality, accessible contrast and verified physical-device layouts.
