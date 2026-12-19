@@ -61,7 +61,7 @@ import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
-private enum class RetroPage { HOME, MENU, ALL_APPS, FAVOURITES, RECENTS, SEARCH, DIALER, SETTINGS }
+private enum class RetroPage { HOME, MENU, ALL_APPS, FAVOURITES, RECENTS, SEARCH, DIALER, SETTINGS, NOW_PLAYING }
 
 private val RetroDark = Color(0xFF101714)
 private val RetroDarkSurface = Color(0xFF1C2921)
@@ -168,14 +168,14 @@ fun RetroFeaturePhoneScreen(
         recentPackages.mapNotNull(byPackage::get)
     }
     val pageItems = when (page) {
-        RetroPage.MENU -> listOf("All Apps", "Favourites", "Recent Apps", "Find", "Dialler", "Settings")
+        RetroPage.MENU -> listOf("Now Playing", "All Apps", "Favourites", "Recent Apps", "Find", "Dialler", "Settings")
         RetroPage.ALL_APPS -> orderedApps.map(InstalledApp::label)
         RetroPage.FAVOURITES -> favoriteApps.map(InstalledApp::label)
         RetroPage.RECENTS -> recents.map(InstalledApp::label)
         RetroPage.SEARCH -> searchResults.map(InstalledApp::label)
         RetroPage.DIALER -> emptyList()
         RetroPage.SETTINGS -> listOf("Launcher Settings")
-        RetroPage.HOME -> emptyList()
+        RetroPage.HOME, RetroPage.NOW_PLAYING -> emptyList()
     }
     val selectedApp = when (page) {
         RetroPage.ALL_APPS -> orderedApps.getOrNull(selectedIndex)
@@ -198,6 +198,7 @@ fun RetroFeaturePhoneScreen(
     fun back() {
         when (page) {
             RetroPage.HOME -> Unit
+            RetroPage.NOW_PLAYING -> go(RetroPage.MENU)
             RetroPage.MENU -> go(RetroPage.HOME)
             RetroPage.SEARCH -> if (query.isNotEmpty()) { query = ""; selectedIndex = 0 } else go(RetroPage.HOME)
             RetroPage.DIALER -> go(RetroPage.HOME)
@@ -248,21 +249,23 @@ fun RetroFeaturePhoneScreen(
         when (page) {
             RetroPage.HOME -> launchSelected(selectedApp)
             RetroPage.MENU -> when (selectedIndex) {
-                0 -> go(RetroPage.ALL_APPS)
-                1 -> go(RetroPage.FAVOURITES)
-                2 -> go(RetroPage.RECENTS)
-                3 -> go(RetroPage.SEARCH)
-                4 -> go(RetroPage.DIALER)
-                5 -> go(RetroPage.SETTINGS)
+                0 -> go(RetroPage.NOW_PLAYING)
+                1 -> go(RetroPage.ALL_APPS)
+                2 -> go(RetroPage.FAVOURITES)
+                3 -> go(RetroPage.RECENTS)
+                4 -> go(RetroPage.SEARCH)
+                5 -> go(RetroPage.DIALER)
+                6 -> go(RetroPage.SETTINGS)
             }
             RetroPage.DIALER -> openSystemDialer()
             RetroPage.SETTINGS -> if (selectedIndex == 0) onOpenSettings()
             RetroPage.SEARCH, RetroPage.ALL_APPS, RetroPage.FAVOURITES, RetroPage.RECENTS -> launchSelected(selectedApp)
+            RetroPage.NOW_PLAYING -> Unit
         }
     }
     fun moveSelection(delta: Int) {
         val count = when (page) {
-            RetroPage.MENU -> 6
+            RetroPage.MENU -> 7
             RetroPage.SETTINGS -> 1
             RetroPage.DIALER -> 0
             RetroPage.ALL_APPS -> orderedApps.size
@@ -270,6 +273,7 @@ fun RetroFeaturePhoneScreen(
             RetroPage.RECENTS -> recents.size
             RetroPage.SEARCH -> searchResults.size
             RetroPage.HOME -> favoriteApps.size
+            RetroPage.NOW_PLAYING -> 0
         }
         if (count > 0) selectedIndex = (selectedIndex + delta).coerceIn(0, count - 1)
     }
@@ -330,6 +334,13 @@ fun RetroFeaturePhoneScreen(
                 verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 when (page) {
+                    RetroPage.NOW_PLAYING -> {
+                        RetroNowPlayingPanel(
+                            accent = accent, primaryText = primaryText, mutedText = mutedText,
+                            surfaceColor = if (isLight) RetroLightKey else RetroDark,
+                            keyColor = keyColor
+                        )
+                    }
                     RetroPage.DIALER -> {
                         Text("PHONE", fontSize = 17.sp, fontWeight = FontWeight.Bold,
                             fontFamily = FontFamily.Monospace, color = primaryText)
@@ -417,6 +428,7 @@ fun RetroFeaturePhoneScreen(
                         .semantics { contentDescription = if (page == RetroPage.DIALER) "Choose a contact" else "Open menu" })
                 Text(when (page) {
                     RetroPage.DIALER -> "CALL"
+                    RetroPage.NOW_PLAYING -> "PLAY"
                     RetroPage.SEARCH -> if (selectedApp != null) "OPEN" else "OK"
                     RetroPage.HOME -> "OPEN"
                     else -> "SELECT"
