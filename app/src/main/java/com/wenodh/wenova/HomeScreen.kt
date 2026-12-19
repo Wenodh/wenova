@@ -451,8 +451,7 @@ fun HomeScreen() {
         Spacer(Modifier.height(18.dp))
         if (mode == LauncherMode.FLOW || mode == LauncherMode.MINIMAL) {
             Surface(
-                modifier = Modifier.fillMaxWidth().height(58.dp).animateContentSize(),
-            
+                modifier = Modifier.fillMaxWidth().height(58.dp),
                 shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f)
             ) {
@@ -2017,7 +2016,8 @@ private fun AppGridItem(
                 .padding(
                     horizontal = if (compact) 2.dp else if (flowStyle) 8.dp else 4.dp,
                     vertical = if (compact) 6.dp else if (flowStyle) 12.dp else 10.dp
-                ),
+                )
+                .animateContentSize(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
