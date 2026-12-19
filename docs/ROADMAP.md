@@ -153,4 +153,4 @@ A feature is complete only when:
 
 ## Retro Feature Phone Mode
 
-The detailed product specification and phased implementation plan live in [RETRO_FEATURE_PHONE_MODE.md](RETRO_FEATURE_PHONE_MODE.md). It defines the persistent upper display/lower keypad layout, feature-phone navigation, T9 search, contextual soft keys, number shortcuts, visual tokens, accessibility, responsive behaviour and release acceptance criteria. Treat it as the source of truth for the Retro redesign.
+The detailed product specification and phased implementation plan live in [RETRO_FEATURE_PHONE_MODE.md](RETRO_FEATURE_PHONE_MODE.md). It defines the persistent upper display/lower keypad layout, fixed MENU / OK / BACK soft keys, predictive T9 digit-signature matching, contextual hints, first-use guidance, WENOVA-launched Recent Apps, number shortcuts, visual tokens, accessibility, responsive behaviour and release acceptance criteria. Treat it as the source of truth for the Retro redesign. The redesign phases are currently **Planned**; documentation and CI success do not mean runtime features have shipped. Track each phase separately as Planned, In progress, Implemented or Device validated.

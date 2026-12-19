@@ -1,6 +1,6 @@
 # WENOVA Retro — Feature Phone Mode Specification
 
-> Status: Product specification and implementation plan  
+> Status: Product specification and implementation plan — implementation not started  
 > First validation device: Nothing Phone (2)  
 > Scope: Retro mode only. This describes the target experience, not features already shipped.
 
@@ -29,10 +29,10 @@ Retro should feel like a thoughtfully modern feature phone running on a smartpho
 
 | Region | Target share | Responsibility |
 |---|---:|---|
-| Upper display | ~48–52% | Home, menu, search results, app lists, settings |
-| Lower control deck | ~48–52% | D-pad/OK, numeric keypad, soft keys |
+| Upper display | ~44–48% | Home, menu, search results, app lists, settings |
+| Lower control deck | ~52–56% | D-pad/OK, numeric keypad, soft keys |
 
-The split is adaptive, not a fixed pixel rule. Respect system insets, cut-outs, font scaling and window size. On compact-height windows, target a 44/56 or 42/58 split and reduce decorative spacing before shrinking touch targets.
+The split is adaptive, not a fixed pixel rule. Use the upper/lower proportions as a starting point, then calculate against usable height after system insets. Keep all 12 numeric keys, D-pad and three soft keys visible without scrolling. The upper display scrolls independently. On compact-height windows, reduce display share and decorative spacing before shrinking touch targets; never let the keypad become part of the display's scroll area.
 
 ### 2.2 Persistent layout wireframe
 
@@ -45,7 +45,7 @@ The split is adaptive, not a fixed pixel rule. Respect system insets, cut-outs, 
 │  Home / Menu / Search / App list     │
 │  Settings / contextual information  │
 │                                      │
-│  MENU          SELECT          BACK  │
+│  MENU            OPEN          BACK  │
 ├──────────────────────────────────────┤
 │              ▲                       │
 │          ◀   OK   ▶                  │
@@ -56,11 +56,11 @@ The split is adaptive, not a fixed pixel rule. Respect system insets, cut-outs, 
 │       7       8       9              │
 │       *       0       #              │
 │                                      │
-│      CALL    OPEN     BACK           │
+│      MENU     OK      BACK           │
 └──────────────────────────────────────┘
 ~~~
 
-Upper soft-key labels are contextual hints mapped to the lower control deck; they are not duplicate buttons.
+Upper soft-key labels are contextual hints mapped positionally to the three lower soft keys: left, centre and right. The lower labels are always MENU, OK and BACK; the upper labels change with context (for example MENU / OPEN / BACK, OPTIONS / SELECT / BACK, or CANCEL / SAVE / DONE). Do not show different permanent actions on the upper and lower rows.
 
 ### 2.3 Sizing guidance
 - Use available content height after system insets, not raw screen pixels.
@@ -87,15 +87,16 @@ Upper soft-key labels are contextual hints mapped to the lower control deck; the
 | Numeric 0–9 | T9 or numeric input | Never silently triggers a call |
 | * | Special character / input-mode action | Context-sensitive, visibly hinted |
 | # | Cycle input mode or result focus | Context-sensitive, visibly hinted |
-| Call | Open Android Phone app | Opens installed dialler; does not place a call |
-| Open | Launch selected result/app | Same outcome as OK when an app is selected |
-| Delete | Remove last query character | Long press clears query |
+| Open | Context label for the centre OK action | Not a separate physical soft key |
+| Delete (`*`) | Remove last query character | Long press clears the query |
 | Long-press number | Launch assigned shortcut | Only when configured and editable |
 
 ### 3.2 Contextual soft keys
-- **Left:** MENU on Home; OPTIONS on an item with contextual actions.
-- **Centre:** SELECT / OPEN / SAVE / DONE according to focus.
-- **Right:** BACK; Home may use an exit action only if launcher-exit behaviour is deliberately designed.
+- **Left soft key:** MENU on Home; OPTIONS when contextual actions are available; CANCEL where an edit can be abandoned.
+- **Centre soft key:** OK physically; its upper hint is OPEN / SELECT / SAVE / DONE according to focus.
+- **Right soft key:** BACK normally; DONE only when completing a clearly bounded flow.
+
+The lower deck's three labels never change from MENU / OK / BACK. The upper display is the only place where contextual hints change. Do not add a permanent Call key: Phone is an ordinary optional app in All Apps/Favourites, and opening it is left to Android.
 
 Labels are hints for the lower deck's left, centre and right soft keys. Keep them short and update them whenever context changes.
 
@@ -135,6 +136,8 @@ Back-stack rules:
 
 ### 4.1 Home / idle
 Purpose: glanceable starting point, not a dashboard full of cards.
+
+On first entry to Retro, show a small one-time guide explaining Menu, numeric T9 search, OK to open and Back to return. It must be dismissible, must not block the keypad, and must be replayable from Settings → Help.
 
 Show:
 - Large clock and date/day.
@@ -179,7 +182,10 @@ This is a core interaction and must feel instantaneous.
 - Highlight best match, but **never auto-launch** solely because it matches.
 - D-pad Up/Down changes selected result.
 - OK/Open or tapping a result launches it.
-- Delete removes last input; long-press Delete clears all.
+- `*` removes the last entered character; long-press `*` clears the complete query.
+- `0` inserts a word separator/space when in T9 mode.
+- `#` toggles between T9 and literal numeric input; show the active mode clearly.
+- `1` inserts punctuation in T9 mode and the literal digit in numeric mode.
 - Back clears a non-empty query first; a subsequent Back returns to the originating screen. Hint this behaviour.
 - No matches shows a calm "No apps found" state and retains keypad.
 - Empty query returns to originating idle/list state.
@@ -203,7 +209,7 @@ T9 mapping:
 | * | Toggle input mode / special characters |
 | # | Cycle candidate interpretation or result focus |
 
-Keep mapping and matching deterministic. Reuse existing on-device app catalogue and relevance ranking where possible. Search remains local/offline.
+Convert each app's normalized name into a telephone-keypad digit signature using the mapping above (for example, HOME → 4663, BOOK → 2665, YOU → 968). Convert typed digits into the same signature space and match app-name signatures, not merely literal label prefixes. Rank exact signature matches first, then signature prefixes, then partial/in-order matches; use the existing app relevance ranking as a stable tie-breaker. Show multiple matches, keep one result visibly selected, and require OK/tap to launch—never auto-launch. `#` switches input mode rather than cycling result focus; D-pad Up/Down changes result selection. Reuse the on-device app catalogue and keep search local/offline.
 
 ### 4.5 Favourites
 - Compact list/grid of user-selected favourites.
@@ -213,7 +219,7 @@ Keep mapping and matching deterministic. Reuse existing on-device app catalogue 
 - Mode switching must not silently change favourite membership.
 
 ### 4.6 Recent Apps
-- Show recently launched apps, not a claim to display Android's full system task history.
+- Track apps launched through WENOVA and show those entries; do not request usage-access permission or claim to show every Android task.
 - Deduplicate entries and use installed app icon/name.
 - Friendly empty state linking to All Apps.
 - Remove stale entries when apps are uninstalled/disabled.
@@ -411,6 +417,17 @@ No fixed screen-pixel assumptions. Use Compose constraints/window size classes a
 
 ## 10. Implementation roadmap
 
+**Status convention:** Planned = documented but not implemented; In progress = active implementation; Implemented = code merged; Device validated = verified on a physical device with recorded evidence. A specification or passing documentation-only CI must never be described as runtime implementation.
+
+| Phase | Current status | Evidence required to advance |
+|---|---|---|
+| Phase 0 — Foundation and design tokens | Planned | Responsive shell/state model and previews merged |
+| Phase 1 — Persistent feature-phone shell | Planned | Display, fixed keypad and soft-key mapping merged; portrait device check |
+| Phase 2 — Menu and navigation | Planned | Main menu, sections and Back-stack tests merged |
+| Phase 3 — T9 search and app launch | Planned | Digit-signature matching, explicit selection and launch tests merged |
+| Phase 4 — Context actions and number shortcuts | Planned | Persistent assignments and accessibility alternatives merged |
+| Phase 5 — Polish, accessibility and validation | Planned | Accessibility/responsive checks plus Nothing Phone (2) evidence |
+
 Deliver in small testable increments. Reuse existing app catalogue, favourite storage, app launching and search ranking wherever possible.
 
 ### Phase 0 — Foundation and design tokens
@@ -510,4 +527,4 @@ Not included by default:
 
 ## 14. Decision summary
 
-The product direction is a modern feature-phone-inspired launcher with a persistent split display and keypad. The upper half is contextual; the lower half is a stable control deck. Menu, OK, Back, D-pad, numeric T9 input, Call and Open follow predictable feature-phone conventions while Android owns actual app execution. Implement phase by phase and review physical-device screenshots before final visual sign-off.
+The product direction is a modern feature-phone-inspired launcher with a persistent split display and keypad. The upper display is contextual; the lower control deck is stable, with fixed MENU / OK / BACK soft keys. Numeric input uses real telephone-keypad digit signatures for predictive T9 matching; results are explicit and never auto-launch. Recent Apps records launches initiated through WENOVA only. Phone remains an ordinary app rather than a permanent hardware-style soft key. Implement phase by phase and review physical-device screenshots before visual sign-off.
