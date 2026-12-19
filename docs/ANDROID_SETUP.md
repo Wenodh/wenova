@@ -45,6 +45,7 @@ The exact settings screen can vary by Android version and device manufacturer.
 - Preferences DataStore persistence for favourites, mode, grid/list choice, Minimal icon size/spacing/labels and swipe gesture toggles, plus Smart dashboard card visibility/order, local reminders, offline focus sessions and the optional city-based weather card.
 - Package-added, package-removed, package-replaced and package-changed refresh handling while the Home screen is active.
 - JVM unit tests and a GitHub Actions debug APK build workflow.
+- Initial large-text support: long settings dialogs scroll, app-grid labels can expand to three lines, the A–Z rail uses larger touch targets with spoken labels, and focus presets can scroll horizontally.
 
 ## Build and CI
 
@@ -92,5 +93,8 @@ The generated debug APK is suitable for development testing, not production dist
 - [ ] Install, update and uninstall an app while WENOVA is open; verify the catalogue refreshes.
 - [ ] Repeat package changes after returning to WENOVA from another app.
 - [ ] Check gesture navigation and three-button navigation.
-- [ ] Check large font, TalkBack, portrait and landscape behavior.
+- [ ] Check font scaling at 1.0×, 1.3×, 1.5× and 2.0× in Minimal, Flow, Retro and Smart.
+- [ ] Verify settings, reminder and dashboard dialogs remain scrollable and all actions remain reachable at large font sizes.
+- [ ] Use TalkBack to navigate app rows/grid items, favourite actions, A–Z navigation, dashboard cards and card reorder controls.
+- [ ] Check portrait, landscape, gesture navigation and three-button navigation.
 - [ ] Switch back to the existing launcher.
