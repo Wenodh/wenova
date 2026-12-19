@@ -85,21 +85,21 @@ This document describes intended behavior and marks what is implemented today. A
 | Android widgets | P2 | Implemented (initial) | The Settings panel opens a native host panel. Users can browse installed providers, approve binding through Android when required, complete provider configuration, display interactive AppWidgetHostView instances and remove them. Widget IDs persist locally; no account, network request or broad permission is added. Widget instances/content are not part of settings backup. Provider sizing, rotation and OEM behavior still need device validation. |
 | Media controls | P2 | Implemented (initial) | The Settings panel opens a media panel. Uses MediaSessionManager and MediaController to discover the active session and send previous/play/pause/next transport commands; displays track, artist, source app and playback state. Requires the user to explicitly enable WENOVA in Android Notification access. WENOVA does not inspect notification content. The listener is active only while the media controls dialog is in the foreground and is removed on pause or dismissal. No audio is played or routed by WENOVA; the source app and Android retain playback/output ownership. Validate provider compatibility on physical devices. |
 | Profiles | P2 | Implemented (initial) | Save, apply, rename and delete up to 12 local profiles. Captures mode, appearance, grid/list, app sorting/order, favourite order, Smart cards and Minimal appearance/gestures. Actual favourite membership, installed apps, reminders and widget instances remain shared/local and are not changed. Profiles are included in settings backup/restore. |
-| Backup/restore | P1 | Implemented (initial) | Versioned JSON export/import through Android's document picker; includes launcher preferences, favourites, app ordering, dashboard layout, reminders and focus session. Restore validates format/version and confirms before replacing local settings. Installed apps and widget data are not included. |
-| Focus Delay | P1 | Planned | Optional pause before selected apps launch through WENOVA; 5-second default, 3/5/10/15-second choices, app-level selection, master switch and optional immediate bypass. Does not intercept launches outside WENOVA. |
+| Backup/restore | P1 | Implemented (initial) | Versioned JSON export/import through Android's document picker; includes launcher preferences, favourites, app ordering, dashboard layout, reminders, focus session and Focus Delay settings. Restore validates format/version and confirms before replacing local settings. Installed apps and widget data are not included. |
+| Focus Delay | P1 | Implemented (initial) | Optional pre-launch countdown for selected apps; 5-second default, 3/5/10/15-second choices, app search/selection, suggested groups, master switch, Cancel and configurable immediate bypass. Applies only to launches routed through WENOVA. |
 | Usage insights | Later | Not committed | Requires special permission and platform compatibility review |
 | Focus sessions | P1 | Implemented (initial) | Local countdown only; no app blocking or notification delivery |
 
-### Focus Delay (planned)
+### Focus Delay (initial implementation)
 
 - Optional pre-launch pause for apps the user selects, especially games and social-media/entertainment apps.
 - Master enable/disable switch; disabling preserves the app list and delay preferences.
 - 5-second default with 3, 5, 10 and 15-second choices.
-- Users can select individual installed apps, with editable suggested groups for Social, Games and Entertainment. Suggested groups are conveniences, not authoritative Android classifications.
-- The countdown screen identifies the app and offers Cancel. The recommended behavior is automatic launch at zero, with an optional setting to allow immediate bypass.
-- Applies to app launches initiated by WENOVA in Minimal, Retro and Smart (favourites, search, app lists, recent apps and Retro shortcuts).
-- Phone, dialler, Settings, maps and other essential apps are not preselected; users can explicitly opt them in.
-- Settings are stored locally and included in backup/restore. No account, network request, Accessibility Service, persistent overlay or background service is planned for the MVP.
+- Users can search and select individual installed apps, with editable suggested groups for Social, Games and Entertainment. Suggestions use Android categories where available and app-name/package hints; they are conveniences, not authoritative classifications.
+- The countdown identifies the app, displays the remaining seconds and offers Cancel. The app opens automatically at zero. Immediate Open now is configurable and enabled by default.
+- Applies to app launches initiated by WENOVA in Minimal, Retro and Smart (favourites, search, app lists, recent apps, app-published shortcuts and Retro numeric shortcuts).
+- No apps are selected by default, so phone, dialler, Settings, maps and other essential apps are not delayed unless the user explicitly selects them.
+- Settings are stored locally and included in JSON backup/restore; older version-1 backups remain compatible. No account, network request, Accessibility Service, persistent overlay or background service is used.
 - Scope limitation: Android does not give a normal launcher a reliable way to intercept launches started by notifications, other launchers or other apps. Focus Delay is not system-wide blocking.
 
 ### Appearance and system integration

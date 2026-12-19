@@ -102,6 +102,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+private data class PendingFocusLaunch(
+    val id: Int,
+    val appLabel: String,
+    val seconds: Int,
+    val launch: () -> Unit
+)
+
 @Composable
 fun HomeScreen() {
     val context = LocalContext.current
@@ -179,6 +186,10 @@ fun HomeScreen() {
     val retroNumberShortcuts by preferences.retroNumberShortcuts.collectAsState(initial = emptyMap())
     val retroKeySoundsEnabled by preferences.retroKeySoundsEnabled.collectAsState(initial = false)
     val retroKeyHapticsEnabled by preferences.retroKeyHapticsEnabled.collectAsState(initial = false)
+    val focusDelayEnabled by preferences.focusDelayEnabled.collectAsState(initial = false)
+    val focusDelaySeconds by preferences.focusDelaySeconds.collectAsState(initial = 5)
+    val focusDelayPackages by preferences.focusDelayPackages.collectAsState(initial = emptySet())
+    val focusDelayAllowImmediateBypass by preferences.focusDelayAllowImmediateBypass.collectAsState(initial = true)
     val savedProfiles by preferences.profiles.collectAsState(initial = emptyList())
     val activeProfileId by preferences.activeProfileId.collectAsState(initial = null)
     val searchFocusRequester = remember { FocusRequester() }
@@ -206,6 +217,10 @@ fun HomeScreen() {
     var showMinimalSettings by rememberSaveable { mutableStateOf(false) }
     var showAppearanceSettings by rememberSaveable { mutableStateOf(false) }
     var showLauncherSettings by rememberSaveable { mutableStateOf(false) }
+    var showFocusDelayApps by rememberSaveable { mutableStateOf(false) }
+    var pendingFocusLaunch by remember { mutableStateOf<PendingFocusLaunch?>(null) }
+    var focusLaunchSequence by remember { mutableStateOf(0) }
+    var remainingFocusSeconds by remember { mutableStateOf(5) }
     var showWidgets by rememberSaveable { mutableStateOf(false) }
     var showMediaControls by rememberSaveable { mutableStateOf(false) }
     var showProfiles by rememberSaveable { mutableStateOf(false) }
@@ -214,6 +229,13 @@ fun HomeScreen() {
     var showAppSortDialog by rememberSaveable { mutableStateOf(false) }
     var showAppOrderManager by rememberSaveable { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
+    LaunchedEffect(apps, focusDelayPackages, loading) {
+        if (!loading && apps.isNotEmpty()) {
+            val installedPackages = apps.mapTo(mutableSetOf()) { it.packageName }
+            val remaining = focusDelayPackages.intersect(installedPackages)
+            if (remaining != focusDelayPackages) preferences.setFocusDelayPackages(remaining)
+        }
+    }
     var pendingBackupRestore by remember { mutableStateOf<String?>(null) }
     val backupExportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
@@ -328,14 +350,39 @@ fun HomeScreen() {
         }
     }
 
+    fun requestFocusLaunch(appLabel: String, packageName: String, launch: () -> Unit) {
+        if (shouldDelayAppLaunch(focusDelayEnabled, focusDelayPackages, packageName)) {
+            focusLaunchSequence += 1
+            pendingFocusLaunch = PendingFocusLaunch(focusLaunchSequence, appLabel, focusDelaySeconds, launch)
+            remainingFocusSeconds = focusDelaySeconds
+        } else {
+            launch()
+        }
+    }
+
+    LaunchedEffect(pendingFocusLaunch?.id) {
+        val pending = pendingFocusLaunch ?: return@LaunchedEffect
+        remainingFocusSeconds = pending.seconds
+        while (remainingFocusSeconds > 0 && pendingFocusLaunch?.id == pending.id) {
+            delay(1_000)
+            remainingFocusSeconds = (remainingFocusSeconds - 1).coerceAtLeast(0)
+        }
+        if (pendingFocusLaunch?.id == pending.id) {
+            pendingFocusLaunch = null
+            pending.launch()
+        }
+    }
+
     fun launchApp(app: InstalledApp) {
-        try {
-            val intent = context.packageManager.getLaunchIntentForPackage(app.packageName)
-            if (intent != null) context.startActivity(intent)
-            else Toast.makeText(context, "This app cannot be opened directly", Toast.LENGTH_SHORT).show()
-        } catch (_: ActivityNotFoundException) {
-            Toast.makeText(context, "App is no longer available", Toast.LENGTH_SHORT).show()
-            scope.launch { refreshApps() }
+        requestFocusLaunch(app.label, app.packageName) {
+            try {
+                val intent = context.packageManager.getLaunchIntentForPackage(app.packageName)
+                if (intent != null) context.startActivity(intent)
+                else Toast.makeText(context, "This app cannot be opened directly", Toast.LENGTH_SHORT).show()
+            } catch (_: ActivityNotFoundException) {
+                Toast.makeText(context, "App is no longer available", Toast.LENGTH_SHORT).show()
+                scope.launch { refreshApps() }
+            }
         }
     }
 
@@ -358,12 +405,14 @@ fun HomeScreen() {
     }
 
     fun launchShortcut(shortcut: ShortcutInfo) {
-        runCatching {
-            val launcherApps = context.getSystemService(LauncherApps::class.java)
-                ?: throw IllegalStateException("Launcher shortcuts are unavailable")
-            launcherApps.startShortcut(shortcut, null, null)
-        }.onFailure {
-            Toast.makeText(context, "This shortcut is unavailable", Toast.LENGTH_SHORT).show()
+        requestFocusLaunch(shortcut.shortLabel?.toString()?.takeIf(String::isNotBlank) ?: "app", shortcut.`package`) {
+            runCatching {
+                val launcherApps = context.getSystemService(LauncherApps::class.java)
+                    ?: throw IllegalStateException("Launcher shortcuts are unavailable")
+                launcherApps.startShortcut(shortcut, null, null)
+            }.onFailure {
+                Toast.makeText(context, "This shortcut is unavailable", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -856,6 +905,48 @@ fun HomeScreen() {
                             )
                         }
                     }
+                    HorizontalDivider()
+                    Text("FOCUS DELAY", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary)
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Pause before selected apps")
+                            Text("Adds a short moment before opening chosen apps", style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Switch(checked = focusDelayEnabled,
+                            onCheckedChange = { scope.launch { preferences.setFocusDelayEnabled(it) } })
+                    }
+                    if (focusDelayEnabled) {
+                        Text("DELAY DURATION", modifier = Modifier.padding(start = 8.dp, top = 4.dp),
+                            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                            FOCUS_DELAY_OPTIONS_SECONDS.forEach { seconds ->
+                                TextButton(
+                                    onClick = { scope.launch { preferences.setFocusDelaySeconds(seconds) } },
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text(if (focusDelaySeconds == seconds) "✓ ${seconds}s" else "${seconds}s")
+                                }
+                            }
+                        }
+                        TextButton(onClick = { showLauncherSettings = false; showFocusDelayApps = true }, modifier = Modifier.fillMaxWidth()) {
+                            Text("Choose apps (${focusDelayPackages.size} selected)", modifier = Modifier.fillMaxWidth())
+                        }
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Allow Open now")
+                                Text("Let me bypass the countdown immediately", style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(checked = focusDelayAllowImmediateBypass,
+                                onCheckedChange = { scope.launch { preferences.setFocusDelayAllowImmediateBypass(it) } })
+                        }
+                        Text("Only launches started inside WENOVA are delayed.", modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     if (mode == LauncherMode.RETRO) {
                         HorizontalDivider()
                         Text("RETRO KEY FEEDBACK", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
@@ -885,6 +976,27 @@ fun HomeScreen() {
             },
             confirmButton = {
                 TextButton(onClick = { showLauncherSettings = false }) { Text("Done") }
+            }
+        )
+    }
+    if (showFocusDelayApps) {
+        FocusDelayAppsDialog(
+            apps = apps,
+            selectedPackages = focusDelayPackages,
+            onSave = { selected -> scope.launch { preferences.setFocusDelayPackages(selected) } },
+            onDismiss = { showFocusDelayApps = false; showLauncherSettings = true }
+        )
+    }
+    pendingFocusLaunch?.let { pending ->
+        FocusDelayCountdownDialog(
+            appLabel = pending.appLabel,
+            remainingSeconds = remainingFocusSeconds,
+            allowImmediateBypass = focusDelayAllowImmediateBypass,
+            retroMode = mode == LauncherMode.RETRO,
+            onCancel = { pendingFocusLaunch = null },
+            onOpenNow = {
+                pendingFocusLaunch = null
+                pending.launch()
             }
         )
     }

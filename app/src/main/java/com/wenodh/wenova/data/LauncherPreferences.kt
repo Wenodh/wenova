@@ -36,6 +36,10 @@ private val ActiveProfileKey = stringPreferencesKey("active_launcher_profile")
 private val RetroNumberShortcutsKey = stringPreferencesKey("retro_number_shortcuts")
 private val RetroKeySoundsKey = booleanPreferencesKey("retro_key_sounds_enabled")
 private val RetroKeyHapticsKey = booleanPreferencesKey("retro_key_haptics_enabled")
+private val FocusDelayEnabledKey = booleanPreferencesKey("focus_delay_enabled")
+private val FocusDelaySecondsKey = intPreferencesKey("focus_delay_seconds")
+private val FocusDelayPackagesKey = stringSetPreferencesKey("focus_delay_packages")
+private val FocusDelayBypassKey = booleanPreferencesKey("focus_delay_allow_bypass")
 val DEFAULT_DASHBOARD_CARDS = listOf("day", "battery", "favorites")
 val SUPPORTED_DASHBOARD_CARDS = DEFAULT_DASHBOARD_CARDS + listOf("calendar", "reminders", "focus", "weather")
 
@@ -74,6 +78,10 @@ class LauncherPreferences(private val context: Context) {
             .put("retroNumberShortcuts", prefs[RetroNumberShortcutsKey].orEmpty())
             .put("retroKeySounds", prefs[RetroKeySoundsKey] ?: false)
             .put("retroKeyHaptics", prefs[RetroKeyHapticsKey] ?: false)
+            .put("focusDelayEnabled", prefs[FocusDelayEnabledKey] ?: false)
+            .put("focusDelaySeconds", prefs[FocusDelaySecondsKey] ?: 5)
+            .put("focusDelayPackages", JSONArray((prefs[FocusDelayPackagesKey] ?: emptySet()).sorted()))
+            .put("focusDelayAllowBypass", prefs[FocusDelayBypassKey] ?: true)
         return JSONObject()
             .put("format", "wenova-backup")
             .put("schemaVersion", 1)
@@ -125,6 +133,14 @@ class LauncherPreferences(private val context: Context) {
         val swipeDown = requiredBoolean("swipeDownToSearch")
         val grid = requiredBoolean("gridView")
         val onboarding = requiredBoolean("onboardingCompleted")
+        val focusDelayEnabled = values.optBoolean("focusDelayEnabled", false)
+        val focusDelaySeconds = normalizeFocusDelaySeconds(values.optInt("focusDelaySeconds", 5))
+        val focusDelayPackages = values.optJSONArray("focusDelayPackages")?.let { array ->
+            (0 until array.length()).mapNotNull { index ->
+                array.optString(index).takeIf { it.matches(Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+")) }
+            }.take(500).toSet()
+        } ?: emptySet()
+        val focusDelayAllowBypass = values.optBoolean("focusDelayAllowBypass", true)
         context.launcherDataStore.edit { prefs ->
             prefs.clear()
             prefs[FavoritesKey] = restoredFavorites
@@ -148,6 +164,10 @@ class LauncherPreferences(private val context: Context) {
             prefs[RetroNumberShortcutsKey] = values.optString("retroNumberShortcuts", "")
             prefs[RetroKeySoundsKey] = values.optBoolean("retroKeySounds", false)
             prefs[RetroKeyHapticsKey] = values.optBoolean("retroKeyHaptics", false)
+            prefs[FocusDelayEnabledKey] = focusDelayEnabled
+            prefs[FocusDelaySecondsKey] = focusDelaySeconds
+            prefs[FocusDelayPackagesKey] = focusDelayPackages
+            prefs[FocusDelayBypassKey] = focusDelayAllowBypass
             values.optString("activeProfile").takeIf { it.isNotBlank() }?.let { prefs[ActiveProfileKey] = it }
         }
     }
@@ -165,6 +185,12 @@ class LauncherPreferences(private val context: Context) {
     val retroNumberShortcuts: Flow<Map<String, String>> = context.launcherDataStore.data.map { decodeRetroShortcuts(it[RetroNumberShortcutsKey].orEmpty()) }
     val retroKeySoundsEnabled: Flow<Boolean> = context.launcherDataStore.data.map { it[RetroKeySoundsKey] ?: false }
     val retroKeyHapticsEnabled: Flow<Boolean> = context.launcherDataStore.data.map { it[RetroKeyHapticsKey] ?: false }
+    val focusDelayEnabled: Flow<Boolean> = context.launcherDataStore.data.map { it[FocusDelayEnabledKey] ?: false }
+    val focusDelaySeconds: Flow<Int> = context.launcherDataStore.data.map { value ->
+        normalizeFocusDelaySeconds(value[FocusDelaySecondsKey] ?: 5)
+    }
+    val focusDelayPackages: Flow<Set<String>> = context.launcherDataStore.data.map { it[FocusDelayPackagesKey] ?: emptySet() }
+    val focusDelayAllowImmediateBypass: Flow<Boolean> = context.launcherDataStore.data.map { it[FocusDelayBypassKey] ?: true }
     val profiles: Flow<List<LauncherProfile>> = context.launcherDataStore.data.map {
         LauncherProfileCodec.decode(it[ProfilesKey].orEmpty())
     }
@@ -338,6 +364,16 @@ class LauncherPreferences(private val context: Context) {
     suspend fun setReminders(reminders: List<LocalReminder>) { context.launcherDataStore.edit { it[RemindersKey] = ReminderCodec.encode(reminders) } }
     suspend fun setFocusSession(session: FocusSession) { context.launcherDataStore.edit { it[FocusSessionKey] = FocusSessionCodec.encode(session) } }
     suspend fun setWeatherCity(city: String) { context.launcherDataStore.edit { it[WeatherCityKey] = city.trim().take(80) } }
+    suspend fun setFocusDelayEnabled(enabled: Boolean) { context.launcherDataStore.edit { it[FocusDelayEnabledKey] = enabled } }
+    suspend fun setFocusDelaySeconds(seconds: Int) {
+        context.launcherDataStore.edit { it[FocusDelaySecondsKey] = normalizeFocusDelaySeconds(seconds) }
+    }
+    suspend fun setFocusDelayPackages(packages: Set<String>) {
+        context.launcherDataStore.edit {
+            it[FocusDelayPackagesKey] = packages.filter { value -> value.matches(Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+")) }.take(500).toSet()
+        }
+    }
+    suspend fun setFocusDelayAllowImmediateBypass(enabled: Boolean) { context.launcherDataStore.edit { it[FocusDelayBypassKey] = enabled } }
     suspend fun setMode(mode: LauncherMode) {
         context.launcherDataStore.edit { it[ModeKey] = mode.name }
     }

@@ -16,6 +16,17 @@ This is the consolidated source of truth for what is implemented, what remains c
 - [x] Smart: configurable dashboard cards, battery, calendar (opt-in), reminders, focus timer and optional manually configured weather.
 - [x] Shared: app discovery, package-change refresh, themes, onboarding, preferences, profiles, backup/restore, native widget hosting and foreground-scoped media controls.
 
+### Focus Delay
+- [x] Master enable/disable switch with local persistence.
+- [x] 5-second default and 3/5/10/15-second choices.
+- [x] Searchable individual app selection and editable Social, Games and Entertainment suggestions.
+- [x] Automatic launch at countdown completion, Cancel and configurable immediate bypass (enabled by default).
+- [x] Shared launch interception for Minimal, Retro and Smart, including Retro number shortcuts and app-published shortcuts.
+- [x] Local backup/restore support with backward-compatible defaults for older backups.
+- [x] JVM tests for duration normalization and selected-package gating.
+- [ ] UI interaction, TalkBack/reduced-motion and Nothing Phone (2) validation.
+- **Scope:** only launches initiated through WENOVA are delayed. Notifications, other launchers and launches started by other apps are not intercepted; no Accessibility Service or persistent overlay is used.
+
 ### Retro number shortcuts
 - [x] Long-press an app in Retro lists/home favourites to open contextual actions.
 - [x] Assign the app to a number from 1 through 9.
