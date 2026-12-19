@@ -25,6 +25,7 @@ This is the consolidated source of truth for what is implemented, what remains c
 - [x] Local backup/restore support with backward-compatible defaults for older backups.
 - [x] JVM tests for duration normalization and selected-package gating.
 - [x] Compose UI coverage for countdown cancellation, immediate bypass visibility/action and Retro-specific countdown presentation; scheduled in post-merge Android emulator CI.
+- [x] Expose the countdown number with a descriptive accessibility label (for example, “4 seconds remaining”) without repeatedly interrupting TalkBack every second.
 - [ ] TalkBack/reduced-motion and Nothing Phone (2) validation.
 - **Scope:** only launches initiated through WENOVA are delayed. Notifications, other launchers and launches started by other apps are not intercepted; no Accessibility Service or persistent overlay is used.
 
