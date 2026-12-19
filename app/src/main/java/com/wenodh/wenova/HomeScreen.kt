@@ -992,6 +992,7 @@ fun HomeScreen() {
             appLabel = pending.appLabel,
             remainingSeconds = remainingFocusSeconds,
             allowImmediateBypass = focusDelayAllowImmediateBypass,
+            retroMode = mode == LauncherMode.RETRO,
             onCancel = { pendingFocusLaunch = null },
             onOpenNow = {
                 pendingFocusLaunch = null
