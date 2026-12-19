@@ -64,6 +64,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.wenovaGlassSurface
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.focusable
@@ -1329,6 +1330,7 @@ private fun ThemeSettingsDialog(
                 styles.forEach { (style, label, description) ->
                     Row(Modifier.fillMaxWidth().clickable { onStyleSelect(style) },
                         verticalAlignment = Alignment.CenterVertically) {
+                        ThemeStylePreview(style)
                         RadioButton(selected = selectedStyle == style, onClick = { onStyleSelect(style) })
                         Column(Modifier.weight(1f)) {
                             Text(label, style = MaterialTheme.typography.bodyLarge)
@@ -1356,6 +1358,27 @@ private fun ThemeSettingsDialog(
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } }
     )
+}
+
+@Composable
+private fun ThemeStylePreview(style: ThemeStyle) {
+    val (background, primary, surface) = when (style) {
+        ThemeStyle.CLASSIC -> Triple(Color(0xFF263128), Color(0xFFA8EE65), Color(0xFFE7EEE4))
+        ThemeStyle.LIQUID_GLASS -> Triple(Color(0xFF17283B), Color(0xFFB9D9FF), Color(0xBFFFFFFF))
+        ThemeStyle.AMOLED -> Triple(Color.Black, Color(0xFFB6F28B), Color(0xFF171C17))
+        ThemeStyle.CLASSIC_PIXEL -> Triple(Color(0xFF252A48), Color(0xFFB8C5FF), Color(0xFFE6E5F7))
+        ThemeStyle.SOFT -> Triple(Color(0xFF352D36), Color(0xFFE8B9C9), Color(0xFFF0E5EB))
+    }
+    Box(
+        Modifier.padding(end = 8.dp).size(width = 52.dp, height = 36.dp)
+            .clip(RoundedCornerShape(9.dp)).background(background)
+            .padding(5.dp)
+    ) {
+        Box(Modifier.fillMaxWidth(0.68f).fillMaxHeight(0.48f)
+            .clip(RoundedCornerShape(4.dp)).background(primary))
+        Box(Modifier.align(Alignment.BottomEnd).size(width = 17.dp, height = 11.dp)
+            .clip(RoundedCornerShape(4.dp)).background(surface))
+    }
 }
 
 @Composable
@@ -1776,7 +1799,7 @@ private fun SmartDashboard(
         }
         cards.forEach { card ->
             when (card) {
-                "day" -> Card(Modifier.fillMaxWidth().animateContentSize(), shape = RoundedCornerShape(28.dp),
+                "day" -> Card(Modifier.fillMaxWidth().animateContentSize().wenovaGlassSurface(RoundedCornerShape(28.dp)), shape = RoundedCornerShape(28.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
                     Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -1799,7 +1822,7 @@ private fun SmartDashboard(
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.76f))
                     }
                 }
-                "battery" -> Card(Modifier.fillMaxWidth().animateContentSize(), shape = RoundedCornerShape(22.dp),
+                "battery" -> Card(Modifier.fillMaxWidth().animateContentSize().wenovaGlassSurface(RoundedCornerShape(22.dp)), shape = RoundedCornerShape(22.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1828,7 +1851,7 @@ private fun SmartDashboard(
                     }
                 }
                 "weather" -> WeatherDashboardCard(city = weatherCity, weather = weatherSnapshot, loading = weatherLoading, error = weatherError, onRefresh = { weatherRefresh++ }, onCityChanged = onWeatherCityChanged)
-                "calendar" -> Card(Modifier.fillMaxWidth().animateContentSize(), shape = RoundedCornerShape(22.dp),
+                "calendar" -> Card(Modifier.fillMaxWidth().animateContentSize().wenovaGlassSurface(RoundedCornerShape(22.dp)), shape = RoundedCornerShape(22.dp),
                     elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -2001,7 +2024,7 @@ private fun ReminderDashboardCard(
     onDelete: (LocalReminder) -> Unit
 ) {
     val formatter = remember { java.time.format.DateTimeFormatter.ofPattern("EEE, d MMM · h:mm a") }
-    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
+    Card(Modifier.fillMaxWidth().wenovaGlassSurface(RoundedCornerShape(22.dp)), shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -2045,7 +2068,7 @@ private fun WeatherDashboardCard(
 ) {
     var editing by remember { mutableStateOf(false) }
     var cityDraft by remember(city) { mutableStateOf(city) }
-    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
+    Card(Modifier.fillMaxWidth().wenovaGlassSurface(RoundedCornerShape(22.dp)), shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -2106,7 +2129,7 @@ private fun FocusSessionCard(
     val isRunning = session.endsAtMillis != null
     val isComplete = !isRunning && remaining == 0L
     Card(
-        Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth().wenovaGlassSurface(RoundedCornerShape(22.dp)),
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
@@ -2205,7 +2228,9 @@ private fun AppRow(
     var menuExpanded by remember { mutableStateOf(false) }
     Box {
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(
+                if (textOnly) Modifier else Modifier.wenovaGlassSurface(RoundedCornerShape(16.dp))
+            ),
             shape = if (textOnly) RoundedCornerShape(0.dp) else RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(
                 containerColor = if (textOnly) Color.Transparent else MaterialTheme.colorScheme.surface
