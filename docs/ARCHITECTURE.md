@@ -9,7 +9,7 @@ WENOVA is currently a single-module Kotlin Android application using Jetpack Com
 | Area | Current implementation |
 |---|---|
 | Android entry point | `MainActivity`, declared for HOME/DEFAULT and regular LAUNCHER intents |
-| Home UI | `HomeScreen` composable |
+| Home UI | `HomeScreen` composable; Minimal now has a locale-aware clock/date, text-first favourites, a quiet search row and a list-first app library |
 | App discovery | `data/AppCatalog`, using PackageManager launcher-activity queries |
 | App model | `data/InstalledApp`, package name and display label |
 | App launch | PackageManager launch intent from the Home UI |
@@ -136,3 +136,10 @@ Planned:
 - Instrumentation tests for HOME role, package discovery and app launch.
 - UI tests for mode switching, search, favourites and large fonts.
 - Manual device matrix for Android versions, navigation modes, foldable/large screens and OEM behavior.
+
+
+## Implemented Minimal presentation
+
+The first LightOS-inspired runtime slice is implemented inside the existing `HomeScreen` rather than a new activity or mode. Minimal reuses the shared PackageManager catalogue, ranked search, favourite package/order flows, launch intents, contextual app actions, package-change receiver and DataStore preferences.
+
+Minimal's default app-library presentation is a text-only list. Its existing shared grid/list preference is interpreted so Minimal defaults to list while Flow retains its existing grid default. The optional Minimal grid continues to use the existing icon-size and compact-spacing preferences; app labels remain visible. This is a presentation change only; it does not change app discovery, package identity or stored favourite data.

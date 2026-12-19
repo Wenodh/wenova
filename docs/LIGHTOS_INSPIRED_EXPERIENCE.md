@@ -1,7 +1,7 @@
 # WENOVA — LightOS-Inspired Minimalist Launcher Experience
 
 > **Document type:** Product, UX and implementation specification  
-> **Status:** Proposed direction — documentation only; no application behavior is changed by this document  
+> **Status:** Product specification; first runtime implementation slice in progress. See the implementation status at the end of this document.  
 > **Target:** Existing WENOVA Android launcher  
 > **Platform:** Native Android, Kotlin and Jetpack Compose  
 > **Design reference:** Light Phone III / LightOS interaction philosophy  
@@ -1837,3 +1837,41 @@ Do not combine a full visual redesign with a risky rewrite of app discovery, sto
 A successful result should feel quiet without feeling empty, minimal without hiding functionality, and simple without being simplistic. The user should understand where they are, what a row does, how to get back, and how to reach every installed app. The visual design should be recognizable as WENOVA, while the interaction philosophy is inspired by LightOS.
 
 The final test is practical: a first-time user should be able to launch a favourite, search for an unfamiliar app, browse All apps, return Home and change a basic setting without explanation or onboarding.
+
+
+---
+
+## Implementation status — first vertical slice
+
+**Branch:** `feat/lightos-minimal-first-implementation`
+
+The first runtime slice applies the core Minimal home hierarchy without introducing a new launcher mode or replacing shared Android services.
+
+### Implemented in this slice
+
+- Replaced the Minimal wordmark/settings header with a locale-aware date and a large live clock. The clock follows the device's 12/24-hour preference and refreshes while Minimal is active.
+- Removed the rounded search card from Minimal. Search is now a quiet, full-width text entry row with a thin divider and a clear-query action.
+- Replaced the favourite icon-tile grid on the Minimal home with ordered, full-width text rows. Tapping a row launches the app; the existing favourite manager still owns membership and ordering.
+- Replaced the empty decorative favourite card with short, actionable guidance and a direct All apps route.
+- Made All apps a distinct destination from the collapsed Minimal home rather than stacking the home favourites above the catalogue.
+- Added an explicit Home action and predictable Android Back handling: Back dismisses the keyboard, clears the transient query and returns from All apps to the Minimal home.
+- Made the Minimal app library list-first. Its list rows use app names without app icons or card surfaces; favourite toggles and contextual long-press actions remain available. Grid view remains optional.
+- Kept Settings available from the Minimal home footer and from the app/search results toolbar.
+- Preserved the existing app catalogue, search ranking, package refresh, app launch intents, favourites, A–Z navigation, sort controls and DataStore preferences.
+- Left Flow, Retro and Smart rendering paths unchanged.
+
+### Deliberate boundaries
+
+- The shared grid/list preference is interpreted in reverse only while Minimal is active so the existing default produces a list in Minimal and a grid in the other modes. No new preference key or migration is introduced.
+- Minimal-specific icon-size and compact-spacing preferences remain relevant to its optional grid presentation; app names remain visible in both list and grid presentations.
+- The app catalogue and search remain installed-app-only. Contacts, notification content and cloud search are not added.
+- The date and time use Android locale and time-format settings. No network access or background service is required.
+
+### Validation still required
+
+- Android CI and unit-test results for this implementation branch.
+- Compose visual inspection at compact and standard widths, landscape and larger font scales.
+- Physical-device checks for Nothing Phone (2), especially keyboard focus, swipe-to-search, swipe-to-apps, system Back and returning from a launched app.
+- Regression checks for Flow, Retro and Smart.
+
+This is the first vertical slice, not the completion of the entire interaction specification. Follow-up slices should refine search focus/selection and app-library interactions, then complete responsive/accessibility and physical-device validation.
