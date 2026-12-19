@@ -16,7 +16,7 @@ This document describes intended behavior and marks what is implemented today. A
 | Installed-app catalogue | P0 | Implemented (initial) | PackageManager query for launchable activities; deduplicated by package |
 | Launch application | P0 | Implemented (initial) | Opens package launch intent when available |
 | Favourites | P0 | Implemented (initial) | Add/remove package names; persisted locally; reorder is planned |
-| Persist preferences | P0 | Implemented (initial) | Favourites, Minimal/Flow mode and grid/list preference use DataStore |
+| Persist preferences | P0 | Implemented (initial) | Favourites, Minimal/Flow/Retro mode and grid/list preference use DataStore |
 | Handle unavailable apps | P0 | Implemented (initial) | Missing launch intent is handled with user feedback; catalogue refresh is requested on launch failure |
 | Search apps | P1 | Implemented (initial) | Local, case-insensitive app-label and package-name matching |
 | App drawer | P1 | Implemented (initial) | Adaptive grid and vertical list |
@@ -40,13 +40,12 @@ This document describes intended behavior and marks what is implemented today. A
 - Provides app search and A–Z navigation.
 - Configurable density, sorting and gestures are planned.
 
-### Retro — planned
+### Retro — initial implementation
 
-- Keypad-inspired navigation and retro visual theme.
-- T9 matching against installed-app labels.
-- Touch keypad input; physical keyboard input is an enhancement.
-- Optional key feedback; sound off by default.
-- High-contrast LCD-inspired palettes and font choices.
+- Four-row touch keypad with 0–9, clear and backspace controls.
+- Offline T9 prefix matching against installed-app labels, including individual words.
+- Results reuse the shared app catalogue and existing grid/list presentation.
+- Retro visual polish, LCD palettes, physical-keyboard input and optional haptics remain planned.
 
 ### Smart — planned
 
@@ -79,15 +78,15 @@ Current:
 4. Does not send query text off-device.
 
 Planned:
-- T9 digit-to-letter matching in Retro mode.
+- More advanced T9 ranking, physical-keyboard input and configurable search behavior in Retro mode.
 - Configurable search activation and keyboard behavior.
 - Optional search providers (contacts, settings, calendar), independently enabled and permission-gated.
 
 ## 5. Profiles and mode switching
 
 Current:
-- Minimal and Flow can be switched.
-- Favourites remain shared across these modes.
+- Minimal, Flow and the initial Retro mode can be switched.
+- Favourites remain shared across all modes.
 - Mode selection persists locally.
 
 Planned:
@@ -114,7 +113,7 @@ The MVP is ready for external testing only when:
 - Grid/list selection persists after restart.
 - Search returns correct app results.
 - Package changes refresh the app catalogue reliably.
-- Minimal and Flow are usable; Retro and Smart may be explicitly marked experimental or deferred.
+- Minimal and Flow are initial usable surfaces; Retro has an initial keypad/T9 implementation; Smart remains planned.
 - Core flows work without mandatory network access or an account.
 - Core flows pass TalkBack and large-font checks.
 - Process recreation, OEM behavior and Home navigation are validated on physical devices.

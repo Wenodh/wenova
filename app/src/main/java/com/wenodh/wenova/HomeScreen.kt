@@ -143,7 +143,7 @@ fun HomeScreen() {
             Column(Modifier.weight(1f)) {
                 Text("WENOVA", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text(
-                    if (mode == LauncherMode.FLOW) "Find it. Open it. Move on." else "Your space. Your pace.",
+                    when (mode) { LauncherMode.FLOW -> "Find it. Open it. Move on."; LauncherMode.MINIMAL -> "Your space. Your pace."; LauncherMode.RETRO -> "Dial in. Find fast." },
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
                 )
             }

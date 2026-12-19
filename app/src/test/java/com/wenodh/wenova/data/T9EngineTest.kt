@@ -9,11 +9,11 @@ class T9EngineTest {
     @Test fun encodesLettersUsingClassicT9Mapping() {
         assertEquals("4663", T9Engine.encode("Good"))
         assertEquals("74663", T9Engine.encode("Phone"))
-        assertEquals("968", T9Engine.encode("Wen"))
+        assertEquals("936", T9Engine.encode("Wen"))
     }
 
     @Test fun matchesPrefixOfFullLabelAndIndividualWords() {
-        assertTrue(T9Engine.matches("Google Photos", "4665"))
+        assertTrue(T9Engine.matches("Google Photos", "4664"))
         assertTrue(T9Engine.matches("Phone", "746"))
         assertFalse(T9Engine.matches("Google Photos", "999"))
     }
