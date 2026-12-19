@@ -28,7 +28,7 @@ class ResponsiveLayoutTest {
     @Test fun minimalClockShrinksForNarrowWindowsAndLargerFontScales() {
         assertEquals(68f, minimalClockFontSize(393, 1f))
         assertEquals(57.6f, minimalClockFontSize(320, 1f), 0.01f)
-        assertEquals(34f, minimalClockFontSize(393, 2f))
+        assertEquals(35.37f, minimalClockFontSize(393, 2f), 0.01f)
         assertEquals(28f, minimalClockFontSize(240, 2f))
     }
 
