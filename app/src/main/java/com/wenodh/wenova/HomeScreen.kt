@@ -117,7 +117,6 @@ fun HomeScreen() {
     val weatherCity by preferences.weatherCity.collectAsState(initial = "")
     val minimalIconSize by preferences.minimalIconSize.collectAsState(initial = 56)
     val minimalCompact by preferences.minimalCompact.collectAsState(initial = false)
-    val minimalShowLabels by preferences.minimalShowLabels.collectAsState(initial = true)
     val swipeUpToApps by preferences.swipeUpToApps.collectAsState(initial = true)
     val swipeDownToSearch by preferences.swipeDownToSearch.collectAsState(initial = true)
     val savedProfiles by preferences.profiles.collectAsState(initial = emptyList())
@@ -646,7 +645,7 @@ fun HomeScreen() {
                                 onUninstall = { requestUninstall(app) },
                                 onShortcut = ::launchShortcut,
                                 iconSize = if (mode == LauncherMode.MINIMAL) minimalIconSize.dp else 52.dp,
-                                showLabel = mode != LauncherMode.MINIMAL || minimalShowLabels,
+                                showLabel = true,
                                 compact = mode == LauncherMode.MINIMAL && minimalCompact,
                                 flowStyle = mode == LauncherMode.FLOW
                             )
@@ -834,11 +833,10 @@ fun HomeScreen() {
     }
     if (showMinimalSettings) {
         MinimalCustomizationDialog(
-            iconSize = minimalIconSize, compact = minimalCompact, showLabels = minimalShowLabels,
+            iconSize = minimalIconSize, compact = minimalCompact,
             swipeUpToApps = swipeUpToApps, swipeDownToSearch = swipeDownToSearch,
             onIconSizeChanged = { scope.launch { preferences.setMinimalIconSize(it) } },
             onCompactChanged = { scope.launch { preferences.setMinimalCompact(it) } },
-            onLabelsChanged = { scope.launch { preferences.setMinimalShowLabels(it) } },
             onSwipeUpChanged = { scope.launch { preferences.setSwipeUpToApps(it) } },
             onSwipeDownChanged = { scope.launch { preferences.setSwipeDownToSearch(it) } },
             onDismiss = { showMinimalSettings = false }
@@ -1163,10 +1161,10 @@ private fun AppOrderManagerDialog(
 
 @Composable
 private fun MinimalCustomizationDialog(
-    iconSize: Int, compact: Boolean, showLabels: Boolean,
+    iconSize: Int, compact: Boolean,
     swipeUpToApps: Boolean, swipeDownToSearch: Boolean,
     onIconSizeChanged: (Int) -> Unit, onCompactChanged: (Boolean) -> Unit,
-    onLabelsChanged: (Boolean) -> Unit, onSwipeUpChanged: (Boolean) -> Unit,
+    onSwipeUpChanged: (Boolean) -> Unit,
     onSwipeDownChanged: (Boolean) -> Unit, onDismiss: () -> Unit
 ) {
     AlertDialog(
@@ -1177,7 +1175,9 @@ private fun MinimalCustomizationDialog(
                 modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("App icon size", style = MaterialTheme.typography.labelLarge)
+                Text("These options apply to the optional Grid view. The text list always shows app names.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Grid app icon size", style = MaterialTheme.typography.labelLarge)
                 listOf(44 to "Small", 56 to "Medium", 68 to "Large").forEach { (size, label) ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = iconSize == size, onClick = { onIconSizeChanged(size) })
@@ -1186,10 +1186,7 @@ private fun MinimalCustomizationDialog(
                 }
                 HorizontalDivider()
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = compact, onCheckedChange = onCompactChanged); Text("Compact spacing")
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = showLabels, onCheckedChange = onLabelsChanged); Text("Show app labels")
+                    Checkbox(checked = compact, onCheckedChange = onCompactChanged); Text("Compact grid spacing")
                 }
                 HorizontalDivider()
                 Text("Home gestures", style = MaterialTheme.typography.labelLarge)
