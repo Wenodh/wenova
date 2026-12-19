@@ -874,7 +874,13 @@ private fun SmartDashboard(
                 "reminders" -> ReminderDashboardCard(
                     reminders = reminders,
                     onAdd = { editingReminder = null; reminderTitle = ""; reminderDelayMinutes = 60; showReminderDialog = true },
-                    onEdit = { reminder -> editingReminder = reminder; reminderTitle = reminder.title; reminderDelayMinutes = ((reminder.dueAtMillis - System.currentTimeMillis()) / 60_000L).toInt().coerceAtLeast(15); showReminderDialog = true },
+                    onEdit = { reminder ->
+                        editingReminder = reminder
+                        reminderTitle = reminder.title
+                        val remainingMinutes = ((reminder.dueAtMillis - System.currentTimeMillis()) / 60_000L).toInt()
+                        reminderDelayMinutes = listOf(15, 60, 1440).minBy { kotlin.math.abs(it - remainingMinutes) }
+                        showReminderDialog = true
+                    },
                     onComplete = { reminder ->
                         ReminderNotifications.cancel(context, reminder.id)
                         onRemindersChanged(reminders.map { if (it.id == reminder.id) it.copy(completed = !it.completed) else it })
@@ -923,7 +929,6 @@ private fun SmartDashboard(
         },
         confirmButton = { TextButton(onClick = { showSettings = false }) { Text("Done") } },
         dismissButton = { TextButton(onClick = { onCardsChanged(DEFAULT_DASHBOARD_CARDS) }) { Text("Reset") } }
-    )
     )
     if (showReminderDialog) AlertDialog(
         onDismissRequest = { showReminderDialog = false },
