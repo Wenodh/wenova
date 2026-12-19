@@ -28,8 +28,8 @@ The four intended modes are:
 |---|---|---|---|
 | Minimal | Reduce visual noise | Favourites and intentional shortcuts | Initial surface implemented |
 | Flow | Reach apps quickly | Searchable app grid/list and alphabet rail | Initial surface implemented |
-| Retro | Make interaction playful and deliberate | Keypad navigation and T9 | Planned |
-| Smart | See what matters today | Configurable glanceable dashboard | Planned |
+| Retro | Make interaction playful and deliberate | Keypad navigation and T9 | Initial surface implemented |
+| Smart | See what matters today | Configurable glanceable dashboard | Initial surface implemented |
 
 ## Product principles
 
@@ -95,7 +95,7 @@ flowchart TD
 
 ## Open product questions
 
-- Which mode should be the first-run default? Current proposal: Flow with a calm, minimal visual treatment.
+- First-run setup recommends Flow by default while letting users choose any of the four modes. The choice is persisted locally.
 - Should Smart dashboard cards be entirely user-arranged? Current proposal: yes.
 - Which integrations are worth shipping without external API keys? Prefer Android-provided data and user-installed apps first.
 - Which features need optional permissions? Document each permission next to the feature that needs it.
