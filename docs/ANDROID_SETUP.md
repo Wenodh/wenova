@@ -61,7 +61,7 @@ The generated debug APK is suitable for development testing, not production dist
 ## Known MVP boundaries
 
 - Minimal and Flow are early functional surfaces, not final visual designs.
-- Favourites can be added and removed; drag-to-reorder is not implemented.
+- Favourites can be added, removed and reordered in Minimal mode using the Manage dialog's accessible Move up/Move down controls. Direct drag-and-drop remains planned.
 - Package broadcasts are observed only while the Home screen is composed. The catalogue is also loaded when the screen starts.
 - The app catalogue currently deduplicates launchable activities by package name, so apps with multiple launcher activities appear once.
 - The alphabet rail supports tap-to-jump, not draggable fast scrolling.
@@ -75,6 +75,7 @@ The generated debug APK is suitable for development testing, not production dist
 - [ ] Set WENOVA as the default Home app and verify Home navigation.
 - [ ] Verify app icons, labels and app launching.
 - [ ] Pin and unpin favourites; force-stop and reopen WENOVA.
+- [ ] In Minimal, manage favourites, move apps up/down, remove one and verify the saved order after restart.
 - [ ] Switch between Minimal, Flow, Retro and Smart; confirm the mode survives restart.
 - [ ] In Retro, verify T9 digit mapping, result filtering, clear and backspace.
 - [ ] In Smart, verify local time/date updates, battery/charging changes and favourite app shortcuts.

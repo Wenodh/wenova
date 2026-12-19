@@ -78,6 +78,7 @@ These are design requirements; a complete accessibility audit has not yet been p
 Currently present in the initial UI:
 - App icon and label.
 - Favourite chip and toggle.
+- Minimal's Manage favourites dialog with accessible Move up/Move down and Remove actions.
 - App list row and adaptive grid item.
 - Search field.
 - Alphabet rail.
