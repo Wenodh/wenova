@@ -6,14 +6,13 @@
 <p align="center"><strong>A customizable native Android launcher combining minimalism, fast app discovery, retro interaction and useful intelligence.</strong></p>
 <p align="center"><em>Your phone. Your experience.</em></p>
 
-> **Project status:** Installable native Android launcher with four implemented presentation modes (Minimal, Flow, Retro and Smart) and shared app discovery, favourites, settings, profiles and backup/restore. Core functionality is present at an initial level; comprehensive device/accessibility validation and release hardening remain outstanding.
+> **Project status:** Installable native Android launcher with three implemented presentation modes (Minimal, Retro and Smart) and shared app discovery, favourites, settings, profiles and backup/restore. Core functionality is present at an initial level; comprehensive device/accessibility validation and release hardening remain outstanding.
 
 ## The idea
 
 WENOVA combines four complementary launcher philosophies in one native Android application:
 
 - **Minimal** — a calm home screen centred on favourites.
-- **Flow** — searchable app discovery through a grid or vertical list.
 - **Retro** — keypad-inspired interaction, T9 search and nostalgic visual themes.
 - **Smart** — a configurable dashboard for useful daily information.
 
@@ -28,12 +27,12 @@ The current Android app includes:
 - Native Android HOME activity and regular app-launcher entry.
 - Launchable-app discovery through PackageManager, using the declared launcher-activity query.
 - App icon and label display, plus app launching.
-- Four presentation modes with a deliberately quiet shared header; Minimal keeps the focus on favourites, Flow on app discovery, Retro on T9 search and Smart on useful daily information.
+- Three presentation modes with a deliberately quiet shared header; Minimal keeps the focus on favourites and app discovery, Retro on T9 search and Smart on useful daily information.
 - A single Settings entry keeps mode selection, appearance, profiles, widgets, media controls and backup out of the everyday home surface.
 - Retro provides a feature-phone experience: an upper display changes between Home, Menu, app lists and T9 results while a fixed keypad/control deck remains visible below. It includes T9 search, explicit result selection, contextual app actions and persistent long-press shortcuts on digits 1–9.
 - Adaptive app grid and vertical list views, with a compact alphabet rail that preserves the full-width app catalogue on narrow screens. Retro keypad buttons use bounded responsive heights rather than expanding to fill unused screen space.
 - Local search by app label and package name, ranked by exact match, label prefix, word prefix, package prefix and substring relevance; includes an accessible search label and keyboard Search action.
-- Flow keeps app discovery direct, without extra explanatory copy; Retro keypad spacing adapts to shorter displays.
+- Minimal keeps app discovery direct, with a text-first home and a dedicated All apps destination; Retro keypad spacing adapts to shorter displays.
 - Retro mode with an offline T9 keypad for app-label prefix matching and explicit result selection.
 - Smart dashboard with live time/date, battery status, favourite-app shortcuts, an optional read-only calendar card, a local reminders card, an offline focus timer and an optional city-based weather card; visibility and ordering are customizable and persisted locally. Weather is opt-in, uses Open-Meteo and does not request device location. Calendar access is requested only when the user enables that card.
 - A–Z rail that jumps to the first matching app initial.
