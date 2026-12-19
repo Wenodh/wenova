@@ -83,7 +83,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 
 ## Milestone 4 — Integrations
 
-- [ ] Android widget hosting.
+- [x] Initial native Android widget hosting: browse installed widget providers, request Android binding approval when needed, run provider configuration activities, display hosted widgets and remove them.
 - [ ] Media-session controls.
 - [x] Optional read-only calendar card for upcoming on-device events (runtime permission requested only when enabled).
 - [x] Local reminders card with create, edit, complete and delete; DataStore persistence and optional notifications.
@@ -92,7 +92,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [ ] Named launcher profiles.
 - [x] Versioned local backup/restore for launcher preferences using Android's document picker; import is validated and requires confirmation.
 
-**Exit criteria:** integrations are optional, permission-transparent and do not harm Home reliability.
+**Exit criteria:** integrations are optional, permission-transparent and do not harm Home reliability. Native widget hosting is an initial implementation; provider compatibility, resize behavior, rotation and long-running host lifecycle still need physical-device validation. Widget instances are local and are not included in JSON settings backups.
 
 ## Milestone 5 — Wellbeing and release readiness
 

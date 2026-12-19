@@ -85,7 +85,7 @@ This document describes intended behavior and marks what is implemented today. A
 | Icon packs | P2 | Planned | Use supported Android icon-pack conventions where feasible |
 | Gesture configuration | P1 | Implemented (initial) | Minimal swipe-up to All apps and swipe-down to focus search; independently configurable and scoped to the collapsed Minimal surface |
 | Long-press menu | P1 | Implemented (initial) | Favourite toggle, App info and uninstall request |
-| Android widgets | P2 | Planned | Use Android's supported widget-hosting APIs |
+| Android widgets | P2 | Implemented (initial) | A WIDGETS action opens a native host panel. Users can browse installed providers, approve binding through Android when required, complete provider configuration, display interactive AppWidgetHostView instances and remove them. Widget IDs persist locally; no account, network request or broad permission is added. Widget instances/content are not part of settings backup. Provider sizing, rotation and OEM behavior still need device validation. |
 | Media controls | P2 | Planned | Use Android media-session APIs; respect system output and permissions |
 | Profiles | P2 | Planned | Save mode, layout, theme and favourites presentation presets |
 | Backup/restore | P1 | Implemented (initial) | Versioned JSON export/import through Android's document picker; includes launcher preferences, favourites, app ordering, dashboard layout, reminders and focus session. Restore validates format/version and confirms before replacing local settings. Installed apps and widget data are not included. |

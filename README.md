@@ -6,7 +6,7 @@
 <p align="center"><strong>A customizable native Android launcher combining minimalism, fast app discovery, retro interaction and useful intelligence.</strong></p>
 <p align="center"><em>Your phone. Your experience.</em></p>
 
-> **Project status:** Early, installable Android launcher foundation. Four distinct modes, a configurable Smart dashboard, local reminders/focus, and local settings backup/restore are implemented at an initial level. Physical-device validation and release hardening remain outstanding.
+> **Project status:** Early, installable Android launcher foundation. Four distinct modes, a configurable Smart dashboard, local reminders/focus, native Android widget hosting, and local settings backup/restore are implemented at an initial level. Physical-device validation and release hardening remain outstanding.
 
 ## The idea
 
@@ -34,6 +34,7 @@ The current Android app includes:
 - Experimental Retro mode with an offline T9 keypad for app-label prefix matching.
 - Smart dashboard with live time/date, battery status, favourite-app shortcuts, an optional read-only calendar card, a local reminders card, an offline focus timer and an optional city-based weather card; visibility and ordering are customizable and persisted locally. Weather is opt-in, uses Open-Meteo and does not request device location. Calendar access is requested only when the user enables that card.
 - A–Z rail that jumps to the first matching app initial.
+- Native Android widget host: browse installed widget providers, complete Android binding/configuration flows, display interactive widgets and remove them from the WIDGETS panel. Widget instances remain local to this device.
 - Long-press actions to toggle favourites, open Android App info, or request uninstall through Android.
 - Persistent favourites and custom favourite order, mode selection, grid/list preference, Minimal appearance/gesture settings and Smart card layout using Preferences DataStore.
 - Minimal customization for icon size, spacing and label visibility, plus configurable swipe-up and swipe-down home gestures.
@@ -48,11 +49,11 @@ The app catalogue is refreshed on launcher screen entry and after supported pack
 ## Not implemented yet
 
 - Additional Retro themes and richer per-mode motion treatments.
-- Named profiles and Android widget hosting.
+- Named launcher profiles.
 - Media-session controls.
 - Advanced onboarding and guided customization beyond the initial mode and default-launcher setup.
-- Android widget hosting and media-session controls.
-- Icon packs, profiles and backup/restore.
+- Icon packs and advanced per-mode customization.
+- Usage insights (subject to Android permission and policy review).
 - Comprehensive TalkBack, large-font, OEM and physical-device validation.
 - Release signing and Play Store packaging.
 
@@ -62,7 +63,7 @@ See [the roadmap](docs/ROADMAP.md) for milestone status and [the feature specifi
 
 See [Android development setup](docs/ANDROID_SETUP.md) for requirements, Android Studio setup, Home selection and device validation.
 
-The GitHub Actions workflow runs only when commits are pushed to `main` (including merges). It runs JVM unit tests, assembles `app-debug.apk`, and uploads it as the `wenova-debug-apk` artifact. PR updates do not trigger this workflow. The debug APK is for testing and is not a release-ready Play Store package.
+The GitHub Actions workflow runs on pull requests and pushes to `main` (including merges). It runs JVM unit tests, assembles `app-debug.apk`, and uploads it as the `wenova-debug-apk` artifact. The debug APK is for testing and is not a release-ready Play Store package.
 
 ## Product principles
 
