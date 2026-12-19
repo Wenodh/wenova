@@ -363,15 +363,16 @@ private fun FavoriteManagerDialog(
                     LazyColumn {
                         items(apps, key = InstalledApp::packageName) { app ->
                             val index = apps.indexOf(app)
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
-                                Text(app.label, modifier = Modifier.weight(1f), maxLines = 2,
-                                    style = MaterialTheme.typography.bodyMedium)
-                                TextButton(enabled = index > 0, onClick = { onMove(index, -1) }) { Text("Move up") }
-                                TextButton(enabled = index < apps.lastIndex, onClick = { onMove(index, 1) }) { Text("Move down") }
-                                TextButton(onClick = { onRemove(app) }) { Text("Remove") }
+                                Text(app.label, maxLines = 2, style = MaterialTheme.typography.bodyMedium)
+                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    TextButton(enabled = index > 0, onClick = { onMove(index, -1) }) { Text("Move up") }
+                                    TextButton(enabled = index < apps.lastIndex, onClick = { onMove(index, 1) }) { Text("Move down") }
+                                    TextButton(onClick = { onRemove(app) }) { Text("Remove") }
+                                }
                             }
                         }
                     }
