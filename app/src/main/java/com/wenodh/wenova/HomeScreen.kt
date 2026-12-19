@@ -250,7 +250,10 @@ fun HomeScreen() {
         apps = withContext(Dispatchers.IO) { AppCatalog(context.packageManager).load() }
         loading = false
     }
-    LaunchedEffect(Unit) { refreshApps() }
+    LaunchedEffect(Unit) {
+        preferences.migrateLegacyFlowMode()
+        refreshApps()
+    }
     LaunchedEffect(mode) {
         if (mode == LauncherMode.MINIMAL) {
             while (true) {
