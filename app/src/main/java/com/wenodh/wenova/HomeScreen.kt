@@ -81,8 +81,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardActions
-import androidx.compose.ui.text.input.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -328,7 +328,8 @@ fun HomeScreen() {
                     "WENOVA",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 1.2.sp
+                    letterSpacing = 1.2.sp,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     when (mode) {
@@ -669,7 +670,7 @@ fun HomeScreen() {
                 }
             }
             if (gridView) {
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.Top) {
+                Row(Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.Top) {
                     LazyVerticalGrid(
                         columns = GridCells.Adaptive(minSize = appGridCellWidth(screenWidthDp, mode == LauncherMode.MINIMAL && minimalCompact).dp),
                         state = gridState,
@@ -708,7 +709,7 @@ fun HomeScreen() {
                     }
                 }
             } else {
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.Top) {
+                Row(Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.Top) {
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -1299,7 +1300,7 @@ private fun T9Keypad(
 ) {
     val hapticFeedback = LocalHapticFeedback.current
     val compactHeight = LocalConfiguration.current.screenHeightDp < 760
-    val keyMinHeight = if (compactHeight) 56.dp else 68.dp
+    val keyHeight = if (compactHeight) 64.dp else 72.dp
     val rowSpacing = if (compactHeight) 6.dp else 8.dp
     val keys = listOf(
         listOf("1" to "", "2" to "ABC", "3" to "DEF"),
@@ -1312,7 +1313,7 @@ private fun T9Keypad(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(rowSpacing)) {
                 row.forEach { (digit, letters) ->
                     Surface(
-                        modifier = Modifier.weight(1f).heightIn(min = keyMinHeight)
+                        modifier = Modifier.weight(1f).height(keyHeight)
                             .semantics(mergeDescendants = true) {
                                 contentDescription = when (digit) {
                                     "*" -> "Clear T9 search"
@@ -1333,7 +1334,7 @@ private fun T9Keypad(
                         contentColor = Color(0xFFE2F2C5),
                         shadowElevation = 2.dp
                     ) {
-                        Column(Modifier.fillMaxSize().padding(vertical = 7.dp),
+                        Column(Modifier.fillMaxWidth().padding(vertical = 7.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center) {
                             Text(digit, style = MaterialTheme.typography.titleLarge.copy(
@@ -1908,13 +1909,13 @@ private fun FocusSessionCard(
 @Composable
 private fun AlphabetRail(letters: List<Char>, onLetterClick: (Char) -> Unit) {
     Column(
-        modifier = Modifier.widthIn(min = 36.dp).fillMaxHeight().verticalScroll(rememberScrollState()),
+        modifier = Modifier.width(32.dp).heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         letters.forEach { letter ->
             Box(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 36.dp)
+                modifier = Modifier.fillMaxWidth().heightIn(min = 32.dp)
                     .clickable(onClickLabel = "Jump to ${letter} apps") { onLetterClick(letter) }
                     .semantics { contentDescription = "Jump to ${letter} apps" },
                 contentAlignment = Alignment.Center
