@@ -10,6 +10,7 @@ WENOVA's app drawer makes a large installed-app collection quick to scan without
 - **Alphabet rail:** tap a visible A–Z initial to jump to the first matching app.
 - **Favourite toggle:** pin or unpin an app from the list; the same favourite state is used by Minimal mode.
 - **Favourite order:** Minimal's Manage dialog supports drag-and-drop reordering, accessible Move up/Move down controls and Remove actions; order is saved locally and also used by Smart quick launch.
+- **App sorting:** Flow and Minimal's All apps view offer A–Z, Z–A and a custom order. Custom order is managed with accessible move controls and saved locally; newly installed apps are appended alphabetically.
 - **Long press:** opens app actions:
   - Add to favourites or remove from favourites.
   - App info, using Android's application-details settings screen.
@@ -40,5 +41,5 @@ This is an in-process, screen-lifecycle-scoped receiver, not a permanent backgro
 - Multiple launcher activities belonging to one package are currently collapsed into one app entry.
 - App info and uninstall are delegated to Android. System apps, device policy or OEM restrictions may prevent removal; Android owns the final confirmation and result.
 - The alphabet rail displays A–Z initials only and jumps to the first matching item. It is not a draggable fast-scroll control.
-- The app catalogue remains sorted by app label; custom sorting is not implemented. Favourite drag-and-drop applies only to the Minimal Manage dialog.
+- Custom app ordering applies to Flow and the app drawer; it is independent of Minimal favourites ordering. App sort mode and custom order persist in Preferences DataStore.
 - Physical-device accessibility and large-font validation is still required.
