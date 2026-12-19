@@ -87,13 +87,14 @@ Currently present in the initial UI:
 - Alphabet rail.
 - App action menu.
 - Minimal/Flow mode switch.
+- Global Appearance control for Follow device, Light and Dark.
 
 Planned:
 - Clock/date block (initial Smart dashboard).
 - Retro keypad key and T9 result display.
 - Dashboard cards for time/date, battery and favourite shortcuts, with an accessible customization dialog.
 - Mode/profile selector.
-- Global Appearance control for Follow device, Light and Dark.
+- Typography controls.
 - Android widget container.
 - Android widget container.
 
