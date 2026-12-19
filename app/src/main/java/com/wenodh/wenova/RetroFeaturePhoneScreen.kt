@@ -1,6 +1,9 @@
 package com.wenodh.wenova
 
+import android.view.KeyEvent as AndroidKeyEvent
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -16,6 +19,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -73,8 +82,10 @@ fun RetroFeaturePhoneScreen(
     var numericMode by rememberSaveable { mutableStateOf(false) }
     var recentPackages by rememberSaveable { mutableStateOf(listOf<String>()) }
     var clock by remember { mutableStateOf(LocalDateTime.now()) }
+    val keypadFocusRequester = remember { FocusRequester() }
     val page = runCatching { RetroPage.valueOf(pageName) }.getOrDefault(RetroPage.HOME)
     LaunchedEffect(Unit) {
+        keypadFocusRequester.requestFocus()
         while (true) {
             clock = LocalDateTime.now()
             delay(30_000)
@@ -124,6 +135,8 @@ fun RetroFeaturePhoneScreen(
             else -> go(RetroPage.MENU)
         }
     }
+    BackHandler(enabled = page != RetroPage.HOME) { back() }
+
     fun enterSearch(digit: String) {
         if (page != RetroPage.SEARCH) {
             pageName = RetroPage.SEARCH.name
@@ -168,7 +181,27 @@ fun RetroFeaturePhoneScreen(
     }
 
     Column(
-        modifier = modifier.fillMaxSize().background(background).padding(horizontal = 12.dp, vertical = 8.dp),
+        modifier = modifier.fillMaxSize().background(background).padding(horizontal = 12.dp, vertical = 8.dp)
+            .focusRequester(keypadFocusRequester).focusable()
+            .onPreviewKeyEvent { event ->
+                if (event.type != KeyEventType.KeyDown) false else when (event.nativeKeyEvent.keyCode) {
+                    in AndroidKeyEvent.KEYCODE_0..AndroidKeyEvent.KEYCODE_9 -> { enterSearch((event.nativeKeyEvent.keyCode - AndroidKeyEvent.KEYCODE_0).toString()); true }
+                    in AndroidKeyEvent.KEYCODE_NUMPAD_0..AndroidKeyEvent.KEYCODE_NUMPAD_9 -> { enterSearch((event.nativeKeyEvent.keyCode - AndroidKeyEvent.KEYCODE_NUMPAD_0).toString()); true }
+                    AndroidKeyEvent.KEYCODE_DEL, AndroidKeyEvent.KEYCODE_STAR -> { if (query.isNotEmpty()) query = query.dropLast(1); true }
+                    AndroidKeyEvent.KEYCODE_FORWARD_DEL -> { query = ""; true }
+                    AndroidKeyEvent.KEYCODE_POUND -> {
+                        if (page != RetroPage.SEARCH) { pageName = RetroPage.SEARCH.name; query = ""; numericMode = true }
+                        else numericMode = !numericMode
+                        selectedIndex = 0
+                        true
+                    }
+                    AndroidKeyEvent.KEYCODE_ESCAPE -> { back(); true }
+                    AndroidKeyEvent.KEYCODE_DPAD_UP -> { moveSelection(-1); true }
+                    AndroidKeyEvent.KEYCODE_DPAD_DOWN -> { moveSelection(1); true }
+                    AndroidKeyEvent.KEYCODE_ENTER, AndroidKeyEvent.KEYCODE_NUMPAD_ENTER -> { activate(); true }
+                    else -> false
+                }
+            },
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Column(
