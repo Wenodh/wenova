@@ -72,13 +72,13 @@ fun FocusDelayAppsDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     FocusSuggestion.values().forEach { suggestion ->
                         OutlinedButton(
                             onClick = { onAddSuggestions(suggestedFocusPackages(context, apps, suggestion)) },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Add " + suggestion.title, maxLines = 1, style = MaterialTheme.typography.labelSmall)
+                            Text("Add suggested " + suggestion.title, maxLines = 1)
                         }
                     }
                 }
