@@ -69,13 +69,13 @@ These are proposed logical boundaries; they do not all need to become separate G
 Currently implemented:
 - **InstalledApp:** package name and display label.
 - **LauncherMode:** Minimal, Flow, Retro and Smart.
+- **ThemeMode:** System, Light or Dark appearance preference; System uses Android dynamic colors on Android 12+ and brand palettes on older versions.
 
 Planned domain concepts:
 - **Favourite:** package identifier plus user-defined ordering, persisted as a compact package-name sequence in Preferences DataStore.
 - **App ordering:** installed package identifiers in a user-defined sequence, with alphabetical fallback for newly installed apps.
 - **DashboardCard:** the Smart dashboard uses stable IDs (`day`, `battery`, `favorites`, optional `calendar`, `reminders` and `focus`) and persists visible-card order in Preferences DataStore; rendering remains in the Home UI for the MVP.
 - **Profile:** named presentation configuration and active mode.
-- **Theme:** System, Light or Dark appearance preference; System uses Android dynamic colors on Android 12+ and brand palettes on older versions.
 
 Do not persist transient Android objects such as Activity, Context, Drawable or Intent instances. Persist stable identifiers and reconstruct platform objects when needed.
 
