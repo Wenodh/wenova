@@ -28,7 +28,7 @@ The current Android app includes:
 - Native Android HOME activity and regular app-launcher entry.
 - Launchable-app discovery through PackageManager, using the declared launcher-activity query.
 - App icon and label display, plus app launching.
-- Four clearly identified presentation modes with a dedicated mode identity strip, distinct descriptions and visual accents; refined Minimal and Flow surfaces, an LCD-inspired Retro keypad with subtle haptics, and a redesigned Smart dashboard with a time-led greeting, clock/date hero and battery level summary.
+- Four clearly identified presentation modes with a dedicated mode identity strip, distinct descriptions and visual accents; refined Minimal and Flow surfaces, an LCD-inspired Retro keypad with larger tactile targets and subtle haptics, and a redesigned Smart dashboard with a time-led greeting, clock/date hero and battery level summary.
 - Adaptive app grid and vertical list views.
 - Local search by app label and package name.
 - Experimental Retro mode with an offline T9 keypad for app-label prefix matching.
