@@ -1875,3 +1875,21 @@ The first runtime slice applies the core Minimal home hierarchy without introduc
 - Regression checks for Flow, Retro and Smart.
 
 This is the first vertical slice, not the completion of the entire interaction specification. Follow-up slices should refine search focus/selection and app-library interactions, then complete responsive/accessibility and physical-device validation.
+
+
+---
+
+## Implementation status — Minimal search/navigation polish
+
+**Branch:** `feat/minimal-search-navigation-polish`
+
+This follow-up slice improves the transition between the Minimal home, search and app library without changing shared search ranking or app discovery.
+
+- A new Minimal query or a switch between Home/All apps and list/grid presentation resets the active results viewport to the first item. Results therefore do not inherit a stale scroll position from an earlier query.
+- A no-results search state now explains what happened and offers a visible **Clear search** action.
+- Clear search keeps the search field focused and reopens the keyboard so the user can immediately try another term.
+- An empty All apps state offers a direct return to Home.
+- Search matching, ranking, package-name matching and installed-app scope are unchanged.
+- Flow and Retro search behavior is intentionally unchanged.
+
+Validation still required: CI, keyboard/IME behavior on physical Android devices, TalkBack announcement order, large font scales and regression checks for all four modes.
