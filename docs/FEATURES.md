@@ -182,3 +182,12 @@ The MVP is ready for external testing only when:
 - Content gutters, Minimal favourite tile widths, app-grid cell widths and grid spacing respond to the current app-window width, including split-screen resizing.
 - Long mode subtitles truncate cleanly rather than pushing navigation controls off-screen.
 - Automated unit coverage protects the width breakpoints and spacing tokens. Landscape, foldable posture, large-font and physical OEM checks remain required before release.
+
+
+### Accessibility refinement — in progress
+
+- App grid/list items expose a single clear TalkBack action label and favourite state.
+- Retro keypad controls announce their digit/action and act as buttons.
+- Profile actions wrap to additional lines on narrow windows and at larger font scales.
+- Reminder actions move below reminder content when needed, avoiding cramped single-row controls.
+- Full TalkBack traversal, switch access, contrast and font-scale validation remains a release requirement.

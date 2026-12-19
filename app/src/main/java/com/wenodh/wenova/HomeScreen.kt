@@ -35,6 +35,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
@@ -67,8 +68,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.graphics.asImageBitmap
@@ -872,6 +876,7 @@ private fun FirstRunSetupDialog(
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LauncherProfilesDialog(
     profiles: List<LauncherProfile>,
@@ -924,7 +929,7 @@ private fun LauncherProfilesDialog(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 if (activeProfileId == profile.id) {
-                                    Text("ACTIVE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                    Text("LAST APPLIED", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                 }
                             }
                             if (renameId == profile.id) {
@@ -940,12 +945,12 @@ private fun LauncherProfilesDialog(
                                     TextButton(onClick = { onRename(profile.id, renameName); renameId = null }) { Text("Save name") }
                                 }
                             } else {
-                                Row(
+                                FlowRow(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
                                 ) {
-                                    TextButton(onClick = { onApply(profile.id) }, modifier = Modifier.weight(1f)) { Text("APPLY") }
+                                    TextButton(onClick = { onApply(profile.id) }) { Text("APPLY") }
                                     TextButton(onClick = { renameId = profile.id; renameName = profile.name }) { Text("RENAME") }
                                     TextButton(onClick = { onDelete(profile.id) }) { Text("DELETE") }
                                 }
@@ -1227,7 +1232,15 @@ private fun T9Keypad(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { (digit, letters) ->
                     Surface(
-                        modifier = Modifier.weight(1f).heightIn(min = 62.dp).clickable {
+                        modifier = Modifier.weight(1f).heightIn(min = 62.dp)
+                            .semantics(mergeDescendants = true) {
+                                contentDescription = when (digit) {
+                                    "*" -> "Clear T9 search"
+                                    "⌫" -> "Delete last T9 digit"
+                                    else -> if (letters.isBlank()) digit else "$digit, $letters"
+                                }
+                                role = Role.Button
+                            }.clickable {
                             hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             when (digit) {
                                 "*" -> onClear()
@@ -1657,15 +1670,19 @@ private fun ReminderDashboardCard(
             if (active.isEmpty()) Text("Nothing pending. Add a reminder to keep something on your radar.",
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f))
             active.take(5).forEach { reminder ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = false, onCheckedChange = { onComplete(reminder) })
-                    Column(Modifier.weight(1f)) {
-                        Text(reminder.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                        Text(java.time.Instant.ofEpochMilli(reminder.dueAtMillis).atZone(java.time.ZoneId.systemDefault()).format(formatter),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = false, onCheckedChange = { onComplete(reminder) })
+                        Column(Modifier.weight(1f)) {
+                            Text(reminder.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Text(java.time.Instant.ofEpochMilli(reminder.dueAtMillis).atZone(java.time.ZoneId.systemDefault()).format(formatter),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
+                        }
                     }
-                    TextButton(onClick = { onEdit(reminder) }) { Text("Edit") }
-                    TextButton(onClick = { onDelete(reminder) }) { Text("Delete") }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton(onClick = { onEdit(reminder) }) { Text("Edit") }
+                        TextButton(onClick = { onDelete(reminder) }) { Text("Delete") }
+                    }
                 }
             }
             val completed = reminders.count(LocalReminder::completed)
@@ -1851,6 +1868,11 @@ private fun AppRow(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth()
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = "Open ${app.label}"
+                        stateDescription = if (isFavorite) "Favourite" else "Not a favourite"
+                        role = Role.Button
+                    }
                     .combinedClickable(onClick = onClick, onLongClick = { menuExpanded = true })
                     .padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -1894,7 +1916,13 @@ private fun AppGridItem(
     var menuExpanded by remember { mutableStateOf(false) }
     Box {
         Column(
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+            modifier = Modifier.fillMaxWidth()
+                .semantics(mergeDescendants = true) {
+                    contentDescription = "Open ${app.label}"
+                    stateDescription = if (isFavorite) "Favourite" else "Not a favourite"
+                    role = Role.Button
+                }
+                .clip(RoundedCornerShape(18.dp))
                 .combinedClickable(onClick = onClick, onLongClick = { menuExpanded = true })
                 .padding(horizontal = if (compact) 2.dp else 4.dp, vertical = if (compact) 6.dp else 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
