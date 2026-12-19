@@ -64,8 +64,8 @@ The generated debug APK is suitable for development testing, not production dist
 
 ## Known MVP boundaries
 
-- Minimal and Flow are early functional surfaces, not final visual designs.
-- Favourites can be added, removed and reordered in Minimal mode using the Manage dialog's accessible Move up/Move down controls. Direct drag-and-drop remains planned.
+- Minimal, Flow, Retro and Smart are implemented as initial functional surfaces; visual refinement and full validation remain ongoing.
+- Favourites can be added, removed and reordered in Minimal mode using drag-and-drop and accessible Move up/Move down controls in the Manage dialog.
 - Minimal appearance supports three icon sizes, compact spacing and optional app labels. Swipe-up opens All apps and swipe-down focuses search; both gestures can be disabled. They are active only on the collapsed Minimal home surface.
 - Package broadcasts are observed only while the Home screen is composed. The catalogue is also loaded when the screen starts.
 - The app catalogue currently deduplicates launchable activities by package name, so apps with multiple launcher activities appear once.
@@ -118,3 +118,7 @@ The generated debug APK is suitable for development testing, not production dist
 ## Responsive layout validation
 
 Check WENOVA at compact phone widths, standard phone widths and tablet/foldable widths. Confirm the header action row can scroll without clipping, mode switching remains visible, Minimal favourites reflow, app grids recalculate columns, and dialogs remain usable in landscape and split-screen. Repeat at Android font scales 1.0×, 1.3×, 1.5× and 2.0×.
+
+## Four-mode smoke-test map
+
+Use the same shared test data and installed-app catalogue when switching modes. Minimal should be checked for its text-first favourites, search and All apps flow; Flow for search, grid/list, sorting and alphabet navigation; Retro for keypad/T9, explicit selection and assigned digits; Smart for card visibility/order and optional integrations. A successful build does not replace these runtime checks, and no physical-device validation should be recorded until it has been performed.
