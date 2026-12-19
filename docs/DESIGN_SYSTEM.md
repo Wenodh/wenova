@@ -21,7 +21,7 @@ This document defines the intended design language. It is not a claim that every
 |---|---|---|---|
 | Minimal | Favourites-focused home surface | Quiet, high contrast, low density | Initial functional surface exists |
 | Flow | Searchable app grid or vertical list | Fast, typographic, touch-friendly | Initial functional surface exists |
-| Retro | Keypad grid and compact readouts | LCD-inspired, deliberate, tactile | Initial keypad/T9 implementation exists |
+| Retro | Keypad grid and compact readouts | LCD-inspired, deliberate, tactile | LCD-style readout, keypad and physical-keyboard controls implemented |
 | Smart | Modular information cards | Organized, glanceable, configurable | Initial cards with visibility, ordering and reset controls |
 
 ## Concept visuals
@@ -44,6 +44,7 @@ Motion should explain state changes, not decorate every action.
 | Favourite toggle | Brief scale/opacity feedback | 100–140 ms |
 | Profile switch | Crossfade; preserve stable shared elements | 180–240 ms |
 | Retro key press | Short pressed-state feedback | 70–100 ms |
+| Retro keypad | High-contrast tonal keys and monospaced digit readout | Implemented initial treatment |
 
 Durations are design targets, not hard requirements. These motion treatments are not all implemented. Measure on low-end devices and keep interaction responsive.
 

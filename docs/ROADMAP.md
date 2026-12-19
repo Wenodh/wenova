@@ -96,5 +96,5 @@ A feature is complete only when:
 1. Verify the latest main-branch CI build and install the debug APK.
 2. Validate Home selection, package broadcasts, Minimal customization/gestures and grid/list persistence on a physical device.
 3. Add custom app sorting in Flow and the app drawer.
-4. Refine Retro/T9 visual design, ranking and device behavior using the shared app catalogue.
+4. Validate refined Retro mode on physical devices, including external keyboards, keypad focus and accessibility.
 5. Expand Smart with optional calendar/reminder cards and user-configurable card visibility.
