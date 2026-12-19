@@ -88,7 +88,7 @@ This document describes intended behavior and marks what is implemented today. A
 | Android widgets | P2 | Planned | Use Android's supported widget-hosting APIs |
 | Media controls | P2 | Planned | Use Android media-session APIs; respect system output and permissions |
 | Profiles | P2 | Planned | Save mode, layout, theme and favourites presentation presets |
-| Backup/restore | P2 | Planned | Export user configuration; define backup scope |
+| Backup/restore | P1 | Implemented (initial) | Versioned JSON export/import through Android's document picker; includes launcher preferences, favourites, app ordering, dashboard layout, reminders and focus session. Restore validates format/version and confirms before replacing local settings. Installed apps and widget data are not included. |
 | Usage insights | Later | Not committed | Requires special permission and platform compatibility review |
 | Focus sessions | P1 | Implemented (initial) | Local countdown only; no app blocking or notification delivery |
 
