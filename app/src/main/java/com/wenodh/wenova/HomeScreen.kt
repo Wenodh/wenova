@@ -67,6 +67,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -355,32 +356,61 @@ fun HomeScreen() {
         }
 
         if (mode == LauncherMode.RETRO) {
-            Spacer(Modifier.height(14.dp))
-            Card(
+            Spacer(Modifier.height(12.dp))
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                shape = RoundedCornerShape(28.dp),
+                color = Color(0xFF17251C),
+                contentColor = Color(0xFFE2F2C5)
             ) {
-                Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                    Text("RETRO SEARCH", style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary, letterSpacing = 2.sp)
-                    Spacer(Modifier.height(8.dp))
-                    Text(t9Query.ifEmpty { "— — — —" },
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            fontFamily = FontFamily.Monospace, letterSpacing = 3.sp
-                        ), color = MaterialTheme.colorScheme.onSurface)
-                    Text(
-                        if (t9Query.isEmpty()) "Tap a key or use your keyboard"
-                        else "T9 · ${t9Query.length} digits · Enter to open first result",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f)
-                    )
-                    Spacer(Modifier.height(12.dp))
+                Column(Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("WENOVA / 01", style = MaterialTheme.typography.labelSmall,
+                                fontFamily = FontFamily.Monospace, letterSpacing = 1.8.sp,
+                                color = Color(0xFF9AB58A))
+                            Text("T9 TERMINAL", style = MaterialTheme.typography.titleMedium,
+                                fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.2.sp, color = Color(0xFFE2F2C5))
+                        }
+                        Surface(shape = RoundedCornerShape(8.dp), color = Color(0xFF2B4432)) {
+                            Text("OFFLINE", Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontFamily = FontFamily.Monospace, color = Color(0xFFB8D69B))
+                        }
+                    }
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        color = Color(0xFFB7C99A)
+                    ) {
+                        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text("ENTER APP CODE", style = MaterialTheme.typography.labelSmall,
+                                fontFamily = FontFamily.Monospace, letterSpacing = 1.4.sp,
+                                color = Color(0xFF40553A))
+                            Text(t9Query.ifEmpty { "········" },
+                                style = MaterialTheme.typography.headlineLarge.copy(
+                                    fontFamily = FontFamily.Monospace, letterSpacing = 5.sp
+                                ), color = Color(0xFF1D2D1D))
+                            Text(
+                                if (t9Query.isEmpty()) "READY  /  TAP KEYPAD TO BEGIN"
+                                else "SEARCHING  /  ${t9Query.length} DIGITS  /  ENTER TO OPEN",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontFamily = FontFamily.Monospace,
+                                color = Color(0xFF40553A)
+                            )
+                        }
+                    }
                     T9Keypad(
                         onDigit = { digit -> if (t9Query.length < 16) t9Query += digit },
                         onBackspace = { if (t9Query.isNotEmpty()) t9Query = t9Query.dropLast(1) },
                         onClear = { t9Query = "" }
                     )
+                    Text("PHYSICAL KEYPAD SUPPORTED  ·  0–9  ·  ⌫ DELETE  ·  * CLEAR",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontFamily = FontFamily.Monospace, color = Color(0xFF9AB58A))
                 }
             }
         }
@@ -981,25 +1011,31 @@ private fun T9Keypad(
         listOf("7" to "PQRS", "8" to "TUV", "9" to "WXYZ"),
         listOf("*" to "CLEAR", "0" to "+", "⌫" to "DELETE")
     )
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         keys.forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { (digit, letters) ->
-                    FilledTonalButton(
-                        onClick = {
+                    Surface(
+                        modifier = Modifier.weight(1f).heightIn(min = 62.dp).clickable {
                             when (digit) {
                                 "*" -> onClear()
                                 "⌫" -> onBackspace()
                                 else -> onDigit(digit)
                             }
                         },
-                        modifier = Modifier.weight(1f).heightIn(min = 54.dp),
                         shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(2.dp)
+                        color = if (digit == "*" || digit == "⌫") Color(0xFF2B4432) else Color(0xFF24372A),
+                        contentColor = Color(0xFFE2F2C5)
                     ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(digit, style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace), fontWeight = FontWeight.Bold)
-                            if (letters.isNotEmpty()) Text(letters, style = MaterialTheme.typography.labelSmall)
+                        Column(Modifier.fillMaxSize().padding(vertical = 7.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center) {
+                            Text(digit, style = MaterialTheme.typography.titleLarge.copy(
+                                fontFamily = FontFamily.Monospace), fontWeight = FontWeight.Bold)
+                            if (letters.isNotEmpty()) Text(letters,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontFamily = FontFamily.Monospace, letterSpacing = 1.sp),
+                                color = Color(0xFF9AB58A))
                         }
                     }
                 }

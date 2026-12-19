@@ -23,7 +23,7 @@ This document defines the intended design language. It is not a claim that every
 |---|---|---|---|
 | Minimal | Favourites-focused home surface | Quiet, high contrast, low density | Initial functional surface exists |
 | Flow | Searchable app grid or vertical list | Quiet editorial hierarchy, soft icon tiles, clear search and compact controls | First visual polish pass implemented; full mode refinement in progress |
-| Retro | Keypad grid and compact readouts | LCD-inspired, deliberate, tactile | LCD-style readout, keypad and physical-keyboard controls implemented |
+| Retro | T9 terminal with LCD readout and keypad | Monochrome phosphor green, monospaced, tactile | First visual redesign implemented; physical keyboard and offline T9 preserved |
 | Smart | Modular information cards | Organized, glanceable, configurable | Initial cards with visibility, ordering and reset controls |
 
 ## Concept visuals
@@ -44,7 +44,7 @@ The first Flow polish pass establishes a clearer WENOVA identity without changin
 - Flow app icons sit in restrained tonal tiles, separating icon artwork from the wallpaper and improving grid rhythm.
 - Dark and light brand palettes use neutral surfaces with a restrained lime accent. Follow device continues to use Material You on supported Android versions.
 
-The shared foundation is now paired with a first Minimal redesign: a spacious favourites grid, a helpful empty state, an explicit app-library action and gesture guidance. Retro and Smart still need their own visual passes. Concept illustrations remain concepts, not screenshots.
+The shared foundation is now paired with a first Minimal redesign: a spacious favourites grid, a helpful empty state, an explicit app-library action and gesture guidance. Retro now has a dedicated dark terminal shell, LCD-style input display and high-contrast keypad. Smart still needs its own visual pass. Concept illustrations remain concepts, not screenshots.
 
 ## Motion principles
 
@@ -95,6 +95,7 @@ Currently present in the initial UI:
 - Soft-surface app search with an explicit clear action.
 - Tonal Flow app-icon tiles and refined neutral brand surfaces.
 - Minimal favourites tiles, pinned-count context, an empty-state invitation and a full-width app-library action.
+- Retro terminal shell with an LCD input display, offline indicator, monospaced keypad labels and dedicated action keys.
 - App icon and label.
 - Favourite chip and toggle.
 - Minimal's Manage favourites dialog with accessible Move up/Move down and Remove actions.
@@ -107,7 +108,7 @@ Currently present in the initial UI:
 
 Planned:
 - Clock/date block (initial Smart dashboard).
-- Retro keypad key and T9 result display.
+- Retro keypad key and T9 result display (initial treatment implemented).
 - Dashboard cards for time/date, battery and favourite shortcuts, with an accessible customization dialog.
 - Mode/profile selector.
 - Typography controls.
