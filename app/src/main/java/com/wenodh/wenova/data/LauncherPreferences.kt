@@ -2,12 +2,16 @@ package com.wenodh.wenova.data
 
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import org.json.JSONArray
+import org.json.JSONObject
 import kotlinx.coroutines.flow.map
 
 private val Context.launcherDataStore by preferencesDataStore(name = "wenova_preferences")
@@ -36,6 +40,99 @@ enum class AppSortMode { NAME_ASC, NAME_DESC, CUSTOM }
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 class LauncherPreferences(private val context: Context) {
+    suspend fun createBackup(): String {
+        val prefs = context.launcherDataStore.data.first()
+        val values = JSONObject()
+            .put("favorites", JSONArray((prefs[FavoritesKey] ?: emptySet()).sorted()))
+            .put("favoriteOrder", prefs[FavoriteOrderKey].orEmpty())
+            .put("appOrder", prefs[AppOrderKey].orEmpty())
+            .put("appSortMode", prefs[AppSortModeKey] ?: AppSortMode.NAME_ASC.name)
+            .put("mode", prefs[ModeKey] ?: LauncherMode.FLOW.name)
+            .put("themeMode", prefs[ThemeModeKey] ?: ThemeMode.SYSTEM.name)
+            .put("onboardingCompleted", prefs[OnboardingCompletedKey] ?: false)
+            .put("gridView", prefs[GridViewKey] ?: true)
+            .put("dashboardCards", prefs[DashboardCardsKey] ?: DEFAULT_DASHBOARD_CARDS.joinToString(","))
+            .put("reminders", prefs[RemindersKey].orEmpty())
+            .put("focusSession", prefs[FocusSessionKey] ?: FocusSessionCodec.encode(FocusSession()))
+            .put("weatherCity", prefs[WeatherCityKey].orEmpty())
+            .put("minimalIconSize", prefs[MinimalIconSizeKey] ?: 56)
+            .put("minimalCompact", prefs[MinimalCompactKey] ?: false)
+            .put("minimalShowLabels", prefs[MinimalShowLabelsKey] ?: true)
+            .put("swipeUpToApps", prefs[SwipeUpToAppsKey] ?: true)
+            .put("swipeDownToSearch", prefs[SwipeDownToSearchKey] ?: true)
+        return JSONObject()
+            .put("format", "wenova-backup")
+            .put("schemaVersion", 1)
+            .put("createdAtMillis", System.currentTimeMillis())
+            .put("preferences", values)
+            .toString(2)
+    }
+
+    suspend fun restoreBackup(json: String) {
+        require(json.length <= 1_000_000) { "This backup file is too large." }
+        val root = JSONObject(json)
+        require(root.optString("format") == "wenova-backup") { "This is not a WENOVA backup." }
+        require(root.optInt("schemaVersion", -1) == 1) { "This backup version is not supported." }
+        val values = root.optJSONObject("preferences") ?: error("Backup preferences are missing.")
+        fun requiredString(name: String): String {
+            require(values.has(name) && !values.isNull(name)) { "Backup is missing $name." }
+            return values.getString(name)
+        }
+        fun requiredBoolean(name: String): Boolean {
+            require(values.has(name)) { "Backup is missing $name." }
+            return values.getBoolean(name)
+        }
+        fun packages(name: String): List<String> {
+            val array = values.optJSONArray(name) ?: error("Backup is missing $name.")
+            require(array.length() <= 500) { "Backup contains too many app entries." }
+            return (0 until array.length()).map { array.getString(it) }
+                .filter { it.matches(Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+")) }.distinct()
+        }
+        val restoredFavorites = packages("favorites").toSet()
+        val favoriteOrder = requiredString("favoriteOrder").split(",")
+            .filter { it in restoredFavorites }.distinct()
+        val appOrder = requiredString("appOrder").split(",")
+            .filter { it.matches(Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+")) }.distinct().take(500)
+        val sortMode = runCatching { AppSortMode.valueOf(requiredString("appSortMode")) }
+            .getOrElse { error("Invalid app sort setting.") }
+        val launcherMode = runCatching { LauncherMode.valueOf(requiredString("mode")) }
+            .getOrElse { error("Invalid launcher mode.") }
+        val themeMode = runCatching { ThemeMode.valueOf(requiredString("themeMode")) }
+            .getOrElse { error("Invalid appearance setting.") }
+        val cards = requiredString("dashboardCards").split(",")
+            .filter { it in SUPPORTED_DASHBOARD_CARDS }.distinct()
+        val reminders = ReminderCodec.decode(requiredString("reminders")).take(200)
+        val focus = FocusSessionCodec.decode(requiredString("focusSession"))
+        val weatherCity = requiredString("weatherCity").trim().take(80)
+        val iconSize = values.getInt("minimalIconSize").coerceIn(40, 72)
+        val compact = requiredBoolean("minimalCompact")
+        val showLabels = requiredBoolean("minimalShowLabels")
+        val swipeUp = requiredBoolean("swipeUpToApps")
+        val swipeDown = requiredBoolean("swipeDownToSearch")
+        val grid = requiredBoolean("gridView")
+        val onboarding = requiredBoolean("onboardingCompleted")
+        context.launcherDataStore.edit { prefs ->
+            prefs.clear()
+            prefs[FavoritesKey] = restoredFavorites
+            prefs[FavoriteOrderKey] = favoriteOrder.joinToString(",")
+            prefs[AppOrderKey] = appOrder.joinToString(",")
+            prefs[AppSortModeKey] = sortMode.name
+            prefs[ModeKey] = launcherMode.name
+            prefs[ThemeModeKey] = themeMode.name
+            prefs[OnboardingCompletedKey] = onboarding
+            prefs[GridViewKey] = grid
+            prefs[DashboardCardsKey] = cards.joinToString(",")
+            prefs[RemindersKey] = ReminderCodec.encode(reminders)
+            prefs[FocusSessionKey] = FocusSessionCodec.encode(focus)
+            prefs[WeatherCityKey] = weatherCity
+            prefs[MinimalIconSizeKey] = iconSize
+            prefs[MinimalCompactKey] = compact
+            prefs[MinimalShowLabelsKey] = showLabels
+            prefs[SwipeUpToAppsKey] = swipeUp
+            prefs[SwipeDownToSearchKey] = swipeDown
+        }
+    }
+
     val favorites: Flow<Set<String>> = context.launcherDataStore.data.map {
         it[FavoritesKey] ?: emptySet()
     }
