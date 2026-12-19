@@ -6,7 +6,7 @@
 <p align="center"><strong>A customizable native Android launcher combining minimalism, fast app discovery, retro interaction and useful intelligence.</strong></p>
 <p align="center"><em>Your phone. Your experience.</em></p>
 
-> **Project status:** Early, installable Android launcher foundation. Minimal and Flow have initial working surfaces; Retro has an initial T9 keypad; Smart has an offline-first dashboard foundation. Physical-device validation and release hardening are still outstanding.
+> **Project status:** Early, installable Android launcher foundation. Four distinct modes, a configurable Smart dashboard, local reminders/focus, native Android widget hosting, media-session controls, and local settings backup/restore are implemented at an initial level. Physical-device validation and release hardening remain outstanding.
 
 ## The idea
 
@@ -28,14 +28,17 @@ The current Android app includes:
 - Native Android HOME activity and regular app-launcher entry.
 - Launchable-app discovery through PackageManager, using the declared launcher-activity query.
 - App icon and label display, plus app launching.
-- Initial Minimal and Flow surfaces, an experimental Retro keypad mode, and an initial Smart dashboard.
-- Adaptive app grid and vertical list views.
-- Local search by app label and package name, ranked by exact match, label prefix, word prefix, package prefix and substring relevance.
+- Four clearly identified presentation modes with a dedicated mode identity strip, distinct descriptions and visual accents; refined Minimal and Flow surfaces, an LCD-inspired Retro keypad with larger tactile targets and subtle haptics, and a redesigned Smart dashboard with a time-led greeting, clock/date hero and battery level summary.
+- Adaptive app grid and vertical list views, with a compact alphabet rail that preserves the full-width app catalogue on narrow screens. Retro keypad buttons use bounded responsive heights rather than expanding to fill unused screen space.
+- Local search by app label and package name, ranked by exact match, label prefix, word prefix, package prefix and substring relevance; includes an accessible search label and keyboard Search action.
+- Flow app-library discovery heading and contextual guidance; Retro keypad spacing adapts to shorter displays.
 - Experimental Retro mode with an offline T9 keypad for app-label prefix matching.
 - Smart dashboard with live time/date, battery status, favourite-app shortcuts, an optional read-only calendar card, a local reminders card, an offline focus timer and an optional city-based weather card; visibility and ordering are customizable and persisted locally. Weather is opt-in, uses Open-Meteo and does not request device location. Calendar access is requested only when the user enables that card.
 - A–Z rail that jumps to the first matching app initial.
+- Native Android widget host: browse installed widget providers, complete Android binding/configuration flows, display interactive widgets and remove them from the WIDGETS panel. Widget instances remain local to this device.
+- Media controls for active music/podcast sessions: track, artist, source app, playback state and previous/play/pause/next controls. Requires the user to enable WENOVA in Android Notification access; WENOVA does not inspect notification content or play audio itself.
 - Long-press actions to toggle favourites, open Android App info, or request uninstall through Android.
-- Persistent favourites and custom favourite order, mode selection, grid/list preference, Minimal appearance/gesture settings and Smart card layout using Preferences DataStore.
+- Persistent favourites and custom favourite order, mode selection, grid/list preference, Minimal appearance/gesture settings, Smart card layout and up to 12 named launcher profiles using Preferences DataStore.
 - Minimal customization for icon size, spacing and label visibility, plus configurable swipe-up and swipe-down home gestures.
 - Package-added, package-removed, package-replaced and package-changed refresh handling while the Home screen is active.
 - Initial accessibility improvements for large text, scrollable settings dialogs, larger A–Z navigation targets and spoken alphabet-rail labels.
@@ -47,10 +50,11 @@ The app catalogue is refreshed on launcher screen entry and after supported pack
 
 ## Not implemented yet
 
-- Advanced Retro visual themes and haptics.
+- Additional Retro themes and richer per-mode motion treatments.
+- Duplicate and reorder saved launcher profiles.
 - Advanced onboarding and guided customization beyond the initial mode and default-launcher setup.
-- Android widget hosting and media-session controls.
-- Icon packs, profiles and backup/restore.
+- Icon packs and advanced per-mode customization.
+- Usage insights (subject to Android permission and policy review).
 - Comprehensive TalkBack, large-font, OEM and physical-device validation.
 - Release signing and Play Store packaging.
 
@@ -60,7 +64,7 @@ See [the roadmap](docs/ROADMAP.md) for milestone status and [the feature specifi
 
 See [Android development setup](docs/ANDROID_SETUP.md) for requirements, Android Studio setup, Home selection and device validation.
 
-The GitHub Actions workflow runs only when commits are pushed to `main` (including merges). It runs JVM unit tests, assembles `app-debug.apk`, and uploads it as the `wenova-debug-apk` artifact. PR updates do not trigger this workflow. The debug APK is for testing and is not a release-ready Play Store package.
+The GitHub Actions workflow runs on pull requests and pushes to `main` (including merges). It runs JVM unit tests, assembles `app-debug.apk`, and uploads it as the `wenova-debug-apk` artifact. The debug APK is for testing and is not a release-ready Play Store package.
 
 ## Product principles
 
@@ -89,3 +93,8 @@ The GitHub Actions workflow runs only when commits are pushed to `main` (includi
 ## License
 
 The repository's project license has not yet been selected. Until a license is added, do not assume the source or design assets are licensed for reuse. Third-party components retain their own licenses and notices.
+
+
+## Responsive layouts
+
+WENOVA adapts its home surface to compact phones, standard phones and wider displays. Header actions move to a dedicated horizontally scrollable action row so the mode switch and branding remain readable on narrow screens. Content gutters and app-grid sizing adapt to available width; Minimal favourites use adaptive columns rather than a fixed three-column layout. The app library continues to use adaptive grid cells and a scrollable list option. Dialogs use Material 3's bounded dialog sizing. Physical validation is still required for landscape, split-screen, foldables and Android font scaling.

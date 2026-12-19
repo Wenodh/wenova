@@ -85,10 +85,10 @@ This document describes intended behavior and marks what is implemented today. A
 | Icon packs | P2 | Planned | Use supported Android icon-pack conventions where feasible |
 | Gesture configuration | P1 | Implemented (initial) | Minimal swipe-up to All apps and swipe-down to focus search; independently configurable and scoped to the collapsed Minimal surface |
 | Long-press menu | P1 | Implemented (initial) | Favourite toggle, App info and uninstall request |
-| Android widgets | P2 | Planned | Use Android's supported widget-hosting APIs |
-| Media controls | P2 | Planned | Use Android media-session APIs; respect system output and permissions |
-| Profiles | P2 | Planned | Save mode, layout, theme and favourites presentation presets |
-| Backup/restore | P2 | Planned | Export user configuration; define backup scope |
+| Android widgets | P2 | Implemented (initial) | A WIDGETS action opens a native host panel. Users can browse installed providers, approve binding through Android when required, complete provider configuration, display interactive AppWidgetHostView instances and remove them. Widget IDs persist locally; no account, network request or broad permission is added. Widget instances/content are not part of settings backup. Provider sizing, rotation and OEM behavior still need device validation. |
+| Media controls | P2 | Implemented (initial) | A music-note action opens a media panel. Uses MediaSessionManager and MediaController to discover the active session and send previous/play/pause/next transport commands; displays track, artist, source app and playback state. Requires the user to explicitly enable WENOVA in Android Notification access. WENOVA does not inspect notification content. No audio is played or routed by WENOVA; the source app and Android retain playback/output ownership. Validate provider compatibility on physical devices. |
+| Profiles | P2 | Implemented (initial) | Save, apply, rename and delete up to 12 local profiles. Captures mode, appearance, grid/list, app sorting/order, favourite order, Smart cards and Minimal appearance/gestures. Actual favourite membership, installed apps, reminders and widget instances remain shared/local and are not changed. Profiles are included in settings backup/restore. |
+| Backup/restore | P1 | Implemented (initial) | Versioned JSON export/import through Android's document picker; includes launcher preferences, favourites, app ordering, dashboard layout, reminders and focus session. Restore validates format/version and confirms before replacing local settings. Installed apps and widget data are not included. |
 | Usage insights | Later | Not committed | Requires special permission and platform compatibility review |
 | Focus sessions | P1 | Implemented (initial) | Local countdown only; no app blocking or notification delivery |
 
@@ -123,9 +123,7 @@ Current:
 - Mode selection persists locally.
 
 Planned:
-- Profiles with named presentation preferences.
-- Duplicate, rename and delete custom profiles.
-- Persist the active profile.
+- Duplicate and reorder profiles remain future enhancements; save, apply, rename and delete are implemented.
 - First-run setup is skippable; users can choose a mode immediately or set WENOVA as default later.
 
 ## 6. Privacy and permissions
@@ -158,3 +156,38 @@ The MVP is ready for external testing only when:
 - Selecting a shortcut launches the app's own destination directly; the existing favourite, App info and uninstall actions remain below the shortcut section.
 - Shortcut discovery uses Android's `LauncherApps` API on-device. It adds no permission, account, network request or persistent data.
 - Apps without shortcuts continue to show the existing actions. Android may restrict shortcut discovery until WENOVA is selected as the default Home app; unavailable shortcuts fail gracefully.
+
+
+## Responsive layout behavior
+
+- Home content gutters adapt to compact, standard and wide screen widths.
+- Header branding and mode switching stay on the primary row; STYLE, media, widgets and appearance actions occupy a separate horizontally scrollable row to prevent narrow-screen overflow.
+- Minimal favourites use adaptive-width columns instead of a fixed three-column grid.
+- The app drawer and A–Z navigation retain adaptive grid sizing and a separate list layout.
+- Large text remains governed by Android font scaling; long device, landscape, split-screen and foldable combinations remain part of physical-device validation.
+
+
+### Named launcher profiles
+
+- Open **PROFILES** from the home header to save the current presentation as a named profile.
+- Apply a saved profile to restore its mode, appearance, grid/list choice, app sorting/order, favourite ordering, Smart dashboard card order and Minimal appearance/gesture preferences.
+- Rename or delete saved profiles. Up to 12 profiles are stored locally in Preferences DataStore.
+- Profiles intentionally do not snapshot installed apps, actual favourite membership, reminders, focus-session progress, weather city, calendar data or widget instances. These remain shared or device-local so switching a work/personal presentation cannot silently remove apps or personal data.
+- Profiles are included in JSON settings backup/restore. Older version-1 backups without profile data remain supported.
+
+
+### Responsive behavior — expanded
+
+- Home content is centered and capped at 840 dp on wide windows, while compact windows use the full available width.
+- Content gutters, Minimal favourite tile widths, app-grid cell widths and grid spacing respond to the current app-window width, including split-screen resizing.
+- Long mode subtitles truncate cleanly rather than pushing navigation controls off-screen.
+- Automated unit coverage protects the width breakpoints and spacing tokens. Landscape, foldable posture, large-font and physical OEM checks remain required before release.
+
+
+### Accessibility refinement — in progress
+
+- App grid/list items expose a single clear TalkBack action label and favourite state.
+- Retro keypad controls announce their digit/action and act as buttons.
+- Profile actions wrap to additional lines on narrow windows and at larger font scales.
+- Reminder actions move below reminder content when needed, avoiding cramped single-row controls.
+- Full TalkBack traversal, switch access, contrast and font-scale validation remains a release requirement.

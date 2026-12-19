@@ -43,7 +43,8 @@ The exact settings screen can vary by Android version and device manufacturer.
 - Local search by app label and package name.
 - A–Z navigation rail for visible app initials.
 - Long-press actions for favourite toggle, Android App info and system uninstall request.
-- Preferences DataStore persistence for favourites, mode, System/Light/Dark appearance, grid/list choice, Minimal icon size/spacing/labels and swipe gesture toggles, plus Smart dashboard card visibility/order, local reminders, offline focus sessions and the optional city-based weather card.
+- Preferences DataStore persistence for favourites, mode, System/Light/Dark appearance, grid/list choice, Minimal icon size/spacing/labels and swipe gesture toggles, plus Smart dashboard card visibility/order, local reminders, offline focus sessions, optional city-based weather and up to 12 named launcher profiles.
+- Versioned JSON backup/restore for launcher preferences using Android's system document picker; restore confirms before replacing settings.
 - Material You wallpaper-derived colors on Android 12+ when Follow device is selected; forced Light and Dark brand palettes are also available from the global Appearance control.
 - Package-added, package-removed, package-replaced and package-changed refresh handling while the Home screen is active.
 - JVM unit tests and a GitHub Actions debug APK build workflow.
@@ -69,7 +70,7 @@ The generated debug APK is suitable for development testing, not production dist
 - Package broadcasts are observed only while the Home screen is composed. The catalogue is also loaded when the screen starts.
 - The app catalogue currently deduplicates launchable activities by package name, so apps with multiple launcher activities appear once.
 - The alphabet rail supports tap-to-jump, not draggable fast scrolling.
-- Retro/T9 has an initial keypad; Smart has configurable date/time, battery and favourite-app cards plus an optional read-only calendar card and local reminders. Card visibility/order and reminder state persist locally. Advanced themes, widgets, media controls, icon packs, profiles and backup/restore remain unimplemented. Weather is optional, manually configured and network-backed.
+- Retro/T9 has an initial keypad; Smart has configurable date/time, battery and favourite-app cards plus an optional read-only calendar card and local reminders. Card visibility/order and reminder state persist locally. Native Android widget hosting and initial media-session controls are implemented; icon packs and named profiles remain unimplemented. Media controls require explicit Android Notification access. Backup/restore is implemented in its first version. Weather is optional, manually configured and network-backed.
 - Core launcher features do not require network access. The optional Smart Calendar card requests READ_CALENDAR only after the user enables it; it reads on-device events and does not upload them.
 - The optional Weather card uses Open-Meteo after the user enables it and enters a city. The city name is sent to Open-Meteo for geocoding; WENOVA does not request or access device location. Weather requires internet and is unavailable offline.
 - Physical-device, accessibility and OEM-specific behavior still require validation.
@@ -87,6 +88,7 @@ The generated debug APK is suitable for development testing, not production dist
 - [ ] Pin and unpin favourites; force-stop and reopen WENOVA.
 - [ ] In Minimal, manage favourites, move apps up/down, remove one and verify the saved order after restart.
 - [ ] Switch between Minimal, Flow, Retro and Smart; confirm the mode survives restart.
+- [ ] Save profiles for different modes, apply each, rename/delete profiles, verify the 12-profile limit and confirm profiles survive backup/restore.
 - [ ] In Retro, verify T9 digit mapping, result filtering, clear and backspace.
 - [ ] In Smart, verify local time/date updates, battery/charging changes and favourite app shortcuts.
 - [ ] In Smart, hide/show cards, reorder them, reset the layout and verify it survives force-stop/restart.
@@ -95,6 +97,10 @@ The generated debug APK is suitable for development testing, not production dist
 - [ ] Start, pause, resume and reset each focus duration; verify countdown accuracy after backgrounding and force-stop/restart.
 - [ ] Verify reminder notification delivery and document reboot behavior on the Nothing Phone (2).
 - [ ] Enable Weather, enter a city, test refresh/city changes and confirm graceful offline/unknown-city states.
+- [ ] Open Media controls without notification access; verify the explanation and Android Notification access hand-off.
+- [ ] Enable WENOVA in Notification access, return to WENOVA and verify active media sessions are discovered.
+- [ ] Test play/pause, previous and next with at least two media apps; verify unsupported actions are disabled and metadata/state update on track changes.
+- [ ] Disable Notification access and verify WENOVA returns to the access explanation without crashing.
 - [ ] Switch between grid and list; confirm the choice survives restart.
 - [ ] Search by partial app labels and package names, including mixed case.
 - [ ] Install, update and uninstall an app while WENOVA is open; verify the catalogue refreshes.
@@ -105,3 +111,8 @@ The generated debug APK is suitable for development testing, not production dist
 - [ ] Use TalkBack to navigate app rows/grid items, favourite actions, A–Z navigation, dashboard cards and card reorder controls.
 - [ ] Check portrait, landscape, gesture navigation and three-button navigation.
 - [ ] Switch back to the existing launcher.
+
+
+## Responsive layout validation
+
+Check WENOVA at compact phone widths, standard phone widths and tablet/foldable widths. Confirm the header action row can scroll without clipping, mode switching remains visible, Minimal favourites reflow, app grids recalculate columns, and dialogs remain usable in landscape and split-screen. Repeat at Android font scales 1.0×, 1.3×, 1.5× and 2.0×.

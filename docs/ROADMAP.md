@@ -36,6 +36,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Minimal-mode swipe-up to All apps and swipe-down to focus search, with independent local toggles.
 - [x] Initial accessibility and large-text improvements: scrollable settings dialogs, larger alphabet-rail targets and labels that can use additional lines.
 - [ ] Full TalkBack, large-font and physical-device audit.
+- [x] Initial adaptive layout pass: responsive content gutters, compact-safe header actions, adaptive Minimal favourites and width-aware app grid.
 - [x] Persist custom favourite order and accessible Move up/Move down management in Minimal mode.
 - [x] Direct drag-and-drop favourite sorting in Minimal's Manage dialog; accessible move controls remain available.
 - [x] Custom app sorting in Flow and the app drawer (A–Z, Z–A and persisted custom order with accessible move controls).
@@ -63,22 +64,44 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Match status and navigation bar icon contrast to the active appearance.
 - [x] First-run setup introduces the four modes, saves a starting mode and links to Android Home settings.
 - [ ] Expand onboarding with optional guided customization after real-user feedback.
-- [ ] Add restrained native transitions and optional haptic feedback after device validation.
+- [x] Add restrained native content transitions and subtle haptic feedback for mode switching and Retro keypad input; verify feel and reduced-motion behavior on device.
 - [ ] Validate appearance behavior on Nothing OS and other Android OEMs.
 
 **Exit criteria:** WENOVA respects device appearance by default, remains readable in forced light/dark modes, and feels consistent with Android system surfaces.
 
+## Milestone 3B — Visual identity and mode refinement (P1)
+
+- [x] Establish a stronger WENOVA header hierarchy and mode-specific descriptors.
+- [x] Add a consistent mode identity strip with mode-specific accent, purpose statement and position indicator across all four experiences.
+- [x] Replace the generic search field with a soft-surface search control and clear action.
+- [x] Introduce tonal app-icon tiles and refine light/dark neutral surface palettes.
+- [x] First Minimal redesign: spacious favourites grid, pinned count, helpful empty state, app-library action and gesture guidance.
+- [x] First Retro visual redesign: dedicated LCD terminal panel, monospaced readout, tactile high-contrast keypad and physical-keyboard guidance.
+- [x] Recompose Smart with a time-led greeting, date context, clearer time hero, battery status and progress treatment while preserving optional card order and settings.
+- [x] Add restrained content-size transitions and subtle system haptic feedback for mode switching and Retro keypad input; Android animator scale can suppress motion.
+- [ ] Capture real device screenshots for all four modes and validate on Nothing Phone (2).
+- [x] Refine the first Flow app-cell surface treatment and strengthen Smart's primary/supporting card elevation hierarchy.
+- [x] Improve Minimal favourite-tile contrast, touch feedback and launch semantics; enlarge Retro keypad targets and distinguish action keys.
+- [x] Give Flow's app library a clearer discovery heading and contextual guidance; expose an accessible app-search label and IME Search action.
+- [x] Keep app catalogue content full-width beside the alphabet rail; constrain the rail so it cannot crowd the app list on narrow phones.
+- [x] Bound Retro keypad keys to consistent responsive heights so the complete keypad remains compact and usable.
+- [x] Adapt Retro keypad row spacing and minimum key height to shorter displays without dropping below accessible touch-target sizing.
+- [ ] Refine each mode's typography, surface hierarchy and motion after reviewing physical-device screenshots.
+
+**Exit criteria:** each mode has a recognizable visual identity, consistent component quality, accessible contrast and verified physical-device layouts.
+
 ## Milestone 4 — Integrations
 
-- [ ] Android widget hosting.
-- [ ] Media-session controls.
+- [x] Initial native Android widget hosting: browse installed widget providers, request Android binding approval when needed, run provider configuration activities, display hosted widgets and remove them.
+- [x] Initial media-session controls: discover active Android media sessions through the user-enabled notification-listener access and expose play/pause, previous/next, track, artist, source app and playback state.
 - [x] Optional read-only calendar card for upcoming on-device events (runtime permission requested only when enabled).
 - [x] Local reminders card with create, edit, complete and delete; DataStore persistence and optional notifications.
 - [x] Optional Smart weather card using Open-Meteo, manual city entry and no location permission; disabled by default.
 - [x] Battery information card (live status while dashboard is visible).
-- [ ] Profiles and backup/restore.
+- [x] Initial named launcher profiles: save, apply, rename and delete up to 12 local presentation presets; profile settings are included in settings backup/restore.
+- [x] Versioned local backup/restore for launcher preferences using Android's document picker; import is validated and requires confirmation.
 
-**Exit criteria:** integrations are optional, permission-transparent and do not harm Home reliability.
+**Exit criteria:** integrations are optional, permission-transparent and do not harm Home reliability. Native widget hosting is an initial implementation; provider compatibility, resize behavior, rotation and long-running host lifecycle still need physical-device validation. Widget instances are local and are not included in JSON settings backups. Media controls require the user to explicitly enable WENOVA in Android Notification access; WENOVA uses this only to discover media sessions and send transport commands, and does not inspect notification content. Session behavior varies by player and must be validated on-device.
 
 ## Milestone 5 — Wellbeing and release readiness
 
@@ -88,7 +111,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Initial GitHub Actions debug APK build and unit-test workflow configuration.
 - [ ] Verify latest main-branch CI run and retain an installable debug artifact.
 - [ ] Compatibility testing across Android versions and OEMs.
-- [ ] Complete TalkBack and large-font validation on physical devices; initial UI improvements are in place, but the audit is not complete.
+- [ ] Complete TalkBack and large-font validation on physical devices; app tile state, keypad labels and narrow-window dialog/action layouts have received initial improvements, but the audit is not complete.
 - [ ] Privacy policy and Play Store policy review if publishing.
 - [ ] Release signing and distribution setup.
 
@@ -108,13 +131,18 @@ A feature is complete only when:
 
 ## Next engineering tasks
 
-1. Validate app shortcuts on Nothing Phone (2) after setting WENOVA as the default launcher; compare apps with and without published shortcuts and confirm fallback actions remain available.
-2. Install the latest debug APK on the Nothing Phone (2) and validate first-run setup, mode selection and default Home settings hand-off.
-3. Validate Home selection, package broadcasts, Minimal customization/gestures and grid/list persistence on a physical device.
-4. Validate custom app sorting and ordering persistence after package install/uninstall and process recreation.
-5. Validate refined Retro mode on physical devices, including external keyboards, keypad focus and accessibility.
-6. Validate local reminder notification delivery, permission denial and reboot behavior on physical devices.
-7. Validate focus timer persistence and countdown accuracy across app backgrounding, process recreation and device time changes.
-8. Validate optional weather card with no network, invalid city, refresh and city changes.
-9. Verify all four modes and dialogs at Android font scales of 1.0×, 1.3×, 1.5× and 2.0×; confirm no clipped actions or unreadable app names.
-10. Complete TalkBack navigation checks for app discovery, alphabet navigation, dashboard customization and reorder actions.
+0. Expand responsive behavior with adaptive content width and window-based layout tokens; add instrumented font-scale and orientation coverage.
+2. Validate responsive layouts at 320/360/393/600/840+ dp widths, portrait/landscape, split-screen, foldable posture changes and 1.0×–2.0× font scales; refine any clipping found on Nothing Phone (2).
+
+1. Validate the redesigned Minimal home on Nothing Phone (2), including empty favourites, 1–3 pinned apps, many favourites, gestures and larger font sizes.
+2. Validate app shortcuts on Nothing Phone (2) after setting WENOVA as the default launcher; compare apps with and without published shortcuts and confirm fallback actions remain available.
+3. Install the latest debug APK on the Nothing Phone (2) and validate first-run setup, mode selection and default Home settings hand-off.
+4. Validate Home selection, package broadcasts, Minimal customization/gestures and grid/list persistence on a physical device.
+5. Validate custom app sorting and ordering persistence after package install/uninstall and process recreation.
+6. Validate redesigned Retro mode on physical devices, including LCD contrast in sunlight/dark rooms, external keyboards, keypad focus, haptic intensity and accessibility.
+7. Validate local reminder notification delivery, permission denial and reboot behavior on physical devices.
+8. Validate focus timer persistence and countdown accuracy across app backgrounding, process recreation and device time changes.
+9. Validate optional weather card with no network, invalid city, refresh and city changes.
+10. Verify all four modes and dialogs at Android font scales of 1.0×, 1.3×, 1.5× and 2.0×; confirm no clipped actions or unreadable app names.
+11. Complete TalkBack navigation checks for app discovery, alphabet navigation, dashboard customization and reorder actions.
+12. Test backup export/import across devices or clean installs, including malformed and unsupported backup files.

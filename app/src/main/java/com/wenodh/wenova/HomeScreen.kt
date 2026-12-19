@@ -22,7 +22,9 @@ import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
 import android.view.KeyEvent as AndroidKeyEvent
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -33,6 +35,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
@@ -47,6 +50,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarBorder
@@ -63,11 +68,21 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -83,6 +98,9 @@ import kotlinx.coroutines.withContext
 @Composable
 fun HomeScreen() {
     val context = LocalContext.current
+    val screenWidthDp = LocalConfiguration.current.screenWidthDp
+    val horizontalContentPadding = responsiveContentPadding(screenWidthDp).dp
+    val hapticFeedback = LocalHapticFeedback.current
     val preferences = remember(context) { LauncherPreferences(context) }
     val favorites by preferences.favorites.collectAsState(initial = emptySet())
     val favoriteOrder by preferences.favoriteOrder.collectAsState(initial = emptyList())
@@ -101,6 +119,8 @@ fun HomeScreen() {
     val minimalShowLabels by preferences.minimalShowLabels.collectAsState(initial = true)
     val swipeUpToApps by preferences.swipeUpToApps.collectAsState(initial = true)
     val swipeDownToSearch by preferences.swipeDownToSearch.collectAsState(initial = true)
+    val savedProfiles by preferences.profiles.collectAsState(initial = emptyList())
+    val activeProfileId by preferences.activeProfileId.collectAsState(initial = null)
     val searchFocusRequester = remember { FocusRequester() }
     val retroFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -112,11 +132,47 @@ fun HomeScreen() {
     var showFavoriteManager by rememberSaveable { mutableStateOf(false) }
     var showMinimalSettings by rememberSaveable { mutableStateOf(false) }
     var showAppearanceSettings by rememberSaveable { mutableStateOf(false) }
+    var showWidgets by rememberSaveable { mutableStateOf(false) }
+    var showMediaControls by rememberSaveable { mutableStateOf(false) }
+    var showProfiles by rememberSaveable { mutableStateOf(false) }
     var showFirstRunSetup by rememberSaveable { mutableStateOf(false) }
     var firstRunMode by rememberSaveable { mutableStateOf(LauncherMode.FLOW.name) }
     var showAppSortDialog by rememberSaveable { mutableStateOf(false) }
     var showAppOrderManager by rememberSaveable { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
+    var pendingBackupRestore by remember { mutableStateOf<String?>(null) }
+    val backupExportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) scope.launch {
+            runCatching {
+                val backup = preferences.createBackup()
+                withContext(Dispatchers.IO) {
+                    val output = context.contentResolver.openOutputStream(uri)
+                        ?: error("Could not create the backup file.")
+                    output.bufferedWriter(Charsets.UTF_8).use { it.write(backup) }
+                }
+            }.onSuccess {
+                Toast.makeText(context, "WENOVA backup saved", Toast.LENGTH_SHORT).show()
+            }.onFailure {
+                Toast.makeText(context, it.message ?: "Backup could not be saved", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+    val backupImportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) scope.launch {
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    val input = context.contentResolver.openInputStream(uri)
+                        ?: error("Could not open the selected backup.")
+                    input.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                }
+            }.onSuccess { pendingBackupRestore = it }
+                .onFailure { Toast.makeText(context, it.message ?: "Backup could not be opened", Toast.LENGTH_LONG).show() }
+        }
+    }
 
     suspend fun refreshApps() {
         apps = withContext(Dispatchers.IO) { AppCatalog(context.packageManager).load() }
@@ -214,6 +270,9 @@ fun HomeScreen() {
 
     Column(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+            .animateContentSize()
+            .wrapContentWidth(Alignment.CenterHorizontally)
+            .widthIn(max = 840.dp)
             .focusRequester(retroFocusRequester)
             .focusable(enabled = mode == LauncherMode.RETRO)
             .onPreviewKeyEvent { event ->
@@ -239,7 +298,7 @@ fun HomeScreen() {
                     }
                 }
             }
-            .windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 20.dp)
+            .windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = horizontalContentPadding)
             .pointerInput(mode, showAllApps, swipeUpToApps, swipeDownToSearch) {
                 if (mode == LauncherMode.MINIMAL && !showAllApps) {
                     var totalDrag = 0f
@@ -261,67 +320,231 @@ fun HomeScreen() {
                 }
             }
     ) {
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(22.dp))
+        // Keep primary navigation on its own line so narrow phones and large font scales never squeeze controls.
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("WENOVA", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text(
-                    when (mode) { LauncherMode.FLOW -> "Find it. Open it. Move on."; LauncherMode.MINIMAL -> "Your space. Your pace."; LauncherMode.RETRO -> "Dial in. Find fast."; LauncherMode.SMART -> "A little smarter, every day." },
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
+                    "WENOVA",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 1.2.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    when (mode) {
+                        LauncherMode.FLOW -> "YOUR APPS, IN THEIR FLOW"
+                        LauncherMode.MINIMAL -> "LESS NOISE. MORE YOU."
+                        LauncherMode.RETRO -> "DIAL IN. FIND FAST."
+                        LauncherMode.SMART -> "A LITTLE SMARTER, EVERY DAY."
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    letterSpacing = 1.15.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
             }
-            if (mode == LauncherMode.MINIMAL) TextButton(onClick = { showMinimalSettings = true }) { Text("STYLE") }
-            IconButton(onClick = { showAppearanceSettings = true }) {
-                Icon(Icons.Filled.Settings, contentDescription = "Appearance settings")
+            FilledTonalButton(
+                onClick = {
+                    hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    val nextMode = when (mode) {
+                        LauncherMode.FLOW -> LauncherMode.MINIMAL
+                        LauncherMode.MINIMAL -> LauncherMode.RETRO
+                        LauncherMode.RETRO -> LauncherMode.SMART
+                        LauncherMode.SMART -> LauncherMode.FLOW
+                    }
+                    scope.launch { preferences.setMode(nextMode) }
+                    showAllApps = false
+                    query = ""
+                    t9Query = ""
+                },
+                shape = RoundedCornerShape(50),
+                contentPadding = PaddingValues(horizontal = if (screenWidthDp < 360) 10.dp else 14.dp, vertical = 8.dp)
+            ) {
+                Text(
+                    if (screenWidthDp < 360) "NEXT" else when (mode) {
+                        LauncherMode.FLOW -> "MINIMAL"
+                        LauncherMode.MINIMAL -> "RETRO"
+                        LauncherMode.RETRO -> "SMART"
+                        LauncherMode.SMART -> "FLOW"
+                    },
+                    style = MaterialTheme.typography.labelMedium
+                )
             }
-            TextButton(onClick = {
-                val nextMode = when (mode) {
-                    LauncherMode.FLOW -> LauncherMode.MINIMAL
-                    LauncherMode.MINIMAL -> LauncherMode.RETRO
-                    LauncherMode.RETRO -> LauncherMode.SMART
-                    LauncherMode.SMART -> LauncherMode.FLOW
-                }
-                scope.launch { preferences.setMode(nextMode) }
-                showAllApps = false
-                query = ""
-                t9Query = ""
-            }) { Text(when (mode) { LauncherMode.FLOW -> "MINIMAL"; LauncherMode.MINIMAL -> "RETRO"; LauncherMode.RETRO -> "SMART"; LauncherMode.SMART -> "FLOW" }) }
         }
-        Spacer(Modifier.height(20.dp))
-        if (mode == LauncherMode.FLOW || mode == LauncherMode.MINIMAL) OutlinedTextField(
-            value = query, onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth().focusRequester(searchFocusRequester), singleLine = true,
-            shape = RoundedCornerShape(18.dp), placeholder = { Text("Search apps") },
-            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "Search apps") }
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TextButton(onClick = { showProfiles = true }) { Text("PROFILES") }
+            if (mode == LauncherMode.MINIMAL) {
+                TextButton(onClick = { showMinimalSettings = true }) { Text("STYLE") }
+            }
+            IconButton(onClick = { showMediaControls = true }) {
+                Icon(Icons.Filled.MusicNote, contentDescription = "Media controls")
+            }
+            TextButton(onClick = { showWidgets = true }) { Text("WIDGETS") }
+            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant) {
+                IconButton(onClick = { showAppearanceSettings = true }) {
+                    Icon(Icons.Filled.Settings, contentDescription = "Appearance settings")
+                }
+            }
+        }
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
+                    Modifier.size(9.dp).clip(CircleShape).background(
+                        when (mode) {
+                            LauncherMode.MINIMAL -> Color(0xFF8DBD72)
+                            LauncherMode.FLOW -> Color(0xFF78A8E8)
+                            LauncherMode.RETRO -> Color(0xFFB7D68B)
+                            LauncherMode.SMART -> Color(0xFFE0B56D)
+                        }
+                    )
+                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Text(
+                        when (mode) {
+                            LauncherMode.MINIMAL -> "MINIMAL / FOCUS"
+                            LauncherMode.FLOW -> "FLOW / DISCOVER"
+                            LauncherMode.RETRO -> "RETRO / T9 TERMINAL"
+                            LauncherMode.SMART -> "SMART / DAILY BRIEF"
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.8.sp
+                    )
+                    Text(
+                        when (mode) {
+                            LauncherMode.MINIMAL -> "Your essentials, without the noise."
+                            LauncherMode.FLOW -> "Every app, one smooth search away."
+                            LauncherMode.RETRO -> "A tactile way to find what you need."
+                            LauncherMode.SMART -> "Useful information, at a glance."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Text(
+                    "01 / 04".let {
+                        when (mode) {
+                            LauncherMode.MINIMAL -> "01 / 04"
+                            LauncherMode.FLOW -> "02 / 04"
+                            LauncherMode.RETRO -> "03 / 04"
+                            LauncherMode.SMART -> "04 / 04"
+                        }
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        Spacer(Modifier.height(18.dp))
+        if (mode == LauncherMode.FLOW || mode == LauncherMode.MINIMAL) {
+            Surface(
+                modifier = Modifier.fillMaxWidth().height(58.dp),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxSize().padding(start = 16.dp, end = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Filled.Search, contentDescription = "Search apps",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.width(12.dp))
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                        if (query.isEmpty()) {
+                            Text("Search your apps", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        BasicTextField(
+                            value = query,
+                            onValueChange = { query = it },
+                            modifier = Modifier.fillMaxWidth().focusRequester(searchFocusRequester)
+                                .semantics { contentDescription = "Search installed apps" },
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),
+                            singleLine = true,
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        )
+                    }
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { query = "" }) {
+                            Icon(Icons.Filled.Close, contentDescription = "Clear search")
+                        }
+                    }
+                }
+            }
+        }
 
         if (mode == LauncherMode.RETRO) {
-            Spacer(Modifier.height(14.dp))
-            Card(
+            Spacer(Modifier.height(12.dp))
+            Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                shape = RoundedCornerShape(28.dp),
+                color = Color(0xFF17251C),
+                contentColor = Color(0xFFE2F2C5)
             ) {
-                Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                    Text("RETRO SEARCH", style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary, letterSpacing = 2.sp)
-                    Spacer(Modifier.height(8.dp))
-                    Text(t9Query.ifEmpty { "— — — —" },
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            fontFamily = FontFamily.Monospace, letterSpacing = 3.sp
-                        ), color = MaterialTheme.colorScheme.onSurface)
-                    Text(
-                        if (t9Query.isEmpty()) "Tap a key or use your keyboard"
-                        else "T9 · ${t9Query.length} digits · Enter to open first result",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f)
-                    )
-                    Spacer(Modifier.height(12.dp))
+                Column(Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("WENOVA / 01", style = MaterialTheme.typography.labelSmall,
+                                fontFamily = FontFamily.Monospace, letterSpacing = 1.8.sp,
+                                color = Color(0xFF9AB58A))
+                            Text("T9 TERMINAL", style = MaterialTheme.typography.titleMedium,
+                                fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.2.sp, color = Color(0xFFE2F2C5))
+                        }
+                        Surface(shape = RoundedCornerShape(8.dp), color = Color(0xFF2B4432)) {
+                            Text("OFFLINE", Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontFamily = FontFamily.Monospace, color = Color(0xFFB8D69B))
+                        }
+                    }
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(14.dp),
+                        color = Color(0xFFB7C99A)
+                    ) {
+                        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text("ENTER APP CODE", style = MaterialTheme.typography.labelSmall,
+                                fontFamily = FontFamily.Monospace, letterSpacing = 1.4.sp,
+                                color = Color(0xFF40553A))
+                            Text(t9Query.ifEmpty { "········" },
+                                style = MaterialTheme.typography.headlineLarge.copy(
+                                    fontFamily = FontFamily.Monospace, letterSpacing = 5.sp
+                                ), color = Color(0xFF1D2D1D))
+                            Text(
+                                if (t9Query.isEmpty()) "READY  /  TAP KEYPAD TO BEGIN"
+                                else "SEARCHING  /  ${t9Query.length} DIGITS  /  ENTER TO OPEN",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontFamily = FontFamily.Monospace,
+                                color = Color(0xFF40553A)
+                            )
+                        }
+                    }
                     T9Keypad(
                         onDigit = { digit -> if (t9Query.length < 16) t9Query += digit },
                         onBackspace = { if (t9Query.isNotEmpty()) t9Query = t9Query.dropLast(1) },
                         onClear = { t9Query = "" }
                     )
+                    Text("PHYSICAL KEYPAD SUPPORTED  ·  0–9  ·  ⌫ DELETE  ·  * CLEAR",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontFamily = FontFamily.Monospace, color = Color(0xFF9AB58A))
                 }
             }
         }
@@ -330,30 +553,77 @@ fun HomeScreen() {
             SmartDashboard(favoriteApps = favoriteApps, cards = dashboardCards, onCardsChanged = { cards -> scope.launch { preferences.setDashboardCards(cards) } }, reminders = reminders, onRemindersChanged = { items -> scope.launch { preferences.setReminders(items) } }, focusSession = focusSession, onFocusSessionChanged = { session -> scope.launch { preferences.setFocusSession(session) } }, weatherCity = weatherCity, onWeatherCityChanged = { city -> scope.launch { preferences.setWeatherCity(city) } }, onLaunch = ::launchApp, modifier = Modifier.weight(1f))
         } else {
         if (mode == LauncherMode.MINIMAL && query.isBlank()) {
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(36.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("FAVOURITES", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary)
-                if (favoriteApps.isNotEmpty()) TextButton(onClick = { showFavoriteManager = true }) {
-                    Text("MANAGE")
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("YOUR SPACE", style = MaterialTheme.typography.labelMedium,
+                        letterSpacing = 2.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("The essentials.", style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                 }
-            }
-            Spacer(Modifier.height(10.dp))
-            if (favoriteApps.isEmpty()) {
-                Text(
-                    "Your favourites will appear here. Long-press an app in All apps to pin it.",
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
-                )
-            } else {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(favoriteApps, key = InstalledApp::packageName) { app ->
-                        FavoriteChip(app, iconSize = minimalIconSize.dp, showLabel = minimalShowLabels, compact = minimalCompact) { launchApp(app) }
+                if (favoriteApps.isNotEmpty()) {
+                    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceVariant) {
+                        Text("${favoriteApps.size} pinned", Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
-            Spacer(Modifier.height(12.dp))
-            TextButton(onClick = { showAllApps = !showAllApps }) {
-                Text(if (showAllApps) "Hide app list" else "All apps")
+            Spacer(Modifier.height(22.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("FAVOURITES", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge,
+                    letterSpacing = 1.4.sp, color = MaterialTheme.colorScheme.primary)
+                TextButton(onClick = { showFavoriteManager = true }, enabled = favoriteApps.isNotEmpty()) {
+                    Text("EDIT")
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            if (favoriteApps.isEmpty()) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f)
+                ) {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Make this space yours", style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold)
+                        Text("Pin the apps you use most. Long-press any app in All apps to add it here.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        TextButton(onClick = { scope.launch { preferences.setMode(LauncherMode.FLOW) } }) {
+                            Text("Explore apps")
+                        }
+                    }
+                }
+            } else {
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(minSize = minimalFavoriteCellWidth(screenWidthDp).dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp),
+                    contentPadding = PaddingValues(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    items(favoriteApps, key = InstalledApp::packageName) { app ->
+                        MinimalFavoriteTile(app, iconSize = minimalIconSize.dp,
+                            showLabel = minimalShowLabels, compact = minimalCompact) { launchApp(app) }
+                    }
+                }
+            }
+            Spacer(Modifier.height(18.dp))
+            FilledTonalButton(
+                onClick = { showAllApps = !showAllApps },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                contentPadding = PaddingValues(vertical = 14.dp)
+            ) {
+                Text(if (showAllApps) "Close app library" else "Open app library")
+            }
+            if (!showAllApps) {
+                Spacer(Modifier.height(12.dp))
+                Text("SWIPE UP TO BROWSE  ·  SWIPE DOWN TO SEARCH",
+                    modifier = Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.labelSmall,
+                    letterSpacing = 0.8.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
@@ -373,12 +643,25 @@ fun HomeScreen() {
         } else {
             Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    if (mode == LauncherMode.RETRO) "MATCHING APPS  ·  " + visibleApps.size else if (query.isBlank()) "ALL APPS  ·  " + visibleApps.size else "RESULTS  ·  " + visibleApps.size,
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        when {
+                            mode == LauncherMode.RETRO -> "MATCHING APPS  ·  ${visibleApps.size}"
+                            mode == LauncherMode.FLOW && query.isBlank() -> "DISCOVER  ·  ${visibleApps.size} APPS"
+                            query.isNotBlank() -> "SEARCH RESULTS  ·  ${visibleApps.size}"
+                            else -> "ALL APPS  ·  ${visibleApps.size}"
+                        },
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    if (mode == LauncherMode.FLOW && query.isBlank()) {
+                        Text(
+                            "Your apps, ready when you are.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
                 if (mode == LauncherMode.FLOW || (mode == LauncherMode.MINIMAL && showAllApps)) {
                     TextButton(onClick = { showAppSortDialog = true }) { Text("SORT") }
                 }
@@ -387,14 +670,14 @@ fun HomeScreen() {
                 }
             }
             if (gridView) {
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.Top) {
+                Row(Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.Top) {
                     LazyVerticalGrid(
-                        columns = GridCells.Adaptive(minSize = if (mode == LauncherMode.MINIMAL && minimalCompact) 68.dp else 76.dp),
+                        columns = GridCells.Adaptive(minSize = appGridCellWidth(screenWidthDp, mode == LauncherMode.MINIMAL && minimalCompact).dp),
                         state = gridState,
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                         contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
-                        horizontalArrangement = Arrangement.spacedBy(if (mode == LauncherMode.MINIMAL && minimalCompact) 4.dp else 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(if (mode == LauncherMode.MINIMAL && minimalCompact) 4.dp else 8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(appGridSpacing(screenWidthDp, mode == LauncherMode.MINIMAL && minimalCompact).dp),
+                        verticalArrangement = Arrangement.spacedBy(appGridSpacing(screenWidthDp, mode == LauncherMode.MINIMAL && minimalCompact).dp)
                     ) {
                         items(visibleApps, key = InstalledApp::packageName) { app ->
                             AppGridItem(
@@ -409,7 +692,8 @@ fun HomeScreen() {
                                 onShortcut = ::launchShortcut,
                                 iconSize = if (mode == LauncherMode.MINIMAL) minimalIconSize.dp else 52.dp,
                                 showLabel = mode != LauncherMode.MINIMAL || minimalShowLabels,
-                                compact = mode == LauncherMode.MINIMAL && minimalCompact
+                                compact = mode == LauncherMode.MINIMAL && minimalCompact,
+                                flowStyle = mode == LauncherMode.FLOW
                             )
                         }
                     }
@@ -425,7 +709,7 @@ fun HomeScreen() {
                     }
                 }
             } else {
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.Top) {
+                Row(Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.Top) {
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -504,7 +788,50 @@ fun HomeScreen() {
         ThemeSettingsDialog(
             selected = themeMode,
             onSelect = { selected -> scope.launch { preferences.setThemeMode(selected) } },
+            onExportBackup = {
+                val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US).format(java.util.Date())
+                backupExportLauncher.launch("wenova-backup-$stamp.json")
+            },
+            onImportBackup = { backupImportLauncher.launch(arrayOf("application/json", "text/json", "text/plain")) },
             onDismiss = { showAppearanceSettings = false }
+        )
+    }
+    if (showProfiles) {
+        LauncherProfilesDialog(
+            profiles = savedProfiles,
+            activeProfileId = activeProfileId,
+            onSave = { name -> scope.launch { runCatching { preferences.saveProfile(name) }.onFailure { Toast.makeText(context, it.message ?: "Profile could not be saved", Toast.LENGTH_LONG).show() } } },
+            onApply = { id -> scope.launch { runCatching { preferences.applyProfile(id) }.onSuccess { showAllApps = false; query = ""; t9Query = ""; Toast.makeText(context, "Profile applied", Toast.LENGTH_SHORT).show() }.onFailure { Toast.makeText(context, it.message ?: "Profile could not be applied", Toast.LENGTH_LONG).show() } } },
+            onRename = { id, name -> scope.launch { runCatching { preferences.renameProfile(id, name) }.onFailure { Toast.makeText(context, it.message ?: "Profile could not be renamed", Toast.LENGTH_LONG).show() } } },
+            onDelete = { id -> scope.launch { preferences.deleteProfile(id) } },
+            onDismiss = { showProfiles = false }
+        )
+    }
+    if (showWidgets) {
+        WidgetsDialog(onDismiss = { showWidgets = false })
+    }
+    if (showMediaControls) {
+        MediaControlsDialog(onDismiss = { showMediaControls = false })
+    }
+    if (pendingBackupRestore != null) {
+        AlertDialog(
+            onDismissRequest = { pendingBackupRestore = null },
+            title = { Text("Restore WENOVA settings?") },
+            text = {
+                Text("This replaces the current WENOVA preferences with the selected backup, including favourites, mode, appearance, dashboard layout and reminders. Installed apps are not changed.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val backup = pendingBackupRestore
+                    pendingBackupRestore = null
+                    if (backup != null) scope.launch {
+                        runCatching { preferences.restoreBackup(backup) }
+                            .onSuccess { Toast.makeText(context, "WENOVA settings restored", Toast.LENGTH_LONG).show() }
+                            .onFailure { Toast.makeText(context, it.message ?: "Backup could not be restored", Toast.LENGTH_LONG).show() }
+                    }
+                }) { Text("Restore settings") }
+            },
+            dismissButton = { TextButton(onClick = { pendingBackupRestore = null }) { Text("Cancel") } }
         )
     }
     if (showMinimalSettings) {
@@ -627,10 +954,100 @@ private fun FirstRunSetupDialog(
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LauncherProfilesDialog(
+    profiles: List<LauncherProfile>,
+    activeProfileId: String?,
+    onSave: (String) -> Unit,
+    onApply: (String) -> Unit,
+    onRename: (String, String) -> Unit,
+    onDelete: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var newName by rememberSaveable { mutableStateOf("") }
+    var renameId by rememberSaveable { mutableStateOf<String?>(null) }
+    var renameName by rememberSaveable { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Launcher profiles") },
+        text = {
+            Column(
+                modifier = Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text("Save this setup or switch between saved layouts. Profiles include mode, appearance, app ordering, favourites presentation and Smart dashboard layout. Your installed apps and actual favourite membership are not changed.")
+                OutlinedTextField(
+                    value = newName,
+                    onValueChange = { newName = it.take(32) },
+                    label = { Text("New profile name") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedButton(
+                    onClick = { onSave(newName); newName = "" },
+                    enabled = newName.isNotBlank() && profiles.size < 12,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(if (profiles.size >= 12) "PROFILE LIMIT REACHED" else "SAVE CURRENT SETUP") }
+                if (profiles.isEmpty()) {
+                    Text("No saved profiles yet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                profiles.forEach { profile ->
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(profile.name, fontWeight = FontWeight.SemiBold)
+                                    Text("${profile.mode.name.lowercase().replaceFirstChar { it.uppercase() }} · ${profile.themeMode.name.lowercase()}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                if (activeProfileId == profile.id) {
+                                    Text("LAST APPLIED", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                            if (renameId == profile.id) {
+                                OutlinedTextField(
+                                    value = renameName,
+                                    onValueChange = { renameName = it.take(32) },
+                                    label = { Text("Rename profile") },
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
+                                    TextButton(onClick = { renameId = null }) { Text("Cancel") }
+                                    TextButton(onClick = { onRename(profile.id, renameName); renameId = null }) { Text("Save name") }
+                                }
+                            } else {
+                                FlowRow(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    TextButton(onClick = { onApply(profile.id) }) { Text("APPLY") }
+                                    TextButton(onClick = { renameId = profile.id; renameName = profile.name }) { Text("RENAME") }
+                                    TextButton(onClick = { onDelete(profile.id) }) { Text("DELETE") }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } }
+    )
+}
+
 @Composable
 private fun ThemeSettingsDialog(
     selected: ThemeMode,
     onSelect: (ThemeMode) -> Unit,
+    onExportBackup: () -> Unit,
+    onImportBackup: () -> Unit,
     onDismiss: () -> Unit
 ) {
     AlertDialog(
@@ -664,6 +1081,18 @@ private fun ThemeSettingsDialog(
                             )
                         }
                     }
+                }
+                HorizontalDivider()
+                Text("BACKUP & RESTORE", style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary)
+                Text("Move your WENOVA setup to another phone. Backup files stay wherever you save them.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(onClick = onExportBackup, modifier = Modifier.fillMaxWidth()) {
+                    Text("EXPORT SETTINGS")
+                }
+                OutlinedButton(onClick = onImportBackup, modifier = Modifier.fillMaxWidth()) {
+                    Text("RESTORE FROM BACKUP")
                 }
             }
         },
@@ -869,31 +1298,51 @@ private fun T9Keypad(
     onBackspace: () -> Unit,
     onClear: () -> Unit
 ) {
+    val hapticFeedback = LocalHapticFeedback.current
+    val compactHeight = LocalConfiguration.current.screenHeightDp < 760
+    val keyHeight = if (compactHeight) 64.dp else 72.dp
+    val rowSpacing = if (compactHeight) 6.dp else 8.dp
     val keys = listOf(
         listOf("1" to "", "2" to "ABC", "3" to "DEF"),
         listOf("4" to "GHI", "5" to "JKL", "6" to "MNO"),
         listOf("7" to "PQRS", "8" to "TUV", "9" to "WXYZ"),
         listOf("*" to "CLEAR", "0" to "+", "⌫" to "DELETE")
     )
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(rowSpacing)) {
         keys.forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(rowSpacing)) {
                 row.forEach { (digit, letters) ->
-                    FilledTonalButton(
-                        onClick = {
+                    Surface(
+                        modifier = Modifier.weight(1f).height(keyHeight)
+                            .semantics(mergeDescendants = true) {
+                                contentDescription = when (digit) {
+                                    "*" -> "Clear T9 search"
+                                    "⌫" -> "Delete last T9 digit"
+                                    else -> if (letters.isBlank()) digit else "$digit, $letters"
+                                }
+                                role = Role.Button
+                            }.clickable {
+                            hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             when (digit) {
                                 "*" -> onClear()
                                 "⌫" -> onBackspace()
                                 else -> onDigit(digit)
                             }
                         },
-                        modifier = Modifier.weight(1f).heightIn(min = 54.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(2.dp)
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (digit == "*" || digit == "⌫") Color(0xFF3A563B) else Color(0xFF1D3025),
+                        contentColor = Color(0xFFE2F2C5),
+                        shadowElevation = 2.dp
                     ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(digit, style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace), fontWeight = FontWeight.Bold)
-                            if (letters.isNotEmpty()) Text(letters, style = MaterialTheme.typography.labelSmall)
+                        Column(Modifier.fillMaxWidth().padding(vertical = 7.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center) {
+                            Text(digit, style = MaterialTheme.typography.titleLarge.copy(
+                                fontFamily = FontFamily.Monospace), fontWeight = FontWeight.Bold)
+                            if (letters.isNotEmpty()) Text(letters,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontFamily = FontFamily.Monospace, letterSpacing = 1.sp),
+                                color = Color(0xFF9AB58A))
                         }
                     }
                 }
@@ -1042,50 +1491,88 @@ private fun SmartDashboard(
     val timeText = remember(now) { now.format(java.time.format.DateTimeFormatter.ofPattern("h:mm")) }
     val dateText = remember(now) { now.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM")) }
 
-    Column(modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+    Column(modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).animateContentSize(),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("YOUR SPACE", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                Text("Make it yours", style = MaterialTheme.typography.titleMedium)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(
+                    when (now.hour) { in 5..11 -> "GOOD MORNING"; in 12..16 -> "GOOD AFTERNOON"; in 17..21 -> "GOOD EVENING"; else -> "WINDING DOWN" },
+                    style = MaterialTheme.typography.labelMedium, letterSpacing = 1.6.sp,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text("Your day, at a glance.", style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold)
+                Text(dateText, style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            TextButton(onClick = { showSettings = true }) { Text("CUSTOMIZE") }
+            FilledTonalButton(onClick = { showSettings = true }, shape = RoundedCornerShape(50)) {
+                Text("EDIT")
+            }
         }
-        if (cards.isEmpty()) Card(Modifier.fillMaxWidth()) {
-            Text("Your dashboard is clear. Customize it to add cards.", Modifier.padding(18.dp))
+        if (cards.isEmpty()) Card(Modifier.fillMaxWidth().animateContentSize()) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("A clear start.", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("Add only the information that makes your day easier.",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                TextButton(onClick = { showSettings = true }) { Text("ADD DASHBOARD CARDS") }
+            }
         }
         cards.forEach { card ->
             when (card) {
-                "day" -> Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp),
+                "day" -> Card(Modifier.fillMaxWidth().animateContentSize(), shape = RoundedCornerShape(28.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                    Column(Modifier.padding(24.dp)) {
-                        Text("YOUR DAY", style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f))
-                        Text(timeText, style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Light,
+                    Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("THE TIME IS YOURS", modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.labelMedium, letterSpacing = 1.4.sp,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.72f))
+                            Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.10f)) {
+                                Text("TODAY", Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer)
+                            }
+                        }
+                        Text(timeText, style = MaterialTheme.typography.displayLarge,
+                            fontWeight = FontWeight.Light, letterSpacing = (-2).sp,
                             color = MaterialTheme.colorScheme.onPrimaryContainer)
-                        Text(dateText, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                        Spacer(Modifier.height(8.dp))
-                        Text("Make today count.", style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f))
+                        Text(dateText, style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text("Make room for what matters.", style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.76f))
                     }
                 }
-                "battery" -> Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
+                "battery" -> Card(Modifier.fillMaxWidth().animateContentSize(), shape = RoundedCornerShape(22.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("BATTERY", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                            Text(batteryPercent?.let { "$it%" } ?: "Unavailable",
-                                style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-                            Text(when { batteryPercent == null -> "Battery status unavailable"; charging -> "Charging"; else -> "On battery" },
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("DEVICE POWER", style = MaterialTheme.typography.labelMedium,
+                                letterSpacing = 1.2.sp, color = MaterialTheme.colorScheme.primary)
+                            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(batteryPercent?.let { "$it%" } ?: "—",
+                                    style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.SemiBold)
+                                Text(if (charging) "Charging" else if (batteryPercent == null) "Status unavailable" else "Remaining",
+                                    Modifier.padding(bottom = 5.dp), style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            if (batteryPercent != null) {
+                                Box(Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(50))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant)) {
+                                    Box(Modifier.fillMaxWidth(batteryPercent!!.coerceIn(0, 100) / 100f)
+                                        .fillMaxHeight().clip(RoundedCornerShape(50))
+                                        .background(MaterialTheme.colorScheme.primary))
+                                }
+                            }
                         }
+                        Spacer(Modifier.width(16.dp))
                         Text(if (charging) "⚡" else "▰", style = MaterialTheme.typography.headlineLarge,
                             color = MaterialTheme.colorScheme.primary)
                     }
                 }
                 "weather" -> WeatherDashboardCard(city = weatherCity, weather = weatherSnapshot, loading = weatherLoading, error = weatherError, onRefresh = { weatherRefresh++ }, onCityChanged = onWeatherCityChanged)
-                "calendar" -> Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
+                "calendar" -> Card(Modifier.fillMaxWidth().animateContentSize(), shape = RoundedCornerShape(22.dp),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("UPCOMING", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
@@ -1141,7 +1628,7 @@ private fun SmartDashboard(
                     },
                     onDelete = { reminder -> ReminderNotifications.cancel(context, reminder.id); onRemindersChanged(reminders.filterNot { it.id == reminder.id }) }
                 )
-                "favorites" -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                "favorites" -> Column(Modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("QUICK LAUNCH", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     if (favoriteApps.isEmpty()) Card(Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
@@ -1268,15 +1755,19 @@ private fun ReminderDashboardCard(
             if (active.isEmpty()) Text("Nothing pending. Add a reminder to keep something on your radar.",
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f))
             active.take(5).forEach { reminder ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = false, onCheckedChange = { onComplete(reminder) })
-                    Column(Modifier.weight(1f)) {
-                        Text(reminder.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                        Text(java.time.Instant.ofEpochMilli(reminder.dueAtMillis).atZone(java.time.ZoneId.systemDefault()).format(formatter),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = false, onCheckedChange = { onComplete(reminder) })
+                        Column(Modifier.weight(1f)) {
+                            Text(reminder.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Text(java.time.Instant.ofEpochMilli(reminder.dueAtMillis).atZone(java.time.ZoneId.systemDefault()).format(formatter),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
+                        }
                     }
-                    TextButton(onClick = { onEdit(reminder) }) { Text("Edit") }
-                    TextButton(onClick = { onDelete(reminder) }) { Text("Delete") }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton(onClick = { onEdit(reminder) }) { Text("Edit") }
+                        TextButton(onClick = { onDelete(reminder) }) { Text("Delete") }
+                    }
                 }
             }
             val completed = reminders.count(LocalReminder::completed)
@@ -1418,13 +1909,13 @@ private fun FocusSessionCard(
 @Composable
 private fun AlphabetRail(letters: List<Char>, onLetterClick: (Char) -> Unit) {
     Column(
-        modifier = Modifier.widthIn(min = 36.dp).fillMaxHeight().verticalScroll(rememberScrollState()),
+        modifier = Modifier.width(32.dp).heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         letters.forEach { letter ->
             Box(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 36.dp)
+                modifier = Modifier.fillMaxWidth().heightIn(min = 32.dp)
                     .clickable(onClickLabel = "Jump to ${letter} apps") { onLetterClick(letter) }
                     .semantics { contentDescription = "Jump to ${letter} apps" },
                 contentAlignment = Alignment.Center
@@ -1462,6 +1953,11 @@ private fun AppRow(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth()
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = "Open ${app.label}"
+                        stateDescription = if (isFavorite) "Favourite" else "Not a favourite"
+                        role = Role.Button
+                    }
                     .combinedClickable(onClick = onClick, onLongClick = { menuExpanded = true })
                     .padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -1496,7 +1992,8 @@ private fun AppGridItem(
     onShortcut: (ShortcutInfo) -> Unit,
     iconSize: androidx.compose.ui.unit.Dp = 52.dp,
     showLabel: Boolean = true,
-    compact: Boolean = false
+    compact: Boolean = false,
+    flowStyle: Boolean = false
 ) {
     val context = LocalContext.current
     val icon = remember(app.packageName) {
@@ -1505,16 +2002,40 @@ private fun AppGridItem(
     var menuExpanded by remember { mutableStateOf(false) }
     Box {
         Column(
-            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+            modifier = Modifier.fillMaxWidth()
+                .semantics(mergeDescendants = true) {
+                    contentDescription = "Open ${app.label}"
+                    stateDescription = if (isFavorite) "Favourite" else "Not a favourite"
+                    role = Role.Button
+                }
+                .clip(RoundedCornerShape(22.dp))
+                .background(
+                    if (flowStyle) MaterialTheme.colorScheme.surface
+                    else Color.Transparent
+                )
                 .combinedClickable(onClick = onClick, onLongClick = { menuExpanded = true })
-                .padding(horizontal = if (compact) 2.dp else 4.dp, vertical = if (compact) 6.dp else 10.dp),
+                .padding(
+                    horizontal = if (compact) 2.dp else if (flowStyle) 8.dp else 4.dp,
+                    vertical = if (compact) 6.dp else if (flowStyle) 12.dp else 10.dp
+                )
+                .animateContentSize(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Box(contentAlignment = Alignment.TopEnd) {
+            Box(
+                modifier = Modifier
+                    .size(if (compact) iconSize + 10.dp else iconSize + 18.dp)
+                    .clip(RoundedCornerShape(if (compact) 18.dp else 22.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f)),
+                contentAlignment = Alignment.Center
+            ) {
                 AppIcon(icon, app.label, Modifier.size(iconSize))
                 if (isFavorite) {
-                    Icon(Icons.Filled.Star, contentDescription = "Favourite",
-                        modifier = Modifier.size(15.dp), tint = MaterialTheme.colorScheme.primary)
+                    Icon(
+                        Icons.Filled.Star,
+                        contentDescription = "Favourite",
+                        modifier = Modifier.align(Alignment.TopEnd).padding(5.dp).size(14.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
             if (showLabel) Text(
@@ -1613,6 +2134,46 @@ private fun FavoriteIcon(isFavorite: Boolean, label: String) {
         tint = if (isFavorite) MaterialTheme.colorScheme.primary
         else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
     )
+}
+
+@Composable
+private fun MinimalFavoriteTile(
+    app: InstalledApp,
+    iconSize: androidx.compose.ui.unit.Dp,
+    showLabel: Boolean,
+    compact: Boolean,
+    onClick: () -> Unit
+) {
+    val context = LocalContext.current
+    val icon = remember(app.packageName) {
+        runCatching { context.packageManager.getApplicationIcon(app.packageName).toBitmap(96, 96).asImageBitmap() }.getOrNull()
+    }
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) {
+                contentDescription = "Open ${app.label}"
+                role = Role.Button
+            }
+            .clickable(onClick = onClick)
+            .animateContentSize(),
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.62f),
+        shadowElevation = 1.dp
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = if (compact) 12.dp else 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            AppIcon(icon, app.label, Modifier.size(iconSize.coerceAtMost(60.dp)))
+            if (showLabel) {
+                Text(app.label, style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurface, maxLines = 2,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
+        }
+    }
 }
 
 @Composable
