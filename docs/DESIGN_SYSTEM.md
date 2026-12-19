@@ -38,13 +38,13 @@ The SVG files in this folder are original project concept illustrations. They ar
 
 The first Flow polish pass establishes a clearer WENOVA identity without changing launcher behavior:
 
-- A compact wordmark and mode-specific uppercase descriptor replace the generic title/subtitle treatment.
-- Appearance settings sit in a contained circular control; mode switching uses a filled tonal pill.
+- The earlier Flow polish pass introduced a compact wordmark, mode descriptor and contained appearance/mode controls.
+- The later shared-header simplification supersedes those persistent controls: the current home surface keeps one Settings entry, with mode selection and appearance inside Settings.
 - Search uses a softly tinted, rounded surface with a visible clear action, a large touch target, TalkBack naming and a keyboard Search action that dismisses the IME.
 - Flow app icons sit in restrained tonal tiles inside softly surfaced, rounded app cells, separating icon artwork from the wallpaper and giving the grid a clearer editorial rhythm. Minimal keeps its quieter favourites-first treatment, with slightly clearer tile contrast, restrained elevation and accessible launch semantics.
 - Dark and light brand palettes use neutral surfaces with a restrained lime accent. Follow device continues to use Material You on supported Android versions.
 
-The home surface now prioritizes the task of each mode rather than explaining the mode back to the user. The shared header contains the WENOVA wordmark and one Settings entry. Mode selection, appearance, profiles, widgets, media controls and backup are available inside Settings instead of occupying permanent home-screen controls. Minimal keeps a spacious favourites grid and app-library action; Flow prioritizes search and the app catalogue; Retro pairs its LCD readout and keypad with live T9 matches and a prominent OPEN action; Smart retains its configurable daily-information cards. Concept illustrations remain concepts, not screenshots.
+The home surface now prioritizes the task of each mode rather than explaining the mode back to the user. The shared header contains the WENOVA wordmark and one Settings entry. Mode selection, appearance, profiles, widgets, media controls and backup are available inside Settings instead of occupying permanent home-screen controls. Minimal uses a quiet text-first favourites list and a separate All apps destination; Flow prioritizes search and the app catalogue; Retro pairs its LCD readout and keypad with live T9 matches and a prominent OPEN action; Smart retains its configurable daily-information cards. Concept illustrations remain concepts, not screenshots.
 
 ## Motion principles
 
@@ -89,10 +89,10 @@ Initial improvements now include scrollable long-form settings dialogs, a larger
 ## Component inventory
 
 Currently present in the initial UI:
-- Compact WENOVA wordmark, mode descriptor, mode identity strip and contained appearance/mode controls.
+- Compact WENOVA wordmark and a single Settings entry in the shared home header.
 - Soft-surface app search with an explicit clear action.
 - Tonal Flow app-icon tiles and refined neutral brand surfaces.
-- Minimal favourites tiles, pinned-count context, an empty-state invitation and a full-width app-library action.
+- Minimal locale-aware clock/date, text-first ordered favourites, search and separate All apps destination.
 - Retro feature-phone shell with a scrollable upper display, one horizontal row of equal-height Up / Down / Left / Right / OK navigation buttons, a 12-key numeric keypad, fixed MENU / OK / BACK soft keys, contextual display hints and explicit T9 result selection.
 - Smart dashboard greeting, date context, time hero, battery level bar, gently elevated primary information cards and animated content resizing.
 - App icon and label.
