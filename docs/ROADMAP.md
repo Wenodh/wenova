@@ -45,6 +45,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Retro keypad mode (initial keypad and app results).
 - [x] T9 search (offline label-prefix matching; refinement and device validation remain).
 - [x] Smart dashboard shell (time/date, battery and favourite shortcuts).
+- [x] Smart card visibility, ordering and reset controls with DataStore persistence.
 - [x] Mode switching without losing shared favourites.
 
 **Exit criteria:** each mode is recognizable and functional, with shared favourites and preferences.

@@ -22,7 +22,7 @@ This document defines the intended design language. It is not a claim that every
 | Minimal | Favourites-focused home surface | Quiet, high contrast, low density | Initial functional surface exists |
 | Flow | Searchable app grid or vertical list | Fast, typographic, touch-friendly | Initial functional surface exists |
 | Retro | Keypad grid and compact readouts | LCD-inspired, deliberate, tactile | Initial keypad/T9 implementation exists |
-| Smart | Modular information cards | Organized, glanceable, configurable | Initial time/date, battery and favourite shortcuts exist |
+| Smart | Modular information cards | Organized, glanceable, configurable | Initial cards with visibility, ordering and reset controls |
 
 ## Concept visuals
 
@@ -87,7 +87,7 @@ Currently present in the initial UI:
 Planned:
 - Clock/date block (initial Smart dashboard).
 - Retro keypad key and T9 result display.
-- Dashboard cards for time/date, battery and favourite shortcuts.
+- Dashboard cards for time/date, battery and favourite shortcuts, with an accessible customization dialog.
 - Mode/profile selector.
 - Theme and typography controls.
 - Android widget container.
