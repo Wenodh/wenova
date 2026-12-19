@@ -154,7 +154,7 @@ A feature is complete only when:
 
 ## Retro Feature Phone Mode
 
-The detailed product specification and phased implementation plan live in [RETRO_FEATURE_PHONE_MODE.md](RETRO_FEATURE_PHONE_MODE.md). It defines the persistent upper display/lower keypad layout, fixed MENU / OK / BACK soft keys, predictive T9 digit-signature matching, contextual hints, first-use guidance, WENOVA-launched Recent Apps, number shortcuts, visual tokens, accessibility, responsive behaviour and release acceptance criteria. Treat it as the source of truth for the Retro redesign. The persistent display/control-deck shell and initial screen navigation are now **In progress** in the feature-phone implementation PR. T9 selection and later phases remain **Planned** until their runtime behavior and tests are merged. Device validation is tracked separately and is not claimed without physical-device evidence.
+The detailed product specification and phased implementation plan live in [RETRO_FEATURE_PHONE_MODE.md](RETRO_FEATURE_PHONE_MODE.md). It defines the persistent upper display/lower keypad layout, fixed MENU / OK / BACK soft keys, predictive T9 digit-signature matching, contextual hints, first-use guidance, WENOVA-launched Recent Apps, number shortcuts, visual tokens, accessibility, responsive behaviour and release acceptance criteria. Treat it as the source of truth for the Retro redesign. The persistent display/control-deck shell, initial menu navigation and horizontal navigation-control row are merged. T9 selection, keypad interaction and screen behavior are present in the current implementation; remaining work is validation and refinement, not an unstarted feature foundation. Physical-device and accessibility validation remain separate release gates. Device validation is tracked separately and is not claimed without physical-device evidence.
 
 
 ### Retro feature-phone implementation status
@@ -214,3 +214,32 @@ The first runtime PR combines the shell and initial menu/navigation surfaces so 
 - [ ] Complete TalkBack and four-mode regression checks.
 
 **Exit criteria:** the Minimal clock remains readable without horizontal clipping across supported window sizes and system text settings.
+
+
+## Project-wide quality completion pass
+
+This section separates work that can be implemented and tested in the repository from work that requires a real Android device, a release account or a product/legal decision.
+
+### Implemented in the quality-hardening pass
+- [x] Restore future, incomplete local reminder alarms after device reboot.
+- [x] Recalculate reminder alarms after system time or timezone changes.
+- [x] Avoid attempting notification delivery when Android 13+ notification permission is absent or notifications are disabled at system level.
+- [x] Add unit coverage for future, completed, due-now and overdue reminder scheduling decisions.
+- [x] Keep reminder scheduling inexact and battery-conscious; no exact-alarm permission or persistent background service is introduced.
+
+### Still requires physical-device validation
+- [ ] TalkBack traversal and action announcements across Minimal, Flow, Retro and Smart.
+- [ ] Font scales 1.0×, 1.3×, 1.5× and 2.0× at 320/360/393/600/840+ dp widths.
+- [ ] Portrait, landscape, split-screen, foldable posture changes and safe-inset behavior.
+- [ ] Nothing Phone (2) validation for Home role, package changes, app shortcuts, keypad/external keyboard, widgets, media sessions, notifications and reboot recovery.
+- [ ] Performance, cold-start, frame-time, memory and battery measurements on representative hardware.
+- [ ] Verify a clean main-branch CI run and retain the resulting debug APK as a test artifact.
+
+### Release decisions / external setup
+- [ ] Choose and add a project license after confirming source and asset reuse policy.
+- [ ] Decide whether to publish; if yes, complete privacy disclosure and Google Play policy review, including package visibility and notification/calendar access.
+- [ ] Configure release signing and a distribution channel. Do not commit signing keys or passwords.
+- [ ] Conduct a small external-user test before adding optional onboarding complexity or usage-insights permissions.
+
+### Exit rule
+Do not mark a device, policy or release item complete from source inspection alone. Attach the tested device/Android version, font scale, window size, result and any known limitation to the relevant release checklist.
