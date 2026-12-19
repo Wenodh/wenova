@@ -364,7 +364,7 @@ fun RetroFeaturePhoneScreen(
                         pageItems.forEachIndexed { index, label ->
                             RetroListRow(label, selectedIndex == index, "›",
                                 onClick = { selectedIndex = index; activate() }, accent = accent,
-                                primaryText = primaryText, mutedText = mutedText, focusedColor = focusedColor)
+                                primaryText = primaryText, mutedText = mutedText, focusedColor = focusedColor, onFeedback = ::performKeyFeedback)
                         }
                     }
                     RetroPage.ALL_APPS, RetroPage.FAVOURITES, RetroPage.RECENTS, RetroPage.SEARCH -> {
@@ -440,13 +440,13 @@ fun RetroFeaturePhoneScreen(
                 RetroDirectionKey("↑", "Move up", keyColor, focusedColor, primaryText,
                     modifier = Modifier.weight(1f), onFeedback = ::performKeyFeedback) { moveSelection(-1) }
                 RetroDirectionKey("←", "Move left", keyColor, focusedColor, primaryText,
-                    modifier = Modifier.weight(1f)) { moveSelection(-1) }
+                    modifier = Modifier.weight(1f), onFeedback = ::performKeyFeedback) { moveSelection(-1) }
                 RetroDirectionKey("OK", "Select", keyColor, focusedColor, accent,
                     modifier = Modifier.weight(1f), onClick = ::activate, emphasized = true, onFeedback = ::performKeyFeedback)
                 RetroDirectionKey("→", "Move right", keyColor, focusedColor, primaryText,
                     modifier = Modifier.weight(1f), onFeedback = ::performKeyFeedback) { moveSelection(1) }
                 RetroDirectionKey("↓", "Move down", keyColor, focusedColor, primaryText,
-                    modifier = Modifier.weight(1f)) { moveSelection(1) }
+                    modifier = Modifier.weight(1f), onFeedback = ::performKeyFeedback) { moveSelection(1) }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 RetroDeckAction("CALL", keyColor, accent, Modifier.weight(1f), onFeedback = ::performKeyFeedback) {
