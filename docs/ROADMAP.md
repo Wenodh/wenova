@@ -166,3 +166,21 @@ The detailed product specification and phased implementation plan live in [RETRO
 - [ ] Phase 5 — accessibility, visual polish and Nothing Phone (2) validation.
 
 The first runtime PR combines the shell and initial menu/navigation surfaces so the new Retro mode can be exercised end-to-end. Mark phases complete only after CI and review; mark device validation separately.
+
+
+## Milestone 3C — LightOS-inspired Minimal home (P1)
+
+**Runtime implementation branch:** `feat/lightos-minimal-first-implementation`
+
+- [x] Replace Minimal's tile-first home with a locale-aware clock/date and ordered text-first favourites.
+- [x] Simplify Minimal search into an unobtrusive text entry row.
+- [x] Make the Minimal app library list-first and remove app icons/card decoration from its default list rows.
+- [x] Keep Grid view optional without changing Flow's default grid behavior.
+- [x] Keep Settings accessible without a persistent wordmark/header on Minimal.
+- [x] Reuse existing app discovery, search ranking, favourites, package refresh, contextual actions and DataStore.
+- [ ] Run Android CI and resolve any compile/test failures.
+- [ ] Verify compact/standard/large layouts, landscape, split-screen and 1.0×–2.0× font scales.
+- [ ] Validate keyboard focus, search selection, gestures, Back behavior and return-from-app behavior on a physical device.
+- [ ] Complete Flow, Retro and Smart regression checks.
+
+**Exit criteria:** Minimal feels like a quiet, native-feeling text-first launcher without losing access to installed apps or existing management features. Do not claim physical-device validation until it has actually been performed.
