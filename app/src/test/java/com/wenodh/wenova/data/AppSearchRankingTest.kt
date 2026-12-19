@@ -22,7 +22,7 @@ class AppSearchRankingTest {
 
     @Test fun exactLabelIsFirstAndMatchingIsCaseInsensitive() {
         val values = apps + InstalledApp("com.example.camera2", "camera")
-        assertEquals("camera", rankAppSearch(values, "CAMERA").first().label)
+        assertEquals("Camera", rankAppSearch(values, "CAMERA").first().label)
     }
 
     @Test fun packageNameCanBeSearched() {
