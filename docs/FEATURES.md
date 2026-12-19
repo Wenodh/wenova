@@ -21,10 +21,10 @@ This document describes intended behavior and marks what is implemented today. A
 | Search apps | P1 | Implemented (initial) | Local, case-insensitive app-label and package-name matching; exact labels, label prefixes, word prefixes, package prefixes and substring matches are ranked by relevance with deterministic ties |
 | App drawer | P1 | Implemented (initial) | Adaptive grid and vertical list |
 | Alphabet index | P1 | Implemented (initial) | Tap A–Z initial to jump to first matching app |
-| App details/actions | P1 | Implemented (initial) | Flow/Minimal long-press menu: app-published Android shortcuts, favourite toggle, App info and uninstall. Retro long-press contextual dialog: open, favourite toggle and assign keypad digit 1–9 |
+| App details/actions | P1 | Implemented (initial) | Minimal long-press menu: app-published Android shortcuts, favourite toggle, App info and uninstall. Retro long-press contextual dialog: open, favourite toggle and assign keypad digit 1–9 |
 | Package-change refresh | P0 | Implemented (initial) | Package add/remove/replace/change receiver while Home screen is active |
 
-## 2. Four presentation modes
+## 2. Three presentation modes
 
 ### Minimal — initial implementation
 
@@ -34,16 +34,8 @@ This document describes intended behavior and marks what is implemented today. A
 - Customize icon size, compact spacing and app-label visibility; settings persist locally.
 - Swipe up opens All apps; swipe down focuses search. Both gestures can be disabled independently.
 - Gestures are active only on the collapsed Minimal home surface so app-list scrolling remains unaffected.
-- Shares favourites, search and app catalogue with Flow.
+- Uses the shared installed-app catalogue, search and favourite state.
 - Minimal displays a locale-aware clock/date and ordered text-first favourites. Native widgets are hosted through the shared Widgets settings panel; focus sessions are provided by the Smart dashboard rather than the Minimal home.
-
-### Flow — initial implementation
-
-- Shows a browsable app collection.
-- Supports adaptive grid and vertical list layouts.
-- Provides app search and A–Z navigation.
-- Offers A–Z, Z–A and a locally persisted custom app order; the custom order manager provides accessible Move up/Move down controls.
-- Configurable density and additional gestures are planned.
 
 ### Retro — feature-phone shell (first implementation phase)
 
@@ -75,7 +67,7 @@ This document describes intended behavior and marks what is implemented today. A
 ## First-run setup
 
 - Shown once when WENOVA is first opened, including after an upgrade for existing installations.
-- Explains the four modes and lets the user choose Flow, Minimal, Retro or Smart as the starting experience; Flow remains the default recommendation.
+- Explains the three modes and lets the user choose Minimal, Retro or Smart as the starting experience; Minimal is the default.
 - **Start using WENOVA** saves the selected mode and completes setup.
 - **Set as default launcher** opens Android's Home app settings; WENOVA does not attempt to silently change the system default.
 - **Not now** skips setup. The user can still set WENOVA as default later through Android Home settings.
@@ -123,7 +115,7 @@ Planned:
 ## 5. Profiles and mode switching
 
 Current:
-- Minimal, Flow, Retro and Smart can be switched.
+- Minimal, Retro and Smart can be switched.
 - Favourites remain shared across all modes.
 - Mode selection persists locally.
 
@@ -149,7 +141,7 @@ The MVP is ready for external testing only when:
 - Grid/list selection persists after restart.
 - Search returns correct app results.
 - Package changes refresh the app catalogue reliably.
-- All four modes have initial usable implementations: Minimal is text-first and favourites-focused, Flow is app-discovery-focused, Retro provides keypad/T9 navigation, and Smart provides a configurable dashboard.
+- All three modes have initial usable implementations: Minimal is text-first with a complete app library, Retro provides keypad/T9 navigation, and Smart provides a configurable dashboard.
 - Core flows work without mandatory network access or an account.
 - Core flows pass TalkBack and large-font checks.
 - Process recreation, OEM behavior and Home navigation are validated on physical devices.
@@ -157,7 +149,7 @@ The MVP is ready for external testing only when:
 
 ### Native app shortcuts
 
-- Long-press an app in the Flow list/grid or Minimal's All apps surface to see up to four shortcuts published by that app, when Android makes them available to WENOVA.
+- Long-press an app in Minimal's All apps surface to see up to four shortcuts published by that app, when Android makes them available to WENOVA.
 - Selecting a shortcut launches the app's own destination directly; the existing favourite, App info and uninstall actions remain below the shortcut section.
 - Shortcut discovery uses Android's `LauncherApps` API on-device. It adds no permission, account, network request or persistent data.
 - Apps without shortcuts continue to show the existing actions. Android may restrict shortcut discovery until WENOVA is selected as the default Home app; unavailable shortcuts fail gracefully.
@@ -197,6 +189,6 @@ The MVP is ready for external testing only when:
 - Reminder actions move below reminder content when needed, avoiding cramped single-row controls.
 - Full TalkBack traversal, switch access, contrast and font-scale validation remains a release requirement.
 
-## Four-mode status and scope boundary
+## Three-mode status and scope boundary
 
-Minimal, Flow, Retro and Smart all have initial runtime implementations. The LightOS-inspired text-first experience is the current design direction for Minimal, not a fifth mode. The four modes share installed-app discovery and favourite state; they differ in presentation and primary interaction. Use [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for the consolidated list of merged behavior and [ROADMAP.md](ROADMAP.md) for validation and release work.
+Minimal, Retro and Smart have initial runtime implementations. The LightOS-inspired text-first experience is the design direction for Minimal. The three modes share installed-app discovery and favourite state; they differ in presentation and primary interaction. Use [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for the consolidated list of merged behavior and [ROADMAP.md](ROADMAP.md) for validation and release work.
