@@ -33,6 +33,7 @@ private val SwipeUpToAppsKey = booleanPreferencesKey("minimal_swipe_up_to_apps")
 private val SwipeDownToSearchKey = booleanPreferencesKey("minimal_swipe_down_to_search")
 private val ProfilesKey = stringPreferencesKey("launcher_profiles")
 private val ActiveProfileKey = stringPreferencesKey("active_launcher_profile")
+private val RetroNumberShortcutsKey = stringPreferencesKey("retro_number_shortcuts")
 val DEFAULT_DASHBOARD_CARDS = listOf("day", "battery", "favorites")
 val SUPPORTED_DASHBOARD_CARDS = DEFAULT_DASHBOARD_CARDS + listOf("calendar", "reminders", "focus", "weather")
 
