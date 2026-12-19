@@ -50,17 +50,17 @@ The current Android app includes:
 
 The app catalogue is refreshed on launcher screen entry and after supported package broadcasts. The broadcast receiver is scoped to the active Home screen; WENOVA does not run a permanent background service for this.
 
-## Not implemented yet
+## Remaining work
 
 - Additional Retro themes and richer per-mode motion treatments.
 - Duplicate and reorder saved launcher profiles.
-- Advanced onboarding and guided customization beyond the initial mode and default-launcher setup.
-- Icon packs and advanced per-mode customization.
+- Advanced onboarding and guided customization.
+- Android icon-pack support and advanced per-mode customization.
 - Usage insights (subject to Android permission and policy review).
 - Comprehensive TalkBack, large-font, OEM and physical-device validation.
-- Release signing and Play Store packaging.
+- Performance/battery profiling, licence, privacy/policy review, release signing and distribution decisions.
 
-See [the roadmap](docs/ROADMAP.md) for milestone status and [the feature specification](docs/FEATURES.md) for intended behavior.
+Retro now includes persistent long-press number shortcuts (1–9), contextual app actions and stale-assignment cleanup. See [the roadmap](docs/ROADMAP.md), [feature specification](docs/FEATURES.md) and [implementation status](docs/IMPLEMENTATION_STATUS.md) for the consolidated completion matrix.
 
 ## Build and install
 
