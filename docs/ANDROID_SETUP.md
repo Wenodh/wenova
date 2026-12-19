@@ -43,7 +43,7 @@ The exact settings screen can vary by Android version and device manufacturer.
 - Local search by app label and package name.
 - A–Z navigation rail for visible app initials.
 - Long-press actions for favourite toggle, Android App info and system uninstall request.
-- Preferences DataStore persistence for favourites, mode, System/Light/Dark appearance, grid/list choice, Minimal icon size/spacing/labels and swipe gesture toggles, plus Smart dashboard card visibility/order, local reminders, offline focus sessions, optional city-based weather and up to 12 named launcher profiles.
+- Preferences DataStore persistence for favourites, mode, System/Light/Dark appearance, grid/list choice, Minimal icon size/spacing/labels and swipe gesture toggles, Smart dashboard card visibility/order, local reminders, offline focus sessions, optional city-based weather, up to 12 named launcher profiles and Retro keypad assignments (digits 1–9).
 - Versioned JSON backup/restore for launcher preferences using Android's system document picker; restore confirms before replacing settings.
 - Material You wallpaper-derived colors on Android 12+ when Follow device is selected; forced Light and Dark brand palettes are also available from the global Appearance control.
 - Package-added, package-removed, package-replaced and package-changed refresh handling while the Home screen is active.
@@ -52,7 +52,7 @@ The exact settings screen can vary by Android version and device manufacturer.
 
 ## Build and CI
 
-The workflow at `.github/workflows/android-ci.yml` runs only on pushes to `main`. It does not run for pull-request commits. It:
+The workflow at `.github/workflows/android-ci.yml` runs on pull-request **closed** events targeting `main`, and the build job runs only when `github.event.pull_request.merged == true`. It does not run Android build/test jobs for opened, synchronized or unmerged pull requests. On merge it checks out the merge commit, runs unit tests, assembles the debug APK and uploads the artifact. This intentionally trades pre-merge CI feedback for merge-only runner usage.
 
 1. Checks out the source.
 2. Sets up JDK 17 and Gradle 8.9.
@@ -70,7 +70,7 @@ The generated debug APK is suitable for development testing, not production dist
 - Package broadcasts are observed only while the Home screen is composed. The catalogue is also loaded when the screen starts.
 - The app catalogue currently deduplicates launchable activities by package name, so apps with multiple launcher activities appear once.
 - The alphabet rail supports tap-to-jump, not draggable fast scrolling.
-- Retro/T9 has an initial keypad; Smart has configurable date/time, battery and favourite-app cards plus an optional read-only calendar card and local reminders. Card visibility/order and reminder state persist locally. Native Android widget hosting and initial media-session controls are implemented; icon packs and named profiles remain unimplemented. Media controls require explicit Android Notification access. Backup/restore is implemented in its first version. Weather is optional, manually configured and network-backed.
+- Retro includes T9 search, contextual app actions and persistent long-press shortcuts on digits 1–9; assignments are cleared when their apps are removed. Smart has configurable date/time, battery and favourite-app cards plus optional calendar, reminders, focus and weather. Native Android widget hosting, foreground-scoped media controls, named profiles and versioned backup/restore are implemented at an initial level. Icon packs remain unimplemented.
 - Core launcher features do not require network access. The optional Smart Calendar card requests READ_CALENDAR only after the user enables it; it reads on-device events and does not upload them.
 - The optional Weather card uses Open-Meteo after the user enables it and enters a city. The city name is sent to Open-Meteo for geocoding; WENOVA does not request or access device location. Weather requires internet and is unavailable offline.
 - Physical-device, accessibility and OEM-specific behavior still require validation.
@@ -90,6 +90,8 @@ The generated debug APK is suitable for development testing, not production dist
 - [ ] Switch between Minimal, Flow, Retro and Smart; confirm the mode survives restart.
 - [ ] Save profiles for different modes, apply each, rename/delete profiles, verify the 12-profile limit and confirm profiles survive backup/restore.
 - [ ] In Retro, verify T9 digit mapping, result filtering, clear and backspace.
+- [ ] In Retro, assign an app to digits 1–9, long-press each assigned digit, restart WENOVA, restore a backup and verify assignments persist.
+- [ ] Uninstall an app assigned to a Retro digit and verify its shortcut is cleared.
 - [ ] In Smart, verify local time/date updates, battery/charging changes and favourite app shortcuts.
 - [ ] In Smart, hide/show cards, reorder them, reset the layout and verify it survives force-stop/restart.
 - [ ] Enable the optional Calendar card, grant/deny READ_CALENDAR, verify upcoming events and verify the card handles revoked permission.

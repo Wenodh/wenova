@@ -33,12 +33,18 @@ private val SwipeUpToAppsKey = booleanPreferencesKey("minimal_swipe_up_to_apps")
 private val SwipeDownToSearchKey = booleanPreferencesKey("minimal_swipe_down_to_search")
 private val ProfilesKey = stringPreferencesKey("launcher_profiles")
 private val ActiveProfileKey = stringPreferencesKey("active_launcher_profile")
+private val RetroNumberShortcutsKey = stringPreferencesKey("retro_number_shortcuts")
 val DEFAULT_DASHBOARD_CARDS = listOf("day", "battery", "favorites")
 val SUPPORTED_DASHBOARD_CARDS = DEFAULT_DASHBOARD_CARDS + listOf("calendar", "reminders", "focus", "weather")
 
 enum class LauncherMode { MINIMAL, FLOW, RETRO, SMART }
 enum class AppSortMode { NAME_ASC, NAME_DESC, CUSTOM }
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
+
+private fun decodeRetroShortcuts(raw: String): Map<String, String> = runCatching {
+    val json = JSONObject(raw)
+    (1..9).mapNotNull { n -> json.optString(n.toString()).takeIf { it.isNotBlank() }?.let { n.toString() to it } }.toMap()
+}.getOrDefault(emptyMap())
 
 class LauncherPreferences(private val context: Context) {
     suspend fun createBackup(): String {
@@ -63,6 +69,7 @@ class LauncherPreferences(private val context: Context) {
             .put("swipeDownToSearch", prefs[SwipeDownToSearchKey] ?: true)
             .put("profiles", prefs[ProfilesKey].orEmpty())
             .put("activeProfile", prefs[ActiveProfileKey].orEmpty())
+            .put("retroNumberShortcuts", prefs[RetroNumberShortcutsKey].orEmpty())
         return JSONObject()
             .put("format", "wenova-backup")
             .put("schemaVersion", 1)
@@ -134,10 +141,12 @@ class LauncherPreferences(private val context: Context) {
             prefs[SwipeUpToAppsKey] = swipeUp
             prefs[SwipeDownToSearchKey] = swipeDown
             prefs[ProfilesKey] = values.optString("profiles", "")
+            prefs[RetroNumberShortcutsKey] = values.optString("retroNumberShortcuts", "")
             values.optString("activeProfile").takeIf { it.isNotBlank() }?.let { prefs[ActiveProfileKey] = it }
         }
     }
 
+    val retroNumberShortcuts: Flow<Map<String, String>> = context.launcherDataStore.data.map { decodeRetroShortcuts(it[RetroNumberShortcutsKey].orEmpty()) }
     val profiles: Flow<List<LauncherProfile>> = context.launcherDataStore.data.map {
         LauncherProfileCodec.decode(it[ProfilesKey].orEmpty())
     }
@@ -182,6 +191,18 @@ class LauncherPreferences(private val context: Context) {
     val onboardingCompleted: Flow<Boolean?> = context.launcherDataStore.data.map {
         it[OnboardingCompletedKey] ?: false
     }
+    suspend fun setRetroNumberShortcut(digit: String, packageName: String?) {
+        require(digit in "123456789")
+        context.launcherDataStore.edit { prefs ->
+            val current = JSONObject(prefs[RetroNumberShortcutsKey].orEmpty().ifBlank { "{}" })
+            if (packageName == null) current.remove(digit) else {
+                require(packageName.matches(Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+")))
+                current.put(digit, packageName)
+            }
+            prefs[RetroNumberShortcutsKey] = current.toString()
+        }
+    }
+
     suspend fun saveProfile(name: String): LauncherProfile {
         val cleanName = name.trim().take(32)
         require(cleanName.isNotBlank()) { "Enter a profile name." }

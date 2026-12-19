@@ -114,7 +114,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [ ] Usage insights feasibility and permission review.
 - [ ] Performance and battery profiling.
 - [x] Initial GitHub Actions debug APK build and unit-test workflow configuration.
-- [ ] Verify latest main-branch CI run and retain an installable debug artifact.
+- [ ] Verify the post-merge main-branch CI run and retain an installable debug artifact. Pre-merge CI is intentionally disabled by project decision.
 - [ ] Compatibility testing across Android versions and OEMs.
 - [ ] Complete TalkBack and large-font validation on physical devices; app tile state, keypad labels and narrow-window dialog/action layouts have received initial improvements, but the audit is not complete.
 - [ ] Privacy policy and Play Store policy review if publishing.
@@ -163,10 +163,10 @@ The detailed product specification and phased implementation plan live in [RETRO
 - [x] Phase 1 — persistent upper display, fixed keypad and MENU / OK / BACK control deck.
 - [x] Phase 2 — main menu, screen navigation and Back-stack behavior.
 - [x] Phase 3 — predictive T9 selection and explicit launch; physical keyboard behavior still requires device validation.
-- [ ] Phase 4 — contextual actions and configurable number shortcuts.
+- [x] Phase 4 — contextual app actions and configurable persistent number shortcuts (digits 1–9); stale assignments are cleared when apps disappear.
 - [ ] Phase 5 — accessibility, visual polish and Nothing Phone (2) validation.
 
-The Retro shell, menu/navigation surfaces, T9 search, explicit launch and horizontal navigation controls are implemented. Contextual-action/shortcut refinement and the full accessibility/device audit remain open. Implementation status does not imply OEM or physical-device validation.
+The Retro shell, menu/navigation surfaces, T9 search, explicit launch, horizontal navigation controls, contextual app actions and persistent number shortcuts are implemented. The full accessibility/device audit remains open. Implementation status does not imply OEM or physical-device validation.
 
 
 ## Milestone 3C — LightOS-inspired Minimal home (P1)

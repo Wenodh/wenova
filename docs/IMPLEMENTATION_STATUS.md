@@ -1,0 +1,77 @@
+# WENOVA implementation status
+
+Last reconciled: 2026-12-19
+
+This is the consolidated source of truth for what is implemented, what remains code work, and what requires an external device/account/product decision. A merged code change is not the same as physical-device validation.
+
+## Implemented in the repository
+
+### Launcher modes
+- [x] Minimal: LightOS-inspired text-first home, locale-aware clock/date, favourites, app library, search recovery and responsive clock sizing.
+- [x] Flow: searchable app catalogue, grid/list presentation, app sorting/order, favourites and Android-published app shortcuts.
+- [x] Retro: feature-phone shell, keypad, T9 search, explicit result selection, menu/navigation, one-row equal-size navigation controls, contextual app actions and persistent long-press shortcuts on digits 1–9.
+- [x] Smart: configurable dashboard cards, battery, calendar (opt-in), reminders, focus timer and optional manually configured weather.
+- [x] Shared: app discovery, package-change refresh, themes, onboarding, preferences, profiles, backup/restore, native widget hosting and foreground-scoped media controls.
+
+### Retro number shortcuts
+- [x] Long-press an app in Retro lists/home favourites to open contextual actions.
+- [x] Assign the app to a number from 1 through 9.
+- [x] Long-press the assigned keypad digit to launch the app.
+- [x] Persist assignments in Preferences DataStore.
+- [x] Include assignments in settings backup/restore.
+- [x] Automatically clear assignments when their app is no longer installed.
+- [x] Keep ordinary short-press digit input and T9 behavior unchanged.
+
+### Engineering and CI
+- [x] Android unit-test and debug-APK workflow is configured to run only after a pull request targeting main is merged.
+- [x] Reminder rescheduling and foreground-scoped media-session listener lifecycle safeguards are implemented.
+- [x] Feature, roadmap, architecture, setup and design documentation reconciled in the current implementation PR.
+
+## Remaining implementation work
+
+These are optional enhancements, not prerequisites for validating the existing core launcher:
+- [ ] Duplicate and reorder saved profiles.
+- [ ] Android icon-pack support, after selecting a compatible icon-pack convention and license approach.
+- [ ] Guided onboarding beyond initial mode/default-launcher setup.
+- [ ] Additional Retro themes and richer per-mode motion treatments.
+- [ ] Persistent recent-app history across process recreation (current Retro recent list is in-memory/saveable UI state).
+- [ ] Optional advanced search providers (contacts/settings/calendar) only after a privacy and permission review.
+- [ ] Usage insights only if there is a clear user benefit and a permission/policy justification.
+
+## Validation still required
+
+These tasks cannot honestly be marked complete from source changes or JVM unit tests alone:
+- [ ] Install and exercise the latest merged APK on Nothing Phone (2).
+- [ ] Verify all four modes at 320, 360, 393, 600 and 840+ dp window widths.
+- [ ] Verify portrait, landscape, split-screen and foldable/window resizing.
+- [ ] Verify font scales 1.0x, 1.3x, 1.5x and 2.0x without clipped controls.
+- [ ] Complete TalkBack traversal of home, app lists, Retro keypad, contextual dialogs, settings and Smart cards.
+- [ ] Verify Android gesture and three-button navigation.
+- [ ] Verify media-session grant/revoke and multiple media providers.
+- [ ] Verify widget provider binding, configuration, resizing, rotation and process lifecycle.
+- [ ] Verify reminders through reboot, time changes, timezone changes and notification permission denial.
+- [ ] Measure cold start, frame timing, memory and battery on physical devices.
+- [ ] Check OEM-specific behavior beyond Nothing OS.
+
+## Release decisions / external setup
+
+- [ ] Choose and add an open-source licence after reviewing code and asset provenance.
+- [ ] Decide whether Google Play distribution is intended; if yes, complete current Play policy and Data safety review.
+- [ ] Prepare privacy disclosures for package visibility, optional calendar access, notification access, weather requests and local data.
+- [ ] Configure production signing without committing private keys or passwords.
+- [ ] Choose distribution channel and produce a signed release candidate.
+- [ ] Run an external-user test and resolve launch-blocking feedback.
+
+## CI behavior
+
+.github/workflows/android-ci.yml listens for pull requests closed against main; the build job is gated by github.event.pull_request.merged == true. It checks out the merge commit, runs gradle testDebugUnitTest, assembles the debug APK and uploads it. Unmerged closures skip the build job. This means no pre-merge Android status check is available by design.
+
+## Definition of done for a release candidate
+
+- All P0/P1 launcher journeys work without crashes.
+- No known data-loss issue in preferences, profiles or backup/restore.
+- Unit tests and post-merge Android build pass.
+- Accessibility and responsive device matrix has recorded results.
+- Permission-denied and external-integration failure states are graceful.
+- Licence, privacy, signing and distribution decisions are resolved.
+- A debug/release artifact has been installed and smoke-tested on the target device.

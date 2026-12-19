@@ -16,13 +16,13 @@ WENOVA is currently a single-module Kotlin Android application using Jetpack Com
 | App shortcuts | `LauncherApps` queries dynamic, manifest and pinned shortcuts for the selected package; launches returned `ShortcutInfo` directly from the long-press menu |
 | Package changes | BroadcastReceiver registered for the Home screen lifecycle |
 | Preferences | `data/LauncherPreferences` using Preferences DataStore |
-| Persisted values | Favourite package names/order, app sort mode/custom app order, launcher mode, app drawer grid/list choice, Minimal appearance/gesture settings, system/light/dark theme preference, first-run setup completion, Smart dashboard card visibility/order (including opt-in calendar, local reminders, focus sessions and city-based weather) |
+| Persisted values | Favourite package names/order, app sort mode/custom app order, launcher mode, app drawer grid/list choice, Minimal appearance/gesture settings, system/light/dark theme preference, first-run setup completion, Retro number shortcuts (digits 1–9), Smart dashboard card visibility/order, profiles and optional integrations |
 | UI toolkit | Jetpack Compose and Material 3 |
 | Search ranking | Pure Kotlin relevance ranking over the in-memory app catalogue; no network or persistence |
 | Tests | JVM unit tests for app matching, search ranking, favourites ordering and ranked T9/app sorting |
-| CI | GitHub Actions on pushes to `main`; unit tests, debug APK assembly and artifact upload |
+| CI | GitHub Actions on merged pull requests targeting `main`; unit tests, debug APK assembly and artifact upload |
 
-The current app does not yet use separate Gradle modules, a ViewModel/repository layer, Room, profiles or a widget-hosting subsystem. Keep changes proportionate to the current MVP; introduce abstractions when they reduce real complexity.
+The current app does not yet use separate Gradle modules, a ViewModel/repository layer or Room. Profiles and native widget hosting are implemented in the existing single-module application. Keep changes proportionate to the current MVP; introduce abstractions when they reduce real complexity.
 
 ## Technology direction
 
@@ -105,7 +105,7 @@ Package changes are observed while the Home screen is active and trigger a catal
 | Favourite ordering | Preferences DataStore — implemented; accessible move controls in Minimal mode |
 | App sort mode and custom app ordering | Preferences DataStore — implemented for Flow and the app drawer |
 | Smart dashboard card visibility/order | Preferences DataStore — implemented for initial cards |
-| Profiles | DataStore initially — planned |
+| Profiles | DataStore — implemented (initial) |
 | Cached app metadata | In-memory catalogue — current approach |
 | Dashboard history | Avoid unless a user-facing feature requires it |
 | Weather city | Preferences DataStore — implemented; manually entered city name only, no location permission |

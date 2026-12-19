@@ -23,7 +23,7 @@ This document defines the intended design language. It is not a claim that every
 |---|---|---|---|
 | Minimal | Favourites-focused home surface | Quiet, high contrast, low density | Initial favourites-focused surface |
 | Flow | Searchable app grid or vertical list | Quiet editorial hierarchy, soft icon tiles, clear search and compact controls | Initial visual polish; deeper refinement in progress |
-| Retro | Persistent feature-phone display above a fixed keypad/control deck | Monochrome phosphor green, monospaced, tactile | Feature-phone shell in first implementation PR; physical-device validation pending |
+| Retro | Persistent feature-phone display above a fixed keypad/control deck | Monochrome phosphor green, monospaced, tactile | Shell, T9, contextual app actions and persistent number shortcuts implemented; physical-device/accessibility validation pending |
 | Smart | Time-led greeting, prominent clock/date, device-power summary and configurable supporting cards | Calm daily overview with clear hierarchy and compact status | First visual redesign implemented; card visibility, order and reset remain intact |
 
 ## Concept visuals
