@@ -29,7 +29,7 @@ This document describes intended behavior and marks what is implemented today. A
 ### Minimal — initial implementation
 
 - Shows a favourites-focused surface in the user's saved order.
-- Manage opens a dialog with accessible Move up/Move down controls and Remove actions; changes persist immediately.
+- Manage opens a dialog with drag-and-drop reordering, accessible Move up/Move down controls and Remove actions; changes persist immediately.
 - Allows users to open All apps.
 - Customize icon size, compact spacing and app-label visibility; settings persist locally.
 - Swipe up opens All apps; swipe down focuses search. Both gestures can be disabled independently.
