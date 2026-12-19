@@ -922,7 +922,7 @@ fun HomeScreen() {
                         Text("DELAY DURATION", modifier = Modifier.padding(start = 8.dp, top = 4.dp),
                             style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                            listOf(3, 5, 10, 15).forEach { seconds ->
+                            FOCUS_DELAY_OPTIONS_SECONDS.forEach { seconds ->
                                 TextButton(
                                     onClick = { scope.launch { preferences.setFocusDelaySeconds(seconds) } },
                                     modifier = Modifier.weight(1f)
