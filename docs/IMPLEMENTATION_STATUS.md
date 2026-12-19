@@ -8,7 +8,6 @@ This is the consolidated source of truth for what is implemented, what remains c
 
 ### Launcher modes
 - [x] Minimal: LightOS-inspired text-first home, locale-aware clock/date, favourites, app library, search recovery and responsive clock sizing.
-- [x] Flow: searchable app catalogue, grid/list presentation, app sorting/order, favourites and Android-published app shortcuts.
 - [x] Retro: feature-phone shell, keypad, T9 search, explicit result selection, menu/navigation, contextual app actions, persistent long-press shortcuts on digits 1–9 and dedicated dialler flow.
 - [x] Retro control-deck refinement: Up / Left / OK / Right / Down order, clickable upper soft-key hints, CALL/END actions, uniform numeric-key height and compact responsive spacing.
 - [x] Dedicated Retro dialler: independent number entry, keypad editing, Android contact-picker handoff and ACTION_DIAL launch with user confirmation; no broad contacts, direct-call or call-log permission.
@@ -32,7 +31,7 @@ This is the consolidated source of truth for what is implemented, what remains c
 
 ## Remaining implementation work
 
-All four modes have initial implementations. The items below are follow-up product enhancements; they are not evidence that any of the four modes is unimplemented:
+All three modes have initial implementations. The items below are follow-up product enhancements; they are not evidence that any of the three modes is unimplemented:
 - [ ] Duplicate and reorder saved profiles. Save, apply, rename and delete are already supported; duplication and explicit profile ordering are not.
 - [ ] Android icon-pack support, after selecting a compatible icon-pack convention and license approach.
 - [ ] Guided onboarding beyond initial mode/default-launcher setup.
@@ -45,7 +44,7 @@ All four modes have initial implementations. The items below are follow-up produ
 
 These tasks cannot honestly be marked complete from source changes or JVM unit tests alone:
 - [ ] Install and exercise the latest merged APK on Nothing Phone (2).
-- [ ] Verify all four modes at 320, 360, 393, 600 and 840+ dp window widths.
+- [ ] Verify all three modes at 320, 360, 393, 600 and 840+ dp window widths.
 - [ ] Verify portrait, landscape, split-screen and foldable/window resizing.
 - [ ] Verify font scales 1.0x, 1.3x, 1.5x and 2.0x without clipped controls.
 - [ ] Complete TalkBack traversal of home, app lists, Retro keypad, contextual dialogs, settings and Smart cards.
@@ -79,15 +78,14 @@ These tasks cannot honestly be marked complete from source changes or JVM unit t
 - Licence, privacy, signing and distribution decisions are resolved.
 - A debug/release artifact has been installed and smoke-tested on the target device.
 
-## Four-mode product boundary
+## Three-mode product boundary
 
-The four modes are all present in the current repository; none is a placeholder or a fifth-mode proposal:
+The three modes are present in the current repository; none is a placeholder or a fourth-mode proposal:
 
 | Mode | Current user-facing purpose | What is already implemented | Main remaining work |
 |---|---|---|---|
 | Minimal | Calm, text-first home | Locale-aware clock/date, ordered favourites, search, All apps, list-first library and responsive clock sizing | Device validation, TalkBack/large-font audit and visual refinement |
-| Flow | Fast app discovery | Search, adaptive grid/list, A–Z navigation, sorting and app shortcuts | Device validation, accessibility audit and visual refinement |
 | Retro | Deliberate feature-phone interaction | Full-width immersive display/keypad, status-bar-free Retro screen, T9, explicit selection, menu/navigation, contextual actions, persistent 1–9 shortcuts and dedicated dialler/contact-picker handoff | Device validation, accessibility audit, external-keyboard checks and visual refinement |
 | Smart | Glanceable daily dashboard | Configurable cards, battery, optional calendar, reminders, focus timer and optional city weather | Device validation, permission/recovery checks and visual refinement |
 
-The LightOS-inspired experience is the design direction for **Minimal**, not a separate launcher mode. All four modes share the same installed-app catalogue and core launcher settings; mode-specific presentation does not imply separate app data.
+The LightOS-inspired experience is the design direction for **Minimal**. Minimal, Retro and Smart share the same installed-app catalogue and core launcher settings; mode-specific presentation does not imply separate app data.
