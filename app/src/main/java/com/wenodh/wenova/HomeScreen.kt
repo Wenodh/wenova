@@ -1242,7 +1242,7 @@ private fun LauncherProfilesDialog(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text(profile.name, fontWeight = FontWeight.SemiBold)
-                                    Text("${profile.mode.name.lowercase().replaceFirstChar { it.uppercase() }} · ${profile.themeMode.name.lowercase()}",
+                                    Text("${profile.mode.name.lowercase().replaceFirstChar { it.uppercase() }} · ${profile.themeMode.name.lowercase()} · ${profile.themeStyle.name.lowercase().replace("_", " ")}",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
