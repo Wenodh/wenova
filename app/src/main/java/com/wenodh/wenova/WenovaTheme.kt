@@ -8,7 +8,10 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.SideEffect
@@ -117,13 +120,39 @@ fun WenovaTheme(
             ThemeStyle.SOFT -> if (darkTheme) SoftDark else SoftLight
         }
     }
+    val animatedBackground by animateColorAsState(colorScheme.background, tween(260), label = "theme-background")
+    val animatedSurface by animateColorAsState(colorScheme.surface, tween(260), label = "theme-surface")
+    val animatedSurfaceVariant by animateColorAsState(colorScheme.surfaceVariant, tween(260), label = "theme-surface-variant")
+    val animatedPrimary by animateColorAsState(colorScheme.primary, tween(260), label = "theme-primary")
+    val animatedOnPrimary by animateColorAsState(colorScheme.onPrimary, tween(260), label = "theme-on-primary")
+    val animatedPrimaryContainer by animateColorAsState(colorScheme.primaryContainer, tween(260), label = "theme-primary-container")
+    val animatedOnPrimaryContainer by animateColorAsState(colorScheme.onPrimaryContainer, tween(260), label = "theme-on-primary-container")
+    val animatedOnSurface by animateColorAsState(colorScheme.onSurface, tween(260), label = "theme-on-surface")
+    val animatedOnSurfaceVariant by animateColorAsState(colorScheme.onSurfaceVariant, tween(260), label = "theme-on-surface-variant")
+    val animatedSecondary by animateColorAsState(colorScheme.secondary, tween(260), label = "theme-secondary")
+    val animatedTertiary by animateColorAsState(colorScheme.tertiary, tween(260), label = "theme-tertiary")
+    val animatedOutlineVariant by animateColorAsState(colorScheme.outlineVariant, tween(260), label = "theme-outline")
+    val animatedColorScheme = colorScheme.copy(
+        background = animatedBackground,
+        surface = animatedSurface,
+        surfaceVariant = animatedSurfaceVariant,
+        primary = animatedPrimary,
+        onPrimary = animatedOnPrimary,
+        primaryContainer = animatedPrimaryContainer,
+        onPrimaryContainer = animatedOnPrimaryContainer,
+        onSurface = animatedOnSurface,
+        onSurfaceVariant = animatedOnSurfaceVariant,
+        secondary = animatedSecondary,
+        tertiary = animatedTertiary,
+        outlineVariant = animatedOutlineVariant
+    )
 
     SideEffect {
         val activity = context as? Activity
         val window = activity?.window
         if (window != null) {
-            window.statusBarColor = colorScheme.background.toArgb()
-            window.navigationBarColor = colorScheme.background.toArgb()
+            window.statusBarColor = animatedBackground.toArgb()
+            window.navigationBarColor = animatedBackground.toArgb()
             val controller = WindowCompat.getInsetsController(window, window.decorView)
             controller.isAppearanceLightStatusBars = !darkTheme
             controller.isAppearanceLightNavigationBars = !darkTheme
@@ -131,6 +160,6 @@ fun WenovaTheme(
     }
 
     CompositionLocalProvider(LocalWenovaThemeStyle provides themeStyle) {
-        MaterialTheme(colorScheme = colorScheme, content = content)
+        MaterialTheme(colorScheme = animatedColorScheme, content = content)
     }
 }
