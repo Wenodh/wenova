@@ -28,10 +28,12 @@ The current Android app includes:
 - Native Android HOME activity and regular app-launcher entry.
 - Launchable-app discovery through PackageManager, using the declared launcher-activity query.
 - App icon and label display, plus app launching.
-- Four clearly identified presentation modes with a dedicated mode identity strip, distinct descriptions and visual accents; refined Minimal and Flow surfaces, an LCD-inspired Retro keypad with larger tactile targets and subtle haptics, and a redesigned Smart dashboard with a time-led greeting, clock/date hero and battery level summary.
+- Four presentation modes with a deliberately quiet shared header; Minimal keeps the focus on favourites, Flow on app discovery, Retro on T9 search and Smart on useful daily information.
+- A single Settings entry keeps mode selection, appearance, profiles, widgets, media controls and backup out of the everyday home surface.
+- Retro shows live T9 matches and a clear OPEN action for the best match; tapping any matching app also launches it, and physical-keyboard Enter opens the top match.
 - Adaptive app grid and vertical list views, with a compact alphabet rail that preserves the full-width app catalogue on narrow screens. Retro keypad buttons use bounded responsive heights rather than expanding to fill unused screen space.
 - Local search by app label and package name, ranked by exact match, label prefix, word prefix, package prefix and substring relevance; includes an accessible search label and keyboard Search action.
-- Flow app-library discovery heading and contextual guidance; Retro keypad spacing adapts to shorter displays.
+- Flow keeps app discovery direct, without extra explanatory copy; Retro keypad spacing adapts to shorter displays.
 - Experimental Retro mode with an offline T9 keypad for app-label prefix matching.
 - Smart dashboard with live time/date, battery status, favourite-app shortcuts, an optional read-only calendar card, a local reminders card, an offline focus timer and an optional city-based weather card; visibility and ordering are customizable and persisted locally. Weather is opt-in, uses Open-Meteo and does not request device location. Calendar access is requested only when the user enables that card.
 - A–Z rail that jumps to the first matching app initial.
@@ -97,4 +99,4 @@ The repository's project license has not yet been selected. Until a license is a
 
 ## Responsive layouts
 
-WENOVA adapts its home surface to compact phones, standard phones and wider displays. Header actions move to a dedicated horizontally scrollable action row so the mode switch and branding remain readable on narrow screens. Content gutters and app-grid sizing adapt to available width; Minimal favourites use adaptive columns rather than a fixed three-column layout. The app library continues to use adaptive grid cells and a scrollable list option. Dialogs use Material 3's bounded dialog sizing. Physical validation is still required for landscape, split-screen, foldables and Android font scaling.
+WENOVA adapts its home surface to compact phones, standard phones and wider displays. The shared header stays intentionally compact with a single Settings entry; mode selection and secondary tools live inside Settings. Content gutters and app-grid sizing adapt to available width; Minimal favourites use adaptive columns rather than a fixed three-column layout. The app library continues to use adaptive grid cells and a scrollable list option. Dialogs use Material 3's bounded dialog sizing. Physical validation is still required for landscape, split-screen, foldables and Android font scaling.

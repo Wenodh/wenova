@@ -132,6 +132,7 @@ fun HomeScreen() {
     var showFavoriteManager by rememberSaveable { mutableStateOf(false) }
     var showMinimalSettings by rememberSaveable { mutableStateOf(false) }
     var showAppearanceSettings by rememberSaveable { mutableStateOf(false) }
+    var showLauncherSettings by rememberSaveable { mutableStateOf(false) }
     var showWidgets by rememberSaveable { mutableStateOf(false) }
     var showMediaControls by rememberSaveable { mutableStateOf(false) }
     var showProfiles by rememberSaveable { mutableStateOf(false) }
@@ -321,135 +322,20 @@ fun HomeScreen() {
             }
     ) {
         Spacer(Modifier.height(22.dp))
-        // Keep primary navigation on its own line so narrow phones and large font scales never squeeze controls.
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    "WENOVA",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 1.2.sp,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    when (mode) {
-                        LauncherMode.FLOW -> "YOUR APPS, IN THEIR FLOW"
-                        LauncherMode.MINIMAL -> "LESS NOISE. MORE YOU."
-                        LauncherMode.RETRO -> "DIAL IN. FIND FAST."
-                        LauncherMode.SMART -> "A LITTLE SMARTER, EVERY DAY."
-                    },
-                    style = MaterialTheme.typography.labelSmall,
-                    letterSpacing = 1.15.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                )
-            }
-            FilledTonalButton(
-                onClick = {
-                    hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    val nextMode = when (mode) {
-                        LauncherMode.FLOW -> LauncherMode.MINIMAL
-                        LauncherMode.MINIMAL -> LauncherMode.RETRO
-                        LauncherMode.RETRO -> LauncherMode.SMART
-                        LauncherMode.SMART -> LauncherMode.FLOW
-                    }
-                    scope.launch { preferences.setMode(nextMode) }
-                    showAllApps = false
-                    query = ""
-                    t9Query = ""
-                },
-                shape = RoundedCornerShape(50),
-                contentPadding = PaddingValues(horizontal = if (screenWidthDp < 360) 10.dp else 14.dp, vertical = 8.dp)
-            ) {
-                Text(
-                    if (screenWidthDp < 360) "NEXT" else when (mode) {
-                        LauncherMode.FLOW -> "MINIMAL"
-                        LauncherMode.MINIMAL -> "RETRO"
-                        LauncherMode.RETRO -> "SMART"
-                        LauncherMode.SMART -> "FLOW"
-                    },
-                    style = MaterialTheme.typography.labelMedium
-                )
+            Text(
+                "WENOVA",
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = 1.2.sp,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            IconButton(onClick = { showLauncherSettings = true }) {
+                Icon(Icons.Filled.Settings, contentDescription = "Launcher settings")
             }
         }
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.End,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TextButton(onClick = { showProfiles = true }) { Text("PROFILES") }
-            if (mode == LauncherMode.MINIMAL) {
-                TextButton(onClick = { showMinimalSettings = true }) { Text("STYLE") }
-            }
-            IconButton(onClick = { showMediaControls = true }) {
-                Icon(Icons.Filled.MusicNote, contentDescription = "Media controls")
-            }
-            TextButton(onClick = { showWidgets = true }) { Text("WIDGETS") }
-            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant) {
-                IconButton(onClick = { showAppearanceSettings = true }) {
-                    Icon(Icons.Filled.Settings, contentDescription = "Appearance settings")
-                }
-            }
-        }
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.48f)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Box(
-                    Modifier.size(9.dp).clip(CircleShape).background(
-                        when (mode) {
-                            LauncherMode.MINIMAL -> Color(0xFF8DBD72)
-                            LauncherMode.FLOW -> Color(0xFF78A8E8)
-                            LauncherMode.RETRO -> Color(0xFFB7D68B)
-                            LauncherMode.SMART -> Color(0xFFE0B56D)
-                        }
-                    )
-                )
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                    Text(
-                        when (mode) {
-                            LauncherMode.MINIMAL -> "MINIMAL / FOCUS"
-                            LauncherMode.FLOW -> "FLOW / DISCOVER"
-                            LauncherMode.RETRO -> "RETRO / T9 TERMINAL"
-                            LauncherMode.SMART -> "SMART / DAILY BRIEF"
-                        },
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.8.sp
-                    )
-                    Text(
-                        when (mode) {
-                            LauncherMode.MINIMAL -> "Your essentials, without the noise."
-                            LauncherMode.FLOW -> "Every app, one smooth search away."
-                            LauncherMode.RETRO -> "A tactile way to find what you need."
-                            LauncherMode.SMART -> "Useful information, at a glance."
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Text(
-                    "01 / 04".let {
-                        when (mode) {
-                            LauncherMode.MINIMAL -> "01 / 04"
-                            LauncherMode.FLOW -> "02 / 04"
-                            LauncherMode.RETRO -> "03 / 04"
-                            LauncherMode.SMART -> "04 / 04"
-                        }
-                    },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(if (mode == LauncherMode.RETRO) 4.dp else 12.dp))
         if (mode == LauncherMode.FLOW || mode == LauncherMode.MINIMAL) {
             Surface(
                 modifier = Modifier.fillMaxWidth().height(58.dp),
@@ -501,10 +387,7 @@ fun HomeScreen() {
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("WENOVA / 01", style = MaterialTheme.typography.labelSmall,
-                                fontFamily = FontFamily.Monospace, letterSpacing = 1.8.sp,
-                                color = Color(0xFF9AB58A))
-                            Text("T9 TERMINAL", style = MaterialTheme.typography.titleMedium,
+                            Text("T9 SEARCH", style = MaterialTheme.typography.titleMedium,
                                 fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold,
                                 letterSpacing = 1.2.sp, color = Color(0xFFE2F2C5))
                         }
@@ -529,8 +412,8 @@ fun HomeScreen() {
                                     fontFamily = FontFamily.Monospace, letterSpacing = 5.sp
                                 ), color = Color(0xFF1D2D1D))
                             Text(
-                                if (t9Query.isEmpty()) "READY  /  TAP KEYPAD TO BEGIN"
-                                else "SEARCHING  /  ${t9Query.length} DIGITS  /  ENTER TO OPEN",
+                                if (t9Query.isEmpty()) "TYPE A NAME WITH THE KEYPAD"
+                                else "${t9Apps.size} MATCHES  /  TAP OPEN TO LAUNCH",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontFamily = FontFamily.Monospace,
                                 color = Color(0xFF40553A)
@@ -542,9 +425,26 @@ fun HomeScreen() {
                         onBackspace = { if (t9Query.isNotEmpty()) t9Query = t9Query.dropLast(1) },
                         onClear = { t9Query = "" }
                     )
-                    Text("PHYSICAL KEYPAD SUPPORTED  ·  0–9  ·  ⌫ DELETE  ·  * CLEAR",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontFamily = FontFamily.Monospace, color = Color(0xFF9AB58A))
+                    Button(
+                        onClick = { t9Apps.firstOrNull()?.let(::launchApp) },
+                        enabled = t9Apps.isNotEmpty(),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFFB7C99A),
+                            contentColor = Color(0xFF1D2D1D),
+                            disabledContainerColor = Color(0xFF354638),
+                            disabledContentColor = Color(0xFF9AB58A)
+                        ),
+                        shape = RoundedCornerShape(14.dp)
+                    ) {
+                        Text(
+                            t9Apps.firstOrNull()?.let { "OPEN ${it.label.uppercase()}" } ?: "TYPE TO FIND AN APP",
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
         }
@@ -553,22 +453,7 @@ fun HomeScreen() {
             SmartDashboard(favoriteApps = favoriteApps, cards = dashboardCards, onCardsChanged = { cards -> scope.launch { preferences.setDashboardCards(cards) } }, reminders = reminders, onRemindersChanged = { items -> scope.launch { preferences.setReminders(items) } }, focusSession = focusSession, onFocusSessionChanged = { session -> scope.launch { preferences.setFocusSession(session) } }, weatherCity = weatherCity, onWeatherCityChanged = { city -> scope.launch { preferences.setWeatherCity(city) } }, onLaunch = ::launchApp, modifier = Modifier.weight(1f))
         } else {
         if (mode == LauncherMode.MINIMAL && query.isBlank()) {
-            Spacer(Modifier.height(36.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("YOUR SPACE", style = MaterialTheme.typography.labelMedium,
-                        letterSpacing = 2.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("The essentials.", style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-                }
-                if (favoriteApps.isNotEmpty()) {
-                    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceVariant) {
-                        Text("${favoriteApps.size} pinned", Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
-            Spacer(Modifier.height(22.dp))
+            Spacer(Modifier.height(20.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("FAVOURITES", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge,
                     letterSpacing = 1.4.sp, color = MaterialTheme.colorScheme.primary)
@@ -617,21 +502,12 @@ fun HomeScreen() {
             ) {
                 Text(if (showAllApps) "Close app library" else "Open app library")
             }
-            if (!showAllApps) {
-                Spacer(Modifier.height(12.dp))
-                Text("SWIPE UP TO BROWSE  ·  SWIPE DOWN TO SEARCH",
-                    modifier = Modifier.fillMaxWidth(),
-                    style = MaterialTheme.typography.labelSmall,
-                    letterSpacing = 0.8.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+
         }
 
         if (loading) {
             Text("Loading apps…", Modifier.padding(top = 20.dp))
         } else if (mode == LauncherMode.MINIMAL && query.isBlank() && !showAllApps) {
-            Spacer(Modifier.height(4.dp))
-            Text("Open All apps to browse and manage installed apps.")
             Spacer(Modifier.weight(1f))
         } else if (visibleApps.isEmpty()) {
             Text(
@@ -654,13 +530,6 @@ fun HomeScreen() {
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
-                    if (mode == LauncherMode.FLOW && query.isBlank()) {
-                        Text(
-                            "Your apps, ready when you are.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
                 }
                 if (mode == LauncherMode.FLOW || (mode == LauncherMode.MINIMAL && showAllApps)) {
                     TextButton(onClick = { showAppSortDialog = true }) { Text("SORT") }
@@ -747,14 +616,6 @@ fun HomeScreen() {
         }
         }
 
-        Button(onClick = {
-            runCatching { context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }
-                .onFailure {
-                    Toast.makeText(context, "Open Android Settings to choose the default Home app", Toast.LENGTH_LONG).show()
-                }
-        }, modifier = Modifier.fillMaxWidth()) {
-            Text("Set as default launcher")
-        }
         Spacer(Modifier.height(12.dp))
     }
     if (showFirstRunSetup) {
@@ -781,6 +642,55 @@ fun HomeScreen() {
             onDismiss = {
                 scope.launch { preferences.setOnboardingCompleted(true) }
                 showFirstRunSetup = false
+            }
+        )
+    }
+    if (showLauncherSettings) {
+        AlertDialog(
+            onDismissRequest = { showLauncherSettings = false },
+            title = { Text("Settings") },
+            text = {
+                Column(
+                    modifier = Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text("HOME STYLE", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary)
+                    LauncherMode.values().forEach { option ->
+                        TextButton(
+                            onClick = {
+                                scope.launch { preferences.setMode(option) }
+                                showAllApps = false
+                                query = ""
+                                t9Query = ""
+                                showLauncherSettings = false
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                if (option == mode) "✓  ${option.name.lowercase().replaceFirstChar { it.uppercase() }}"
+                                else option.name.lowercase().replaceFirstChar { it.uppercase() },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
+                    HorizontalDivider()
+                    TextButton(onClick = { showLauncherSettings = false; showAppearanceSettings = true },
+                        modifier = Modifier.fillMaxWidth()) { Text("Appearance & backup", modifier = Modifier.fillMaxWidth()) }
+                    if (mode == LauncherMode.MINIMAL) {
+                        TextButton(onClick = { showLauncherSettings = false; showMinimalSettings = true },
+                            modifier = Modifier.fillMaxWidth()) { Text("Minimal layout", modifier = Modifier.fillMaxWidth()) }
+                    }
+                    TextButton(onClick = { showLauncherSettings = false; showProfiles = true },
+                        modifier = Modifier.fillMaxWidth()) { Text("Profiles", modifier = Modifier.fillMaxWidth()) }
+                    TextButton(onClick = { showLauncherSettings = false; showWidgets = true },
+                        modifier = Modifier.fillMaxWidth()) { Text("Widgets", modifier = Modifier.fillMaxWidth()) }
+                    TextButton(onClick = { showLauncherSettings = false; showMediaControls = true },
+                        modifier = Modifier.fillMaxWidth()) { Text("Media controls", modifier = Modifier.fillMaxWidth()) }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showLauncherSettings = false }) { Text("Done") }
             }
         )
     }
