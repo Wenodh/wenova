@@ -109,8 +109,7 @@ A feature is complete only when:
 ## Next engineering tasks
 
 1. Validate app shortcuts on Nothing Phone (2) after setting WENOVA as the default launcher; compare apps with and without published shortcuts and confirm fallback actions remain available.
-
-1. Install the latest debug APK on the Nothing Phone (2) and validate first-run setup, mode selection and default Home settings hand-off.
+2. Install the latest debug APK on the Nothing Phone (2) and validate first-run setup, mode selection and default Home settings hand-off.
 2. Validate Home selection, package broadcasts, Minimal customization/gestures and grid/list persistence on a physical device.
 3. Validate custom app sorting and ordering persistence after package install/uninstall and process recreation.
 4. Validate refined Retro mode on physical devices, including external keyboards, keypad focus and accessibility.
