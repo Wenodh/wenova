@@ -42,7 +42,7 @@ The exact settings screen can vary by Android version and device manufacturer.
 - Local search by app label and package name.
 - A–Z navigation rail for visible app initials.
 - Long-press actions for favourite toggle, Android App info and system uninstall request.
-- Preferences DataStore persistence for favourites, mode, grid/list choice and Smart dashboard card visibility/order.
+- Preferences DataStore persistence for favourites, mode, grid/list choice, Minimal icon size/spacing/labels and swipe gesture toggles, plus Smart dashboard card visibility/order.
 - Package-added, package-removed, package-replaced and package-changed refresh handling while the Home screen is active.
 - JVM unit tests and a GitHub Actions debug APK build workflow.
 
@@ -62,6 +62,7 @@ The generated debug APK is suitable for development testing, not production dist
 
 - Minimal and Flow are early functional surfaces, not final visual designs.
 - Favourites can be added, removed and reordered in Minimal mode using the Manage dialog's accessible Move up/Move down controls. Direct drag-and-drop remains planned.
+- Minimal appearance supports three icon sizes, compact spacing and optional app labels. Swipe-up opens All apps and swipe-down focuses search; both gestures can be disabled. They are active only on the collapsed Minimal home surface.
 - Package broadcasts are observed only while the Home screen is composed. The catalogue is also loaded when the screen starts.
 - The app catalogue currently deduplicates launchable activities by package name, so apps with multiple launcher activities appear once.
 - The alphabet rail supports tap-to-jump, not draggable fast scrolling.

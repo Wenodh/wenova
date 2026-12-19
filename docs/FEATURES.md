@@ -16,7 +16,7 @@ This document describes intended behavior and marks what is implemented today. A
 | Installed-app catalogue | P0 | Implemented (initial) | PackageManager query for launchable activities; deduplicated by package |
 | Launch application | P0 | Implemented (initial) | Opens package launch intent when available |
 | Favourites | P0 | Implemented (initial) | Add/remove package names; custom order persists locally; accessible move controls in Minimal's Manage dialog |
-| Persist preferences | P0 | Implemented (initial) | Favourites, Minimal/Flow/Retro mode and grid/list preference use DataStore |
+| Persist preferences | P0 | Implemented (initial) | Favourites, four modes, grid/list, Minimal appearance and gesture preferences use DataStore |
 | Handle unavailable apps | P0 | Implemented (initial) | Missing launch intent is handled with user feedback; catalogue refresh is requested on launch failure |
 | Search apps | P1 | Implemented (initial) | Local, case-insensitive app-label and package-name matching |
 | App drawer | P1 | Implemented (initial) | Adaptive grid and vertical list |
@@ -31,6 +31,9 @@ This document describes intended behavior and marks what is implemented today. A
 - Shows a favourites-focused surface in the user's saved order.
 - Manage opens a dialog with accessible Move up/Move down controls and Remove actions; changes persist immediately.
 - Allows users to open All apps.
+- Customize icon size, compact spacing and app-label visibility; settings persist locally.
+- Swipe up opens All apps; swipe down focuses search. Both gestures can be disabled independently.
+- Gestures are active only on the collapsed Minimal home surface so app-list scrolling remains unaffected.
 - Shares favourites, search and app catalogue with Flow.
 - Configurable clock/date, widgets and focus presentation are planned.
 
@@ -63,7 +66,7 @@ This document describes intended behavior and marks what is implemented today. A
 |---|---:|---|---|
 | Theme engine | P1 | Planned | Light, dark and custom accent palettes |
 | Icon packs | P2 | Planned | Use supported Android icon-pack conventions where feasible |
-| Gesture configuration | P1 | Planned | Only gestures the launcher can reliably receive |
+| Gesture configuration | P1 | Implemented (initial) | Minimal swipe-up to All apps and swipe-down to focus search; independently configurable and scoped to the collapsed Minimal surface |
 | Long-press menu | P1 | Implemented (initial) | Favourite toggle, App info and uninstall request |
 | Android widgets | P2 | Planned | Use Android's supported widget-hosting APIs |
 | Media controls | P2 | Planned | Use Android media-session APIs; respect system output and permissions |

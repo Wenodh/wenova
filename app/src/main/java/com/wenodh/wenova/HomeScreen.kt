@@ -11,6 +11,7 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -39,8 +40,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -60,12 +65,20 @@ fun HomeScreen() {
     val mode by preferences.mode.collectAsState(initial = LauncherMode.FLOW)
     val gridView by preferences.gridView.collectAsState(initial = true)
     val dashboardCards by preferences.dashboardCards.collectAsState(initial = DEFAULT_DASHBOARD_CARDS)
+    val minimalIconSize by preferences.minimalIconSize.collectAsState(initial = 56)
+    val minimalCompact by preferences.minimalCompact.collectAsState(initial = false)
+    val minimalShowLabels by preferences.minimalShowLabels.collectAsState(initial = true)
+    val swipeUpToApps by preferences.swipeUpToApps.collectAsState(initial = true)
+    val swipeDownToSearch by preferences.swipeDownToSearch.collectAsState(initial = true)
+    val searchFocusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()
     var apps by remember { mutableStateOf<List<InstalledApp>>(emptyList()) }
     var query by rememberSaveable { mutableStateOf("") }
     var t9Query by rememberSaveable { mutableStateOf("") }
     var showAllApps by rememberSaveable { mutableStateOf(false) }
     var showFavoriteManager by rememberSaveable { mutableStateOf(false) }
+    var showMinimalSettings by rememberSaveable { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
 
     suspend fun refreshApps() {
@@ -147,6 +160,26 @@ fun HomeScreen() {
     Column(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
             .windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 20.dp)
+            .pointerInput(mode, showAllApps, swipeUpToApps, swipeDownToSearch) {
+                if (mode == LauncherMode.MINIMAL && !showAllApps) {
+                    var totalDrag = 0f
+                    detectVerticalDragGestures(
+                        onVerticalDrag = { _, amount -> totalDrag += amount },
+                        onDragEnd = {
+                            when {
+                                totalDrag < -72f && swipeUpToApps -> { query = ""; showAllApps = true }
+                                totalDrag > 72f && swipeDownToSearch -> {
+                                    query = ""
+                                    searchFocusRequester.requestFocus()
+                                    keyboardController?.show()
+                                }
+                            }
+                            totalDrag = 0f
+                        },
+                        onDragCancel = { totalDrag = 0f }
+                    )
+                }
+            }
     ) {
         Spacer(Modifier.height(28.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -157,6 +190,7 @@ fun HomeScreen() {
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
                 )
             }
+            if (mode == LauncherMode.MINIMAL) TextButton(onClick = { showMinimalSettings = true }) { Text("STYLE") }
             TextButton(onClick = {
                 val nextMode = when (mode) {
                     LauncherMode.FLOW -> LauncherMode.MINIMAL
@@ -173,7 +207,7 @@ fun HomeScreen() {
         Spacer(Modifier.height(20.dp))
         if (mode == LauncherMode.FLOW || mode == LauncherMode.MINIMAL) OutlinedTextField(
             value = query, onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth(), singleLine = true,
+            modifier = Modifier.fillMaxWidth().focusRequester(searchFocusRequester), singleLine = true,
             shape = RoundedCornerShape(18.dp), placeholder = { Text("Search apps") },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "Search apps") }
         )
@@ -211,7 +245,7 @@ fun HomeScreen() {
             } else {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(favoriteApps, key = InstalledApp::packageName) { app ->
-                        FavoriteChip(app) { launchApp(app) }
+                        FavoriteChip(app, iconSize = minimalIconSize.dp, showLabel = minimalShowLabels, compact = minimalCompact) { launchApp(app) }
                     }
                 }
             }
@@ -250,12 +284,12 @@ fun HomeScreen() {
             if (gridView) {
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.Top) {
                     LazyVerticalGrid(
-                        columns = GridCells.Adaptive(minSize = 76.dp),
+                        columns = GridCells.Adaptive(minSize = if (mode == LauncherMode.MINIMAL && minimalCompact) 68.dp else 76.dp),
                         state = gridState,
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                         contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(if (mode == LauncherMode.MINIMAL && minimalCompact) 4.dp else 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(if (mode == LauncherMode.MINIMAL && minimalCompact) 4.dp else 8.dp)
                     ) {
                         items(visibleApps, key = InstalledApp::packageName) { app ->
                             AppGridItem(
@@ -266,7 +300,10 @@ fun HomeScreen() {
                                     scope.launch { preferences.toggleFavorite(app.packageName, favorites) }
                                 },
                                 onAppInfo = { openAppInfo(app) },
-                                onUninstall = { requestUninstall(app) }
+                                onUninstall = { requestUninstall(app) },
+                                iconSize = if (mode == LauncherMode.MINIMAL) minimalIconSize.dp else 52.dp,
+                                showLabel = mode != LauncherMode.MINIMAL || minimalShowLabels,
+                                compact = mode == LauncherMode.MINIMAL && minimalCompact
                             )
                         }
                     }
@@ -298,7 +335,9 @@ fun HomeScreen() {
                                     scope.launch { preferences.toggleFavorite(app.packageName, favorites) }
                                 },
                                 onAppInfo = { openAppInfo(app) },
-                                onUninstall = { requestUninstall(app) }
+                                onUninstall = { requestUninstall(app) },
+                                iconSize = if (mode == LauncherMode.MINIMAL) minimalIconSize.dp else 40.dp,
+                                showLabel = mode != LauncherMode.MINIMAL || minimalShowLabels
                             )
                         }
                     }
@@ -327,6 +366,18 @@ fun HomeScreen() {
         }
         Spacer(Modifier.height(12.dp))
     }
+    if (showMinimalSettings) {
+        MinimalCustomizationDialog(
+            iconSize = minimalIconSize, compact = minimalCompact, showLabels = minimalShowLabels,
+            swipeUpToApps = swipeUpToApps, swipeDownToSearch = swipeDownToSearch,
+            onIconSizeChanged = { scope.launch { preferences.setMinimalIconSize(it) } },
+            onCompactChanged = { scope.launch { preferences.setMinimalCompact(it) } },
+            onLabelsChanged = { scope.launch { preferences.setMinimalShowLabels(it) } },
+            onSwipeUpChanged = { scope.launch { preferences.setSwipeUpToApps(it) } },
+            onSwipeDownChanged = { scope.launch { preferences.setSwipeDownToSearch(it) } },
+            onDismiss = { showMinimalSettings = false }
+        )
+    }
     if (showFavoriteManager) {
         FavoriteManagerDialog(
             apps = favoriteApps,
@@ -341,6 +392,49 @@ fun HomeScreen() {
 }
 
 
+
+@Composable
+private fun MinimalCustomizationDialog(
+    iconSize: Int, compact: Boolean, showLabels: Boolean,
+    swipeUpToApps: Boolean, swipeDownToSearch: Boolean,
+    onIconSizeChanged: (Int) -> Unit, onCompactChanged: (Boolean) -> Unit,
+    onLabelsChanged: (Boolean) -> Unit, onSwipeUpChanged: (Boolean) -> Unit,
+    onSwipeDownChanged: (Boolean) -> Unit, onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Customize Minimal") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("App icon size", style = MaterialTheme.typography.labelLarge)
+                listOf(44 to "Small", 56 to "Medium", 68 to "Large").forEach { (size, label) ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = iconSize == size, onClick = { onIconSizeChanged(size) })
+                        Text(label, Modifier.weight(1f))
+                    }
+                }
+                HorizontalDivider()
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = compact, onCheckedChange = onCompactChanged); Text("Compact spacing")
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = showLabels, onCheckedChange = onLabelsChanged); Text("Show app labels")
+                }
+                HorizontalDivider()
+                Text("Home gestures", style = MaterialTheme.typography.labelLarge)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = swipeUpToApps, onCheckedChange = onSwipeUpChanged); Text("Swipe up to open All apps")
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = swipeDownToSearch, onCheckedChange = onSwipeDownChanged); Text("Swipe down to focus search")
+                }
+                Text("Gestures are active on the collapsed Minimal home surface only, so app-list scrolling is not intercepted.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } }
+    )
+}
 
 @Composable
 private fun FavoriteManagerDialog(
@@ -566,7 +660,9 @@ private fun AppRow(
     onClick: () -> Unit,
     onFavoriteClick: () -> Unit,
     onAppInfo: () -> Unit,
-    onUninstall: () -> Unit
+    onUninstall: () -> Unit,
+    iconSize: androidx.compose.ui.unit.Dp = 40.dp,
+    showLabel: Boolean = true
 ) {
     val context = LocalContext.current
     val icon = remember(app.packageName) {
@@ -585,8 +681,8 @@ private fun AppRow(
                     .padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AppIcon(icon, app.label, Modifier.size(40.dp))
-                Text(app.label, Modifier.weight(1f).padding(horizontal = 14.dp), style = MaterialTheme.typography.bodyLarge)
+                AppIcon(icon, app.label, Modifier.size(iconSize))
+                if (showLabel) Text(app.label, Modifier.weight(1f).padding(horizontal = 14.dp), style = MaterialTheme.typography.bodyLarge)
                 IconButton(onClick = onFavoriteClick) {
                     FavoriteIcon(isFavorite, app.label)
                 }
@@ -610,7 +706,10 @@ private fun AppGridItem(
     onClick: () -> Unit,
     onFavoriteClick: () -> Unit,
     onAppInfo: () -> Unit,
-    onUninstall: () -> Unit
+    onUninstall: () -> Unit,
+    iconSize: androidx.compose.ui.unit.Dp = 52.dp,
+    showLabel: Boolean = true,
+    compact: Boolean = false
 ) {
     val context = LocalContext.current
     val icon = remember(app.packageName) {
@@ -621,22 +720,19 @@ private fun AppGridItem(
         Column(
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
                 .combinedClickable(onClick = onClick, onLongClick = { menuExpanded = true })
-                .padding(horizontal = 4.dp, vertical = 10.dp),
+                .padding(horizontal = if (compact) 2.dp else 4.dp, vertical = if (compact) 6.dp else 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(contentAlignment = Alignment.TopEnd) {
-                AppIcon(icon, app.label, Modifier.size(52.dp))
+                AppIcon(icon, app.label, Modifier.size(iconSize))
                 if (isFavorite) {
                     Icon(Icons.Filled.Star, contentDescription = "Favourite",
                         modifier = Modifier.size(15.dp), tint = MaterialTheme.colorScheme.primary)
                 }
             }
-            Text(
-                app.label,
-                modifier = Modifier.padding(top = 6.dp),
-                style = MaterialTheme.typography.labelMedium,
-                maxLines = 2,
-                minLines = 2
+            if (showLabel) Text(
+                app.label, modifier = Modifier.padding(top = 6.dp),
+                style = MaterialTheme.typography.labelMedium, maxLines = 2, minLines = 2
             )
         }
         AppActionsMenu(
@@ -691,7 +787,13 @@ private fun FavoriteIcon(isFavorite: Boolean, label: String) {
 }
 
 @Composable
-private fun FavoriteChip(app: InstalledApp, onClick: () -> Unit) {
+private fun FavoriteChip(
+    app: InstalledApp,
+    iconSize: androidx.compose.ui.unit.Dp = 42.dp,
+    showLabel: Boolean = true,
+    compact: Boolean = false,
+    onClick: () -> Unit
+) {
     val context = LocalContext.current
     val icon = remember(app.packageName) {
         runCatching { context.packageManager.getApplicationIcon(app.packageName).toBitmap(96, 96).asImageBitmap() }.getOrNull()
@@ -700,9 +802,12 @@ private fun FavoriteChip(app: InstalledApp, onClick: () -> Unit) {
         modifier = Modifier.clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            AppIcon(icon, app.label, Modifier.size(42.dp))
-            Text(app.label, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.labelMedium)
+        Column(
+            Modifier.padding(horizontal = if (compact) 10.dp else 16.dp, vertical = if (compact) 8.dp else 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            AppIcon(icon, app.label, Modifier.size(iconSize))
+            if (showLabel) Text(app.label, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.labelMedium)
         }
     }
 }
