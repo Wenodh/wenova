@@ -609,6 +609,7 @@ This is the first visual pass. A persistent Classic Pixel / Clean Retro preferen
 - Observe media sessions only while the Now Playing destination is active and resumed; unregister listeners when leaving or pausing the screen.
 - Android and the media app remain responsible for audio focus, playback, lock-screen controls and external app behavior.
 - If no supported session is active, show a calm empty state and keep the rest of Retro navigation available.
+- Opening Now Playing hides the numeric keypad by default to give artwork and controls more room; the display header can restore it at any time.
 
 ## Motion and keypad transitions
 
