@@ -75,7 +75,8 @@ Current:
 1. Searches installed apps locally.
 2. Matches app labels and package names without requiring exact casing.
 3. Trims surrounding whitespace.
-4. Does not send query text off-device.
+4. Supports offline T9 digit-prefix matching in Retro mode.
+5. Does not send query text off-device.
 
 Planned:
 - More advanced T9 ranking, physical-keyboard input and configurable search behavior in Retro mode.
