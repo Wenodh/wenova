@@ -72,6 +72,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 ## Milestone 3B — Visual identity and mode refinement (P1)
 
 - [x] Establish a stronger WENOVA header hierarchy and mode-specific descriptors.
+- [x] Add a consistent mode identity strip with mode-specific accent, purpose statement and position indicator across all four experiences.
 - [x] Replace the generic search field with a soft-surface search control and clear action.
 - [x] Introduce tonal app-icon tiles and refine light/dark neutral surface palettes.
 - [x] First Minimal redesign: spacious favourites grid, pinned count, helpful empty state, app-library action and gesture guidance.
@@ -79,6 +80,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Recompose Smart with a time-led greeting, date context, clearer time hero, battery status and progress treatment while preserving optional card order and settings.
 - [x] Add restrained content-size transitions and subtle system haptic feedback for mode switching and Retro keypad input; Android animator scale can suppress motion.
 - [ ] Capture real device screenshots for all four modes and validate on Nothing Phone (2).
+- [ ] Refine each mode's typography, surface hierarchy and motion after reviewing physical-device screenshots.
 
 **Exit criteria:** each mode has a recognizable visual identity, consistent component quality, accessible contrast and verified physical-device layouts.
 
