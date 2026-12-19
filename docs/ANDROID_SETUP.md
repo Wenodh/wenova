@@ -78,7 +78,7 @@ The generated debug APK is suitable for development testing, not production dist
 ## Device validation checklist
 
 - [ ] Install the debug APK on the Nothing Phone (2).
-- [ ] On a fresh install, verify welcome setup appears once, all four modes can be selected and the selected mode persists.
+- [ ] On a fresh install, verify welcome setup appears once, all three modes can be selected and the selected mode persists.
 - [ ] Use the onboarding **Set as default launcher** action, choose WENOVA in Android settings and verify Home navigation.
 - [ ] Skip onboarding and verify WENOVA remains usable and the persistent default-launcher action still works.
 - [ ] Set WENOVA as the default Home app and verify Home navigation.
@@ -119,6 +119,6 @@ The generated debug APK is suitable for development testing, not production dist
 
 Check WENOVA at compact phone widths, standard phone widths and tablet/foldable widths. Confirm the header action row can scroll without clipping, mode switching remains visible, Minimal favourites reflow, its app grid recalculates columns, and dialogs remain usable in landscape and split-screen. Repeat at Android font scales 1.0×, 1.3×, 1.5× and 2.0×.
 
-## Four-mode smoke-test map
+## Three-mode smoke-test map
 
-Use the same shared test data and installed-app catalogue when switching modes. Minimal should be checked for its text-first favourites, search and All apps flow; Minimal for its search, All apps, grid/list, sorting and alphabet navigation; Retro for keypad/T9, explicit selection and assigned digits; Smart for card visibility/order and optional integrations. A successful build does not replace these runtime checks, and no physical-device validation should be recorded until it has been performed.
+Use the same shared test data and installed-app catalogue when switching modes. Minimal should be checked for its text-first favourites, search, All apps, grid/list, sorting and alphabet navigation; Retro for keypad/T9, explicit selection and assigned digits; Smart for card visibility/order and optional integrations. A successful build does not replace these runtime checks, and no physical-device validation should be recorded until it has been performed.
