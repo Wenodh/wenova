@@ -63,7 +63,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Match status and navigation bar icon contrast to the active appearance.
 - [x] First-run setup introduces the four modes, saves a starting mode and links to Android Home settings.
 - [ ] Expand onboarding with optional guided customization after real-user feedback.
-- [ ] Add restrained native transitions and optional haptic feedback after device validation.
+- [x] Add restrained native content transitions and subtle haptic feedback for mode switching and Retro keypad input; verify feel and reduced-motion behavior on device.
 - [ ] Validate appearance behavior on Nothing OS and other Android OEMs.
 
 **Exit criteria:** WENOVA respects device appearance by default, remains readable in forced light/dark modes, and feels consistent with Android system surfaces.
@@ -75,8 +75,8 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 - [x] Introduce tonal app-icon tiles and refine light/dark neutral surface palettes.
 - [x] First Minimal redesign: spacious favourites grid, pinned count, helpful empty state, app-library action and gesture guidance.
 - [x] First Retro visual redesign: dedicated LCD terminal panel, monospaced readout, tactile high-contrast keypad and physical-keyboard guidance.
-- [ ] Recompose Smart as a deliberate glanceable dashboard instead of generic stacked cards.
-- [ ] Add restrained, interruptible mode and interaction motion after visual layouts stabilize.
+- [x] Recompose Smart with a time-led greeting, date context, clearer time hero, battery status and progress treatment while preserving optional card order and settings.
+- [x] Add restrained content-size transitions and subtle system haptic feedback for mode switching and Retro keypad input; Android animator scale can suppress motion.
 - [ ] Capture real device screenshots for all four modes and validate on Nothing Phone (2).
 
 **Exit criteria:** each mode has a recognizable visual identity, consistent component quality, accessible contrast and verified physical-device layouts.
@@ -126,7 +126,7 @@ A feature is complete only when:
 3. Install the latest debug APK on the Nothing Phone (2) and validate first-run setup, mode selection and default Home settings hand-off.
 4. Validate Home selection, package broadcasts, Minimal customization/gestures and grid/list persistence on a physical device.
 5. Validate custom app sorting and ordering persistence after package install/uninstall and process recreation.
-6. Validate redesigned Retro mode on physical devices, including LCD contrast in sunlight/dark rooms, external keyboards, keypad focus and accessibility.
+6. Validate redesigned Retro mode on physical devices, including LCD contrast in sunlight/dark rooms, external keyboards, keypad focus, haptic intensity and accessibility.
 7. Validate local reminder notification delivery, permission denial and reboot behavior on physical devices.
 8. Validate focus timer persistence and countdown accuracy across app backgrounding, process recreation and device time changes.
 9. Validate optional weather card with no network, invalid city, refresh and city changes.
