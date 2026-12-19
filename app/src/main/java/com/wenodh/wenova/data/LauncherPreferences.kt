@@ -277,6 +277,7 @@ class LauncherPreferences(private val context: Context) {
             name = cleanName,
             mode = runCatching { LauncherMode.valueOf(current[ModeKey] ?: LauncherMode.MINIMAL.name) }.getOrDefault(LauncherMode.MINIMAL),
             themeMode = runCatching { ThemeMode.valueOf(current[ThemeModeKey] ?: ThemeMode.SYSTEM.name) }.getOrDefault(ThemeMode.SYSTEM),
+            themeStyle = runCatching { ThemeStyle.valueOf(current[ThemeStyleKey] ?: ThemeStyle.CLASSIC.name) }.getOrDefault(ThemeStyle.CLASSIC),
             gridView = current[GridViewKey] ?: true,
             appSortMode = runCatching { AppSortMode.valueOf(current[AppSortModeKey] ?: AppSortMode.NAME_ASC.name) }.getOrDefault(AppSortMode.NAME_ASC),
             appOrder = current[AppOrderKey].orEmpty().split(",").filter(String::isNotBlank).distinct().take(500),
@@ -301,6 +302,7 @@ class LauncherPreferences(private val context: Context) {
         context.launcherDataStore.edit { prefs ->
             prefs[ModeKey] = profile.mode.name
             prefs[ThemeModeKey] = profile.themeMode.name
+            prefs[ThemeStyleKey] = profile.themeStyle.name
             prefs[GridViewKey] = profile.gridView
             prefs[AppSortModeKey] = profile.appSortMode.name
             prefs[AppOrderKey] = profile.appOrder.joinToString(",")
