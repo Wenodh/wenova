@@ -340,8 +340,8 @@ Avoid nested cards. The display should read as one coherent screen with rows and
 - T9 results update in place, without a full-screen transition.
 - No bounce on result selection.
 - App launch uses Android's normal transition.
-- Haptics optional and conservative; off by default.
-- Key sound optional and off by default.
+- Haptics are optional and off by default; enable them in Settings → Retro Key Feedback.
+- Key sounds are optional and off by default; they use Android system click effects and respect the device sound-effects setting.
 - Respect system animation scale and reduced-motion preferences.
 
 ## 6. Interaction and state behaviour
