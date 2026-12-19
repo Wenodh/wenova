@@ -134,7 +134,7 @@ class LauncherPreferences(private val context: Context) {
         val grid = requiredBoolean("gridView")
         val onboarding = requiredBoolean("onboardingCompleted")
         val focusDelayEnabled = values.optBoolean("focusDelayEnabled", false)
-        val focusDelaySeconds = values.optInt("focusDelaySeconds", 5).takeIf { it in setOf(3, 5, 10, 15) } ?: 5
+        val focusDelaySeconds = normalizeFocusDelaySeconds(values.optInt("focusDelaySeconds", 5))
         val focusDelayPackages = values.optJSONArray("focusDelayPackages")?.let { array ->
             (0 until array.length()).mapNotNull { index ->
                 array.optString(index).takeIf { it.matches(Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+")) }
@@ -187,7 +187,7 @@ class LauncherPreferences(private val context: Context) {
     val retroKeyHapticsEnabled: Flow<Boolean> = context.launcherDataStore.data.map { it[RetroKeyHapticsKey] ?: false }
     val focusDelayEnabled: Flow<Boolean> = context.launcherDataStore.data.map { it[FocusDelayEnabledKey] ?: false }
     val focusDelaySeconds: Flow<Int> = context.launcherDataStore.data.map { value ->
-        (value[FocusDelaySecondsKey] ?: 5).takeIf { it in setOf(3, 5, 10, 15) } ?: 5
+        normalizeFocusDelaySeconds(value[FocusDelaySecondsKey] ?: 5)
     }
     val focusDelayPackages: Flow<Set<String>> = context.launcherDataStore.data.map { it[FocusDelayPackagesKey] ?: emptySet() }
     val focusDelayAllowImmediateBypass: Flow<Boolean> = context.launcherDataStore.data.map { it[FocusDelayBypassKey] ?: true }
@@ -366,7 +366,7 @@ class LauncherPreferences(private val context: Context) {
     suspend fun setWeatherCity(city: String) { context.launcherDataStore.edit { it[WeatherCityKey] = city.trim().take(80) } }
     suspend fun setFocusDelayEnabled(enabled: Boolean) { context.launcherDataStore.edit { it[FocusDelayEnabledKey] = enabled } }
     suspend fun setFocusDelaySeconds(seconds: Int) {
-        context.launcherDataStore.edit { it[FocusDelaySecondsKey] = seconds.takeIf { value -> value in setOf(3, 5, 10, 15) } ?: 5 }
+        context.launcherDataStore.edit { it[FocusDelaySecondsKey] = normalizeFocusDelaySeconds(seconds) }
     }
     suspend fun setFocusDelayPackages(packages: Set<String>) {
         context.launcherDataStore.edit {
