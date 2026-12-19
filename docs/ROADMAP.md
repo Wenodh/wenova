@@ -159,14 +159,14 @@ The detailed product specification and phased implementation plan live in [RETRO
 
 ### Retro feature-phone implementation status
 
-- [ ] Phase 0 — shared Retro screen foundation and responsive constraints.
-- [ ] Phase 1 — persistent upper display, fixed keypad and MENU / OK / BACK control deck.
-- [ ] Phase 2 — complete main menu, screen navigation and Back-stack behavior.
-- [ ] Phase 3 — predictive T9 selection, explicit launch and physical keyboard behavior.
+- [x] Phase 0 — shared Retro screen foundation and responsive constraints (device validation remains open).
+- [x] Phase 1 — persistent upper display, fixed keypad and MENU / OK / BACK control deck.
+- [x] Phase 2 — main menu, screen navigation and Back-stack behavior.
+- [x] Phase 3 — predictive T9 selection and explicit launch; physical keyboard behavior still requires device validation.
 - [ ] Phase 4 — contextual actions and configurable number shortcuts.
 - [ ] Phase 5 — accessibility, visual polish and Nothing Phone (2) validation.
 
-The first runtime PR combines the shell and initial menu/navigation surfaces so the new Retro mode can be exercised end-to-end. Mark phases complete only after CI and review; mark device validation separately.
+The Retro shell, menu/navigation surfaces, T9 search, explicit launch and horizontal navigation controls are implemented. Contextual-action/shortcut refinement and the full accessibility/device audit remain open. Implementation status does not imply OEM or physical-device validation.
 
 
 ## Milestone 3C — LightOS-inspired Minimal home (P1)
