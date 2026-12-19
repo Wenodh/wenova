@@ -650,7 +650,10 @@ fun HomeScreen() {
             onDismissRequest = { showLauncherSettings = false },
             title = { Text("Settings") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(
+                    modifier = Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
                     Text("HOME STYLE", style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary)
                     LauncherMode.values().forEach { option ->
