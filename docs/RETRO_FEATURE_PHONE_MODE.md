@@ -532,7 +532,7 @@ Not included by default:
 
 ## 14. Decision summary
 
-The product direction is a modern feature-phone-inspired launcher with a persistent split display, keypad and a self-contained Retro dialler surface. The upper display is contextual; the lower control deck is stable, with fixed MENU / OK / BACK soft keys. Numeric input uses real telephone-keypad digit signatures for predictive T9 matching; results are explicit and never auto-launch. Recent Apps records launches initiated through WENOVA only. Phone remains an ordinary app rather than a permanent hardware-style soft key. Implement phase by phase and review physical-device screenshots before visual sign-off.
+The product direction is a modern feature-phone-inspired launcher with a persistent split display, keypad and a self-contained Retro dialler surface. The upper display is contextual; the lower control deck is stable, with fixed MENU / OK / BACK soft keys. Numeric input uses real telephone-keypad digit signatures for predictive T9 matching; results are explicit and never auto-launch. Recent Apps records launches initiated through WENOVA only. The dedicated in-app dialler is reached through CALL or the Main Menu; it is not a permanent hardware-style soft key. Implement phase by phase and review physical-device screenshots before visual sign-off.
 
 ## Current implementation boundary
 
