@@ -72,7 +72,7 @@ class LauncherPreferences(private val context: Context) {
             .getOrDefault(ThemeMode.SYSTEM)
     }
     val onboardingCompleted: Flow<Boolean?> = context.launcherDataStore.data.map {
-        it[OnboardingCompletedKey]
+        it[OnboardingCompletedKey] ?: false
     }
     suspend fun toggleFavorite(packageName: String, current: Set<String>) {
         context.launcherDataStore.edit { prefs ->
