@@ -19,13 +19,14 @@ private val ModeKey = stringPreferencesKey("launcher_mode")
 private val GridViewKey = booleanPreferencesKey("app_drawer_grid_view")
 private val DashboardCardsKey = stringPreferencesKey("smart_dashboard_cards")
 private val RemindersKey = stringPreferencesKey("local_reminders")
+private val FocusSessionKey = stringPreferencesKey("focus_session")
 private val MinimalIconSizeKey = intPreferencesKey("minimal_icon_size")
 private val MinimalCompactKey = booleanPreferencesKey("minimal_compact_spacing")
 private val MinimalShowLabelsKey = booleanPreferencesKey("minimal_show_labels")
 private val SwipeUpToAppsKey = booleanPreferencesKey("minimal_swipe_up_to_apps")
 private val SwipeDownToSearchKey = booleanPreferencesKey("minimal_swipe_down_to_search")
 val DEFAULT_DASHBOARD_CARDS = listOf("day", "battery", "favorites")
-val SUPPORTED_DASHBOARD_CARDS = DEFAULT_DASHBOARD_CARDS + listOf("calendar", "reminders")
+val SUPPORTED_DASHBOARD_CARDS = DEFAULT_DASHBOARD_CARDS + listOf("calendar", "reminders", "focus")
 
 enum class LauncherMode { MINIMAL, FLOW, RETRO, SMART }
 enum class AppSortMode { NAME_ASC, NAME_DESC, CUSTOM }
@@ -56,6 +57,7 @@ class LauncherPreferences(private val context: Context) {
         else prefs[DashboardCardsKey].orEmpty().split(",").filter { it in SUPPORTED_DASHBOARD_CARDS }.distinct()
     }
     val reminders: Flow<List<LocalReminder>> = context.launcherDataStore.data.map { ReminderCodec.decode(it[RemindersKey].orEmpty()) }
+    val focusSession: Flow<FocusSession> = context.launcherDataStore.data.map { FocusSessionCodec.decode(it[FocusSessionKey].orEmpty()) }
     val mode: Flow<LauncherMode> = context.launcherDataStore.data.map {
         runCatching { LauncherMode.valueOf(it[ModeKey] ?: LauncherMode.FLOW.name) }
             .getOrDefault(LauncherMode.FLOW)
@@ -99,6 +101,7 @@ class LauncherPreferences(private val context: Context) {
         context.launcherDataStore.edit { it[DashboardCardsKey] = cards.filter { card -> card in SUPPORTED_DASHBOARD_CARDS }.distinct().joinToString(",") }
     }
     suspend fun setReminders(reminders: List<LocalReminder>) { context.launcherDataStore.edit { it[RemindersKey] = ReminderCodec.encode(reminders) } }
+    suspend fun setFocusSession(session: FocusSession) { context.launcherDataStore.edit { it[FocusSessionKey] = FocusSessionCodec.encode(session) } }
     suspend fun setMode(mode: LauncherMode) {
         context.launcherDataStore.edit { it[ModeKey] = mode.name }
     }
