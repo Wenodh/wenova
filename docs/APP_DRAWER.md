@@ -20,7 +20,7 @@ WENOVA's app drawer makes a large installed-app collection quick to scan without
 
 The selected grid/list layout is stored in Preferences DataStore under `app_drawer_grid_view`. Grid view is the default when no value has been saved. The preference is shared between Flow and Minimal's All apps view.
 
-Favourite package names, their custom order and the selected launcher mode are stored locally using Preferences DataStore.
+Favourite package names/order, app sort mode/custom app order and the selected launcher mode are stored locally using Preferences DataStore.
 
 ## Package catalogue refresh
 
