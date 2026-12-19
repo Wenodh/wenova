@@ -49,7 +49,7 @@ Motion should explain state changes, not decorate every action.
 | Retro key press | Native pressed state and a distinct tactile click pulse | Immediate; OEM-tuned effect |
 | Retro keypad | High-contrast tonal keys and monospaced digit readout | Implemented initial treatment |
 
-Durations are design targets, not hard requirements. Content-size transitions are implemented on the main surface and configurable dashboard content; Retro keypad input uses Android’s predefined click vibration (with a short fallback pulse on older Android versions). The complete set of spatial transitions is not implemented. Smart's date/time hero has a stronger elevation hierarchy and supporting battery/calendar cards receive subtle elevation. Android's animator duration scale should be respected; verify reduced-motion behavior and perceived intensity on device.
+Durations are design targets, not hard requirements. Content-size transitions are implemented on the main surface and configurable dashboard content; Retro keypad input uses a short amplitude-controlled vibration pulse. The complete set of spatial transitions is not implemented. Smart's date/time hero has a stronger elevation hierarchy and supporting battery/calendar cards receive subtle elevation. Android's animator duration scale should be respected; verify reduced-motion behavior and perceived intensity on device.
 
 ## Reduced motion
 
