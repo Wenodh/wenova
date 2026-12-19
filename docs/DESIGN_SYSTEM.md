@@ -24,7 +24,7 @@ This document defines the intended design language. It is not a claim that every
 | Minimal | Favourites-focused home surface | Quiet, high contrast, low density | Initial functional surface exists |
 | Flow | Searchable app grid or vertical list | Quiet editorial hierarchy, soft icon tiles, clear search and compact controls | First visual polish pass implemented; full mode refinement in progress |
 | Retro | T9 terminal with LCD readout and keypad | Monochrome phosphor green, monospaced, tactile | First visual redesign implemented; physical keyboard and offline T9 preserved |
-| Smart | Modular information cards | Organized, glanceable, configurable | Initial cards with visibility, ordering and reset controls |
+| Smart | Time-led greeting, prominent clock/date, device-power summary and configurable supporting cards | Calm daily overview with clear hierarchy and compact status | First visual redesign implemented; card visibility, order and reset remain intact |
 
 ## Concept visuals
 
@@ -44,7 +44,7 @@ The first Flow polish pass establishes a clearer WENOVA identity without changin
 - Flow app icons sit in restrained tonal tiles, separating icon artwork from the wallpaper and improving grid rhythm.
 - Dark and light brand palettes use neutral surfaces with a restrained lime accent. Follow device continues to use Material You on supported Android versions.
 
-The shared foundation is now paired with a first Minimal redesign: a spacious favourites grid, a helpful empty state, an explicit app-library action and gesture guidance. Retro now has a dedicated dark terminal shell, LCD-style input display and high-contrast keypad. Smart still needs its own visual pass. Concept illustrations remain concepts, not screenshots.
+The shared foundation is now paired with a first Minimal redesign: a spacious favourites grid, a helpful empty state, an explicit app-library action and gesture guidance. Retro has a dedicated dark terminal shell, LCD-style input display and high-contrast keypad. Smart now uses a time-led greeting, a prominent clock/date hero, a battery percentage and level bar, and clearer empty-dashboard guidance while retaining configurable card order. Concept illustrations remain concepts, not screenshots.
 
 ## Motion principles
 
@@ -52,15 +52,13 @@ Motion should explain state changes, not decorate every action.
 
 | Interaction | Suggested motion | Target |
 |---|---|---|
-| Mode switch | Crossfade with a small positional transition | 180–240 ms |
-| Open app drawer | Short upward reveal | 180–220 ms |
-| Search open | Fade + subtle scale | 140–180 ms |
-| Favourite toggle | Brief scale/opacity feedback | 100–140 ms |
-| Profile switch | Crossfade; preserve stable shared elements | 180–240 ms |
-| Retro key press | Short pressed-state feedback | 70–100 ms |
+| Mode switch | Content-size transition; subtle system haptic on explicit mode change | 180–240 ms target |
+| Dashboard card changes | Interruptible content-size transition | 180–220 ms target |
+| Favourite toggle | Brief scale/opacity feedback | 100–140 ms target |
+| Retro key press | Native pressed state and subtle system haptic | 70–100 ms target |
 | Retro keypad | High-contrast tonal keys and monospaced digit readout | Implemented initial treatment |
 
-Durations are design targets, not hard requirements. These motion treatments are not all implemented. Measure on low-end devices and keep interaction responsive.
+Durations are design targets, not hard requirements. Content-size transitions are implemented on the main surface and configurable dashboard content; subtle haptics are used for mode changes and Retro keypad input. The complete set of spatial transitions is not implemented. Android's animator duration scale should be respected; verify reduced-motion behavior and perceived intensity on device.
 
 ## Reduced motion
 
@@ -95,7 +93,8 @@ Currently present in the initial UI:
 - Soft-surface app search with an explicit clear action.
 - Tonal Flow app-icon tiles and refined neutral brand surfaces.
 - Minimal favourites tiles, pinned-count context, an empty-state invitation and a full-width app-library action.
-- Retro terminal shell with an LCD input display, offline indicator, monospaced keypad labels and dedicated action keys.
+- Retro terminal shell with an LCD input display, offline indicator, monospaced keypad labels, dedicated action keys and subtle keypad haptics.
+- Smart dashboard greeting, date context, time hero, battery level bar and animated content resizing.
 - App icon and label.
 - Favourite chip and toggle.
 - Minimal's Manage favourites dialog with accessible Move up/Move down and Remove actions.
