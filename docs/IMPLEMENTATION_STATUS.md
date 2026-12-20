@@ -39,7 +39,12 @@ This is the consolidated source of truth for what is implemented, what remains c
 - [x] Keep ordinary short-press digit input and T9 behavior unchanged.
 
 ## Retro launcher settings
-- [x] Retro Settings shortcut to Android Home app/default launcher settings, with Default apps fallback. Android still requires the user to confirm WENOVA as the Home app.
+- [x] Render launcher settings directly in Retro's upper display instead of opening the generic Launcher Settings popup.
+- [x] Add inline Home Style, Focus Delay, app selection entry point, bypass, key sounds, haptics and vibration intensity controls.
+- [x] Keep complex settings tasks available through focused Appearance/backup, Profiles, Widgets, Media and Android Home settings surfaces.
+- [x] Add searchable settings, section descriptions and retain the Retro settings page while child management surfaces are open.
+- [ ] Validate Retro settings scrolling, TalkBack traversal, large text and keypad navigation on Nothing Phone (2).
+- **Scope:** existing DataStore preferences and backup/restore behavior are reused; no settings are reset or migrated.
 
 ## Engineering and CI
 - [x] Android unit-test and debug-APK workflow is configured to run only after a pull request targeting main is merged.

@@ -455,7 +455,34 @@ fun HomeScreen() {
                 onToggleFavorite = { app ->
                     scope.launch { preferences.toggleFavorite(app.packageName, favorites) }
                 },
-                onOpenSettings = { showLauncherSettings = true },
+                homeStyle = mode,
+                focusDelayEnabled = focusDelayEnabled,
+                focusDelaySeconds = focusDelaySeconds,
+                focusDelayAppCount = focusDelayPackages.size,
+                focusDelayAllowImmediateBypass = focusDelayAllowImmediateBypass,
+                onHomeStyleChange = { option ->
+                    scope.launch { preferences.setMode(option) }
+                    showAllApps = false
+                    query = ""
+                    t9Query = ""
+                },
+                onFocusDelayEnabledChange = { enabled -> scope.launch { preferences.setFocusDelayEnabled(enabled) } },
+                onFocusDelaySecondsChange = { seconds -> scope.launch { preferences.setFocusDelaySeconds(seconds) } },
+                onOpenFocusDelayApps = { showFocusDelayApps = true },
+                onFocusDelayBypassChange = { enabled -> scope.launch { preferences.setFocusDelayAllowImmediateBypass(enabled) } },
+                onKeySoundsChange = { enabled -> scope.launch { preferences.setRetroKeySoundsEnabled(enabled) } },
+                onKeyHapticsChange = { enabled -> scope.launch { preferences.setRetroKeyHapticsEnabled(enabled) } },
+                onHapticIntensityChange = { value -> scope.launch { preferences.setRetroHapticIntensity(value) } },
+                onOpenAndroidHomeSettings = {
+                    runCatching { context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS)) }.onFailure {
+                        runCatching { context.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
+                            .onFailure { Toast.makeText(context, "Open Android Settings > Default apps > Home app to choose WENOVA", Toast.LENGTH_LONG).show() }
+                    }
+                },
+                onOpenAppearanceSettings = { showAppearanceSettings = true },
+                onOpenProfiles = { showProfiles = true },
+                onOpenWidgets = { showWidgets = true },
+                onOpenMediaControls = { showMediaControls = true },
                 numberShortcuts = retroNumberShortcuts,
                 keySoundsEnabled = retroKeySoundsEnabled,
                 keyHapticsEnabled = retroKeyHapticsEnabled,
@@ -1008,7 +1035,7 @@ fun HomeScreen() {
             apps = apps,
             selectedPackages = focusDelayPackages,
             onSave = { selected -> scope.launch { preferences.setFocusDelayPackages(selected) } },
-            onDismiss = { showFocusDelayApps = false; showLauncherSettings = true }
+            onDismiss = { showFocusDelayApps = false }
         )
     }
     pendingFocusLaunch?.let { pending ->

@@ -93,6 +93,7 @@ This roadmap tracks implementation outcomes, not calendar promises. A checked it
 **Exit criteria:** each mode has a recognizable visual identity, consistent component quality, accessible contrast and verified physical-device layouts.
 
 - [x] Simplify the shared home header to the WENOVA wordmark and one Settings entry; move mode selection, profiles, widgets, media controls, appearance and backup into Settings.
+- [x] Replace Retro's intermediate Launcher Settings popup with searchable, grouped inline settings in the upper display; retain dedicated child surfaces only for complex management tasks.
 - [x] Remove persistent mode identity/explanatory copy and reduce redundant helper text across the home modes.
 - [x] Add a prominent Retro OPEN action for the best live T9 match while preserving direct result taps and physical-keyboard Enter.
 

@@ -235,16 +235,16 @@ Convert each app's normalized name into a telephone-keypad digit signature using
 - Remove stale entries when apps are uninstalled/disabled.
 
 ### 4.7 Settings
-A simple vertical list in the upper display; keypad remains visible.
+Settings render directly in the upper display; do not open a separate Launcher Settings popup from Retro. Keep the lower keypad visible and make the upper display vertically scrollable.
 
-Recommended sections:
-- Appearance: theme/accent and supported compactness options.
-- Keypad: haptics, optional key sounds, long-press behaviour.
-- Number Shortcuts: assign apps to long-press digits 1–9 (optionally 0).
-- Search: T9 behaviour and result ordering.
-- Advanced: profiles, backup/restore, widgets, media controls, diagnostics.
+Use clearly separated groups:
+- Home Style: switch between Minimal, Retro and Smart without losing shared preferences.
+- Digital Wellbeing: Focus Delay enablement, 3/5/10/15-second duration, selected-app count/management and immediate bypass.
+- Sound & Haptics: independent key sounds and vibration switches plus Light / Medium / Strong intensity.
+- Android: default Home-app settings with Android's Default apps fallback.
+- Personalisation: Appearance & backup, saved Profiles, Widgets and Media controls.
 
-Keep advanced management out of Home. Settings must scroll on small screens.
+Use inline switches and compact choice controls for simple preferences. Open existing focused management surfaces only for complex tasks (app selection, appearance/backup, profile editing, widget management and media configuration). Include short descriptions, a searchable settings list, persistent preference storage and a scroll position that is retained when returning from a child task. Settings should remain usable on compact-height screens and with large text.
 
 ### 4.8 Contextual action sheet
 Long-press an app/shortcut to show a compact anchored sheet in the upper display:
