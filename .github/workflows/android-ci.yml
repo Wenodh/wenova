@@ -1,6 +1,6 @@
 name: Android CI
 
-# Run the full Android build only after a pull request has actually merged.
+# Run the full Android validation only after a pull request has actually merged.
 on:
   pull_request:
     branches: [main]
@@ -11,9 +11,8 @@ permissions:
 
 jobs:
   build:
-    # Closing a PR without merging must not consume a runner.
     if: github.event.pull_request.merged == true
-    name: Build and test Android app
+    name: Unit tests and debug APK
     runs-on: ubuntu-latest
     steps:
       - name: Check out merged source
@@ -31,21 +30,6 @@ jobs:
           gradle-version: "8.9"
       - name: Run unit tests
         run: gradle testDebugUnitTest
-      - name: Run Compose UI tests on Android emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        env:
-          # GitHub-hosted Linux runners may not expose KVM. The emulator
-          # otherwise exits immediately when the action disables acceleration.
-          ANDROID_I_WANT_MY_TCG: "yes"
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          disable-animations: true
-          emulator-boot-timeout: 1200
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: gradle connectedDebugAndroidTest
       - name: Assemble debug APK
         run: gradle assembleDebug
       - name: Upload debug APK
@@ -54,3 +38,48 @@ jobs:
           name: wenova-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+  compose-ui-tests:
+    # Linux TCG repeatedly lost ADB/system-service communication after boot.
+    if: github.event.pull_request.merged == true
+    name: Compose UI tests (hardware-accelerated emulator)
+    runs-on: macos-14
+    timeout-minutes: 45
+    steps:
+      - name: Check out merged source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Run Compose UI tests on macOS emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            set -uo pipefail
+            gradle connectedDebugAndroidTest
+            test_status=$?
+            if [ "$test_status" -ne 0 ]; then
+              echo "::group::ADB device diagnostics"
+              adb devices -l || true
+              adb -s emulator-5554 shell getprop || true
+              echo "::endgroup::"
+              echo "::group::Recent emulator logcat"
+              adb -s emulator-5554 logcat -d -t 5000 || true
+              echo "::endgroup::"
+            fi
+            exit "$test_status"
