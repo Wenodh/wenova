@@ -6,12 +6,12 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.drawOutline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalLayoutDirection
-import com.wenodh.wenova.LocalWenovaThemeStyle
 import com.wenodh.wenova.data.ThemeStyle
 
 /**
@@ -26,8 +26,15 @@ fun Modifier.wenovaGlassSurface(shape: Shape): Modifier {
     return this.shadow(elevation = 8.dp, shape = shape, clip = false).drawWithContent {
         drawContent()
         val outline = shape.createOutline(size, layoutDirection, this)
-        drawOutline(
-            outline = outline,
+        val outlinePath = Path().apply {
+            when (outline) {
+                is Outline.Rectangle -> addRect(outline.rect)
+                is Outline.Rounded -> addRoundRect(outline.roundRect)
+                is Outline.Generic -> addPath(outline.path)
+            }
+        }
+        drawPath(
+            path = outlinePath,
             brush = Brush.verticalGradient(
                 0f to Color.White.copy(alpha = 0.14f),
                 0.42f to Color.White.copy(alpha = 0.035f),
@@ -36,8 +43,8 @@ fun Modifier.wenovaGlassSurface(shape: Shape): Modifier {
                 endY = size.height
             )
         )
-        drawOutline(
-            outline = outline,
+        drawPath(
+            path = outlinePath,
             brush = Brush.linearGradient(
                 colors = listOf(
                     Color.White.copy(alpha = 0.42f),
