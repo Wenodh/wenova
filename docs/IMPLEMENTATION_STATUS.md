@@ -134,3 +134,9 @@ The LightOS-inspired experience is the design direction for **Minimal**. Minimal
 - [ ] Confirm Retro readability and theme boundaries on Nothing Phone (2).
 
 **Design note:** the first Liquid Glass pass uses translucent palette surfaces and restrained outlines, not an expensive always-on blur layer. Android/Compose does not provide a universal backdrop-blur surface through the current dependency set; do not describe this pass as full native blur. Retro's LCD screen and control geometry remain intentionally distinct.
+
+
+## Liquid Glass CI correction
+
+- [x] Replace the unavailable `drawOutline` call with Compose `Path` drawing for rectangle, rounded and generic shape outlines.
+- [ ] Confirm the merged correction passes the post-merge Android unit-test, Compose UI-test and debug-APK workflow.
