@@ -137,6 +137,8 @@ A user-controlled pause before WENOVA launches selected apps, intended to interr
 - [ ] Performance and battery profiling.
 - [x] Initial GitHub Actions debug APK build and unit-test workflow configuration.
 - [ ] Verify the post-merge main-branch CI run and retain an installable debug artifact. Pre-merge CI is intentionally disabled by project decision.
+- [x] Configure Android emulator CI to use TCG software emulation when hosted Linux runners do not expose KVM; extend emulator boot timeout to 20 minutes.
+- [ ] Verify emulator boot, Compose UI tests and APK artifact upload in a fresh post-merge run.
 - [ ] Compatibility testing across Android versions and OEMs.
 - [ ] Complete TalkBack and large-font validation on physical devices; app tile state, keypad labels and narrow-window dialog/action layouts have received initial improvements, but the audit is not complete.
 - [ ] Privacy policy and Play Store policy review if publishing.
