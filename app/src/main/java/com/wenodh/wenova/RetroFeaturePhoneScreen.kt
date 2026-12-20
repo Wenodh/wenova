@@ -851,7 +851,8 @@ private fun RetroSettingsSwitch(
             Text(title, color = primaryText, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             Text(description, color = mutedText, fontSize = 10.sp)
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Switch(checked = checked, onCheckedChange = onCheckedChange,
+            modifier = Modifier.semantics { contentDescription = title })
     }
 }
 
@@ -861,7 +862,7 @@ private fun RetroSettingsAction(
     mutedText: Color, onClick: () -> Unit
 ) {
     Row(Modifier.fillMaxWidth().background(Color.Transparent, RetroPixelShape)
-        .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 10.dp),
+        .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 10.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, color = primaryText, fontSize = 13.sp, fontWeight = FontWeight.Medium)
