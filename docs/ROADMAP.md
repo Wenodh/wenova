@@ -335,3 +335,9 @@ This milestone changes visual styling only. It does not change app navigation, k
 - [ ] Validate all three launcher modes, especially Retro LCD readability, on Nothing Phone (2).
 
 **Design boundary:** Liquid Glass is a visual treatment, not a new launcher mode. It must not alter navigation, app launch behavior, keypad dimensions or accessibility targets. Retro keeps its pixel-era geometry and LCD palette as its identity; theme integration must not flatten it into a generic glass UI.
+
+
+### Liquid Glass drawing API compatibility fix
+
+- [x] Render the glass highlight and edge using Compose `Path` operations for rectangle, rounded and generic outlines; remove the unavailable `drawOutline` reference.
+- [ ] Confirm the merged correction passes post-merge Android CI, including unit tests, emulator UI tests and debug APK assembly.
