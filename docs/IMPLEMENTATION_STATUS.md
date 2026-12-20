@@ -43,6 +43,8 @@ This is the consolidated source of truth for what is implemented, what remains c
 
 ## Engineering and CI
 - [x] Android unit-test and debug-APK workflow is configured to run only after a pull request targeting main is merged.
+- [x] CI emulator startup configured for software CPU emulation when GitHub-hosted Linux runners do not expose KVM; boot timeout increased to 20 minutes.
+- [ ] Re-run post-merge CI to verify emulator boot, Compose UI tests and debug-APK upload; the previous run failed before UI tests because the emulator exited with `Software CPU emulation (-accel off) is not supported`.
 - [x] Reminder rescheduling and foreground-scoped media-session listener lifecycle safeguards are implemented.
 - [x] Feature, roadmap, architecture, setup and design documentation reconciled in the current implementation PR.
 
@@ -135,6 +137,12 @@ The LightOS-inspired experience is the design direction for **Minimal**. Minimal
 
 **Design note:** the first Liquid Glass pass uses translucent palette surfaces and restrained outlines, not an expensive always-on blur layer. Android/Compose does not provide a universal backdrop-blur surface through the current dependency set; do not describe this pass as full native blur. Retro's LCD screen and control geometry remain intentionally distinct.
 
+
+## Android emulator CI startup correction
+
+- [x] Confirm the previous CI failure was caused by the emulator process exiting because the hosted Linux runner had no hardware acceleration and the emulator rejected `-accel off`.
+- [x] Enable the emulator's documented TCG software-emulation fallback through `ANDROID_I_WANT_MY_TCG=yes` and increase boot timeout to 20 minutes.
+- [ ] Verify a fresh post-merge run reaches Compose UI tests and debug-APK assembly/upload. Software emulation may be slower than KVM; no successful emulator run is claimed yet.
 
 ## Liquid Glass CI correction
 
