@@ -2259,7 +2259,8 @@ private fun AppRow(
             ),
             shape = if (textOnly) RoundedCornerShape(0.dp) else RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(
-                containerColor = if (textOnly) Color.Transparent else MaterialTheme.colorScheme.surface
+                containerColor = if (textOnly) Color.Transparent else MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface
             )
         ) {
             Row(
@@ -2282,7 +2283,8 @@ private fun AppRow(
                 if (showLabel) Text(
                     app.label,
                     Modifier.weight(1f).padding(horizontal = if (textOnly) 4.dp else 14.dp),
-                    style = MaterialTheme.typography.bodyLarge
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 IconButton(onClick = onFavoriteClick) {
                     FavoriteIcon(isFavorite, app.label)
@@ -2358,7 +2360,8 @@ private fun AppGridItem(
             }
             if (showLabel) Text(
                 app.label, modifier = Modifier.padding(top = 6.dp).widthIn(max = 120.dp),
-                style = MaterialTheme.typography.labelMedium
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
         AppActionsMenu(
