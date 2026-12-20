@@ -12,7 +12,7 @@ permissions:
 jobs:
   build:
     if: github.event.pull_request.merged == true
-    name: Unit tests and debug APK
+    name: Unit tests and installable APKs
     runs-on: ubuntu-latest
     steps:
       - name: Check out merged source
@@ -28,16 +28,60 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Run unit tests
-        run: gradle testDebugUnitTest
-      - name: Assemble debug APK
-        run: gradle assembleDebug
+      - name: Run unit tests and assemble debug APK
+        env:
+          WENOVA_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          gradle -PwenovaVersionCode="$WENOVA_VERSION_CODE" -PwenovaVersionName="0.1.$WENOVA_VERSION_CODE" testDebugUnitTest assembleDebug
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: wenova-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Configure persistent release signing
+        id: release-signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.WENOVA_RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.WENOVA_RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.WENOVA_RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.WENOVA_RELEASE_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          if [[ -n "$KEYSTORE_BASE64" && -n "$STORE_PASSWORD" && -n "$KEY_ALIAS" && -n "$KEY_PASSWORD" ]]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$GITHUB_WORKSPACE/app/wenova-release.jks"
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "Release signing secrets are not configured; skipping signed release APK."
+          fi
+      - name: Assemble signed release APK
+        if: steps.release-signing.outputs.configured == 'true'
+        env:
+          WENOVA_VERSION_CODE: ${{ github.run_number }}
+          STORE_PASSWORD: ${{ secrets.WENOVA_RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.WENOVA_RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.WENOVA_RELEASE_KEY_PASSWORD }}
+        run: |
+          gradle \
+            -PwenovaVersionCode="$WENOVA_VERSION_CODE" \
+            -PwenovaVersionName="0.1.$WENOVA_VERSION_CODE" \
+            -PwenovaStoreFile="$GITHUB_WORKSPACE/app/wenova-release.jks" \
+            -PwenovaStorePassword="$STORE_PASSWORD" \
+            -PwenovaKeyAlias="$KEY_ALIAS" \
+            -PwenovaKeyPassword="$KEY_PASSWORD" \
+            assembleRelease
+      - name: Upload signed release APK
+        if: steps.release-signing.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wenova-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+      - name: Remove temporary release keystore
+        if: always()
+        run: rm -f app/wenova-release.jks
 
   compose-ui-tests:
     # Linux TCG repeatedly lost ADB/system-service communication after boot.
