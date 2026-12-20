@@ -136,10 +136,11 @@ A user-controlled pause before WENOVA launches selected apps, intended to interr
 - [ ] Usage insights feasibility and permission review.
 - [ ] Performance and battery profiling.
 - [x] Initial GitHub Actions debug APK build and unit-test workflow configuration.
-- [ ] Verify the post-merge main-branch CI run and retain an installable debug artifact. Pre-merge CI is intentionally disabled by project decision.
-- [x] Configure Android emulator CI to use TCG software emulation when hosted Linux runners do not expose KVM; extend emulator boot timeout to 20 minutes.
-- [x] Verify emulator boot with TCG software emulation; it reached the Android test task.
-- [ ] Fix the Compose test compilation error (`assertDoesNotExist` unresolved) and verify UI tests plus APK artifact upload in a fresh post-merge run.
+- [ ] Verify a fresh post-merge main-branch CI run passes unit tests, Compose UI tests and debug APK artifact upload. Pre-merge CI is intentionally disabled by project decision.
+- [x] Separate Linux unit-test/debug-APK work from emulator-based Compose UI tests.
+- [x] Move Compose UI tests to the macOS 14 hosted runner to use native hardware virtualization instead of Linux TCG; the previous TCG run booted very slowly and then lost ADB/system-service communication.
+- [x] Fix the unsupported Compose test assertion in PR #73; the remaining CI failure is emulator infrastructure, not test compilation.
+- [x] Add ADB/device/logcat diagnostics for future UI-test failures.
 - [ ] Compatibility testing across Android versions and OEMs.
 - [ ] Complete TalkBack and large-font validation on physical devices; app tile state, keypad labels and narrow-window dialog/action layouts have received initial improvements, but the audit is not complete.
 - [ ] Privacy policy and Play Store policy review if publishing.
@@ -202,7 +203,7 @@ The Retro shell, menu/navigation surfaces, T9 search, explicit launch, horizonta
 - [x] Keep Grid view optional in Minimal's All apps destination.
 - [x] Keep Settings accessible without a persistent multi-control header on Minimal.
 - [x] Reuse existing app discovery, search ranking, favourites, package refresh, contextual actions and DataStore.
-- [ ] Confirm the latest post-merge Android CI run is green; merge-only CI is intentional and does not provide pre-merge checks.
+- [ ] Confirm the latest post-merge Android CI run is green across both Linux build and macOS emulator jobs; merge-only CI is intentional and does not provide pre-merge checks.
 - [ ] Verify compact/standard/large layouts, landscape, split-screen and 1.0×–2.0× font scales.
 - [ ] Validate keyboard focus, search selection, gestures, Back behavior and return-from-app behavior on a physical device.
 - [ ] Complete Minimal, Retro and Smart regression checks.
@@ -343,4 +344,4 @@ This milestone changes visual styling only. It does not change app navigation, k
 ### Liquid Glass drawing API compatibility fix
 
 - [x] Render the glass highlight and edge using Compose `Path` operations for rectangle, rounded and generic outlines; remove the unavailable `drawOutline` reference.
-- [ ] Confirm the merged correction passes post-merge Android CI, including unit tests, emulator UI tests and debug APK assembly.
+- [ ] Confirm the merged correction passes post-merge Android CI, including unit tests, macOS hardware-virtualized emulator UI tests and debug APK artifact upload.
