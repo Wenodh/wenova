@@ -43,9 +43,11 @@ This is the consolidated source of truth for what is implemented, what remains c
 
 ## Engineering and CI
 - [x] Android unit-test and debug-APK workflow is configured to run only after a pull request targeting main is merged.
-- [x] CI emulator startup configured for software CPU emulation when GitHub-hosted Linux runners do not expose KVM; boot timeout increased to 20 minutes.
-- [x] Emulator boot confirmed after enabling TCG software emulation; the next failure was an Android-test Kotlin compile error (`assertDoesNotExist` unresolved).
-- [ ] Re-run post-merge CI after replacing the unavailable assertion helper with a supported semantics-node count assertion.
+- [x] Split post-merge CI into a Linux unit-test/debug-APK job and a dedicated macOS Compose UI-test job.
+- [x] Move emulator UI tests to the macOS 14 hosted runner to use native hardware virtualization instead of unstable Linux TCG software emulation.
+- [x] Keep the merge-only trigger and check out the exact pull-request merge commit in both jobs.
+- [x] Add ADB, device-property and recent logcat diagnostics when Compose UI tests fail.
+- [ ] Verify a fresh post-merge run completes Compose UI tests and uploads the debug APK.
 - [x] Reminder rescheduling and foreground-scoped media-session listener lifecycle safeguards are implemented.
 - [x] Feature, roadmap, architecture, setup and design documentation reconciled in the current implementation PR.
 
@@ -91,7 +93,7 @@ These tasks cannot honestly be marked complete from source changes or JVM unit t
 
 ## CI behavior
 
-.github/workflows/android-ci.yml listens for pull requests closed against main; the build job is gated by github.event.pull_request.merged == true. It checks out the merge commit, runs gradle testDebugUnitTest, assembles the debug APK and uploads it. Unmerged closures skip the build job. This means no pre-merge Android status check is available by design.
+.github/workflows/android-ci.yml listens for pull requests closed against main; both jobs are gated by github.event.pull_request.merged == true. The Linux job checks out the merge commit, runs gradle testDebugUnitTest, assembles the debug APK and uploads it. The macOS 14 job checks out the same merge commit and runs Compose UI tests on a hardware-virtualized Android emulator, collecting ADB/logcat diagnostics on failure. Unmerged closures skip both jobs. This means no pre-merge Android status check is available by design.
 
 ## Definition of done for a release candidate
 
@@ -149,3 +151,13 @@ The LightOS-inspired experience is the design direction for **Minimal**. Minimal
 
 - [x] Replace the unavailable `drawOutline` call with Compose `Path` drawing for rectangle, rounded and generic shape outlines.
 - [ ] Confirm the merged correction passes the post-merge Android unit-test, Compose UI-test and debug-APK workflow.
+
+
+## Android emulator CI reliability correction
+
+- [x] Stop using Linux TCG software emulation for Compose UI tests; the latest run showed the emulator taking over ten minutes to boot and then returning broken-pipe errors from Android system services through ADB.
+- [x] Run Compose UI tests on the macOS 14 hosted runner, using native host virtualization for the x86_64 API 35 emulator.
+- [x] Keep unit tests, debug APK assembly and artifact upload on the Linux runner.
+- [x] Collect connected-device state, Android properties and recent logcat output when UI tests fail.
+- [ ] Confirm a fresh post-merge run passes both jobs and retains the debug APK artifact.
+
