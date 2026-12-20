@@ -3,17 +3,54 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+val wenovaVersionCode = providers.gradleProperty("wenovaVersionCode").orElse("1").get().toInt()
+val wenovaVersionName = providers.gradleProperty("wenovaVersionName").orElse("0.1.0").get()
+val releaseStoreFile = providers.gradleProperty("wenovaStoreFile").orNull
+val releaseStorePassword = providers.gradleProperty("wenovaStorePassword").orNull
+val releaseKeyAlias = providers.gradleProperty("wenovaKeyAlias").orNull
+val releaseKeyPassword = providers.gradleProperty("wenovaKeyPassword").orNull
+val hasReleaseSigning = listOf(
+    releaseStoreFile,
+    releaseStorePassword,
+    releaseKeyAlias,
+    releaseKeyPassword
+).all { !it.isNullOrBlank() }
+
 android {
     namespace = "com.wenodh.wenova"
     compileSdk = 35
+
     defaultConfig {
         applicationId = "com.wenodh.wenova"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = wenovaVersionCode
+        versionName = wenovaVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(requireNotNull(releaseStoreFile))
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        getByName("release") {
+            // Release APKs are signed only when the persistent release key is configured.
+            // Never silently fall back to the machine-specific debug key.
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
+    }
+
     buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -22,6 +59,7 @@ android {
     kotlinOptions { jvmTarget = "17" }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }
+
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
     implementation(composeBom)
