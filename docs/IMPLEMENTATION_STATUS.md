@@ -182,3 +182,14 @@ The LightOS-inspired experience is the design direction for **Minimal**. Minimal
 - [ ] Validate Nothing OS Pop-up View from apps launched through Minimal, Retro and Smart. This remains an OEM/device test; WENOVA cannot force unsupported apps into floating mode.
 
 **Important:** source changes alone cannot establish signing continuity with an APK already installed on a phone. Android requires the same package ID and signing certificate plus a higher versionCode for an in-place APK update. The persistent release key must be configured and compared before claiming the current installation can update without uninstalling.
+
+
+## Android system navigation compatibility
+
+- [x] Handle Back consistently: close Minimal's app-list/search destination; keep the Home root stable instead of allowing the Home activity to finish and be recreated.
+- [x] Preserve Retro's nested Back stack; Back at Retro home remains at home.
+- [x] Document Android-owned notification shade, Quick Settings, lock screen and authentication boundaries.
+- [ ] Validate edge Back, top-edge notification shade, Quick Settings, lock/unlock, Home and Recents on Nothing Phone (2) in all three modes.
+- [ ] Verify system gestures with both gesture navigation and three-button navigation; document any Nothing OS-specific exception.
+
+WENOVA does not implement a custom lock screen, notification shade or Quick Settings panel. Android/Nothing OS remains the source of truth for system notifications and device authentication. The existing Retro immersive status-bar treatment may require revealing transient system bars before expanding the notification shade.
