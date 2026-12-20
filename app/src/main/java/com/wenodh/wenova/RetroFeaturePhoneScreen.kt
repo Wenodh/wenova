@@ -115,6 +115,7 @@ fun RetroFeaturePhoneScreen(
     numberShortcuts: Map<String, String> = emptyMap(),
     keySoundsEnabled: Boolean = false,
     keyHapticsEnabled: Boolean = false,
+    hapticIntensity: Int = 255,
     onAssignNumberShortcut: (InstalledApp, String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
@@ -758,9 +759,6 @@ private fun RetroSettingsContent(
             singleLine = true, label = { Text("Find a setting") },
             placeholder = { Text("Search settings") }
         )
-        if ("appearance theme style home".contains(query).not() && query.isNotEmpty()) {
-            Text("Matching settings update as you type.", fontSize = 10.sp, color = mutedText)
-        }
         if (query.isEmpty() || listOf("home style", "mode", "minimal", "retro", "smart").any { it.contains(query) || query.contains(it) }) {
             RetroSettingsSection("HOME STYLE", mutedText)
             Text("Choose the WENOVA home experience.", fontSize = 11.sp, color = mutedText)
