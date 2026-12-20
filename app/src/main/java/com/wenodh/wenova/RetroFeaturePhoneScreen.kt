@@ -99,9 +99,6 @@ fun RetroFeaturePhoneScreen(
     focusDelaySeconds: Int = 5,
     focusDelayAppCount: Int = 0,
     focusDelayAllowImmediateBypass: Boolean = true,
-    retroKeySoundsEnabled: Boolean = false,
-    retroKeyHapticsEnabled: Boolean = true,
-    hapticIntensity: Int = 255,
     onHomeStyleChange: (LauncherMode) -> Unit = {},
     onFocusDelayEnabledChange: (Boolean) -> Unit = {},
     onFocusDelaySecondsChange: (Int) -> Unit = {},
@@ -118,7 +115,6 @@ fun RetroFeaturePhoneScreen(
     numberShortcuts: Map<String, String> = emptyMap(),
     keySoundsEnabled: Boolean = false,
     keyHapticsEnabled: Boolean = false,
-    hapticIntensity: Int = 255,
     onAssignNumberShortcut: (InstalledApp, String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
@@ -436,8 +432,8 @@ fun RetroFeaturePhoneScreen(
                             focusDelaySeconds = focusDelaySeconds,
                             focusDelayAppCount = focusDelayAppCount,
                             focusDelayAllowImmediateBypass = focusDelayAllowImmediateBypass,
-                            keySoundsEnabled = retroKeySoundsEnabled,
-                            keyHapticsEnabled = retroKeyHapticsEnabled,
+                            keySoundsEnabled = keySoundsEnabled,
+                            keyHapticsEnabled = keyHapticsEnabled,
                             hapticIntensity = hapticIntensity,
                             onHomeStyleChange = onHomeStyleChange,
                             onFocusDelayEnabledChange = onFocusDelayEnabledChange,
