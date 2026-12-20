@@ -332,10 +332,16 @@ fun HomeScreen() {
     // Minimal is list-first; invert the stored preference so the default remains a list.
     val displayGridView = !gridView
 
-    BackHandler(enabled = mode == LauncherMode.MINIMAL && (showAllApps || query.isNotBlank())) {
-        keyboardController?.hide()
-        query = ""
-        if (showAllApps) showAllApps = false
+    // WENOVA is the Android Home task. Handle Back consistently instead of allowing
+    // the root Home activity to finish and be recreated by the system launcher resolver.
+    // Nested destinations (for example Retro pages) install their own, more specific
+    // BackHandlers; at the home root Back is intentionally a no-op.
+    BackHandler(enabled = true) {
+        if (mode == LauncherMode.MINIMAL && (showAllApps || query.isNotBlank())) {
+            keyboardController?.hide()
+            query = ""
+            if (showAllApps) showAllApps = false
+        }
     }
     val letters = remember(visibleApps, query) {
         if (visibleApps.size < 2) emptyList()

@@ -132,6 +132,19 @@ The debug APK is for development testing. Use the signed release APK for repeata
 - [ ] Check portrait, landscape, gesture navigation and three-button navigation.
 - [ ] Switch back to the existing launcher.
 
+## Android system navigation, notifications and lock screen
+
+WENOVA is a Home app, not a replacement for Android's system UI.
+
+- **Back gesture/button:** Back closes the active WENOVA destination first. At the root home screen it is intentionally a no-op; it must not finish and recreate the Home activity. Nested Retro pages retain their own Back stack.
+- **Home and Recents:** These remain Android navigation actions. WENOVA does not intercept the bottom system gesture.
+- **Notification shade and Quick Settings:** Android/Nothing OS owns the shade and notification list. Swipe from the top system edge to reveal them. In Retro, the status bar is immersive and Android may first reveal transient system bars; swipe again if the shade has not expanded. WENOVA does not attempt to open the shade through privileged APIs.
+- **Lock screen and authentication:** The device's Android/Nothing OS lock screen, timeout, PIN, pattern, fingerprint and face unlock remain authoritative. WENOVA neither replaces nor bypasses them.
+- **Notification delivery:** Notifications are posted and managed by Android and appear in the system shade regardless of the active WENOVA mode. WENOVA's optional Notification access is used for media-session controls only; it is not a replacement notification shade or a general notification mirror.
+- **Minimal gesture:** Its optional swipe-down-to-search gesture runs only inside the launcher content area, below the system safe insets. The top-edge system gesture must remain available to Android.
+
+Device validation on Nothing Phone (2): test edge Back at each mode's home root and from nested pages; test Home/Recents and bottom gestures; pull down the notification shade and Quick Settings from the top edge in Minimal, Retro and Smart; lock/unlock with the device's configured authentication; verify notifications remain in the system shade. Repeat with gesture navigation and three-button navigation. Record OS version and any OEM-specific behavior.
+
 ## Native floating-window compatibility
 
 App launching is delegated to Android's standard package launch intent (`PackageManager.getLaunchIntentForPackage`) and WENOVA does not add custom task/window flags, overlay windows or gesture interception to launched third-party apps. The same shared launch function is used by Minimal, Retro and Smart, including apps routed through Focus Delay. Nothing OS Pop-up View remains an OS-owned capability; WENOVA cannot force an app into floating mode or override apps/OEM builds that do not support it.
