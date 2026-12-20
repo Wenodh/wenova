@@ -331,13 +331,14 @@ fun RetroFeaturePhoneScreen(
             .focusRequester(keypadFocusRequester).focusable()
             .onPreviewKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) false else when (event.nativeKeyEvent.keyCode) {
-                    in AndroidKeyEvent.KEYCODE_0..AndroidKeyEvent.KEYCODE_9 -> { val digit = (event.nativeKeyEvent.keyCode - AndroidKeyEvent.KEYCODE_0).toString(); if (page == RetroPage.DIALER) dialerNumber = (dialerNumber + digit).take(24) else enterSearch(digit); true }
-                    in AndroidKeyEvent.KEYCODE_NUMPAD_0..AndroidKeyEvent.KEYCODE_NUMPAD_9 -> { val digit = (event.nativeKeyEvent.keyCode - AndroidKeyEvent.KEYCODE_NUMPAD_0).toString(); if (page == RetroPage.DIALER) dialerNumber = (dialerNumber + digit).take(24) else enterSearch(digit); true }
+                    in AndroidKeyEvent.KEYCODE_0..AndroidKeyEvent.KEYCODE_9 -> { val digit = (event.nativeKeyEvent.keyCode - AndroidKeyEvent.KEYCODE_0).toString(); if (page == RetroPage.DIALER) dialerNumber = (dialerNumber + digit).take(24) else if (page != RetroPage.SETTINGS) enterSearch(digit); true }
+                    in AndroidKeyEvent.KEYCODE_NUMPAD_0..AndroidKeyEvent.KEYCODE_NUMPAD_9 -> { val digit = (event.nativeKeyEvent.keyCode - AndroidKeyEvent.KEYCODE_NUMPAD_0).toString(); if (page == RetroPage.DIALER) dialerNumber = (dialerNumber + digit).take(24) else if (page != RetroPage.SETTINGS) enterSearch(digit); true }
                     AndroidKeyEvent.KEYCODE_DEL -> { if (page == RetroPage.DIALER) dialerNumber = dialerNumber.dropLast(1) else if (query.isNotEmpty()) query = query.dropLast(1); true }
                     AndroidKeyEvent.KEYCODE_STAR -> { if (page == RetroPage.DIALER && dialerNumber.length < 24) dialerNumber += "*" else if (page == RetroPage.SEARCH && query.isNotEmpty()) query = query.dropLast(1); true }
                     AndroidKeyEvent.KEYCODE_FORWARD_DEL -> { if (page == RetroPage.DIALER) dialerNumber = "" else query = ""; true }
                     AndroidKeyEvent.KEYCODE_POUND -> {
                         if (page == RetroPage.DIALER) { if (dialerNumber.length < 24) dialerNumber += "#" }
+                        else if (page == RetroPage.SETTINGS) true
                         else {
                             if (page != RetroPage.SEARCH) { pageName = RetroPage.SEARCH.name; keypadVisible = true; query = ""; numericMode = true }
                             else numericMode = !numericMode
@@ -427,7 +428,7 @@ fun RetroFeaturePhoneScreen(
                     RetroPage.SETTINGS -> {
                         RetroSettingsContent(
                             accent = accent, primaryText = primaryText, mutedText = mutedText,
-                            keyColor = keyColor, focusedColor = focusedColor,
+                            keyColor = keyColor,
                             homeStyle = homeStyle,
                             focusDelayEnabled = focusDelayEnabled,
                             focusDelaySeconds = focusDelaySeconds,
@@ -725,7 +726,6 @@ private fun RetroSettingsContent(
     primaryText: Color,
     mutedText: Color,
     keyColor: Color,
-    focusedColor: Color,
     homeStyle: LauncherMode,
     focusDelayEnabled: Boolean,
     focusDelaySeconds: Int,
