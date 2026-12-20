@@ -44,7 +44,8 @@ This is the consolidated source of truth for what is implemented, what remains c
 ## Engineering and CI
 - [x] Android unit-test and debug-APK workflow is configured to run only after a pull request targeting main is merged.
 - [x] CI emulator startup configured for software CPU emulation when GitHub-hosted Linux runners do not expose KVM; boot timeout increased to 20 minutes.
-- [ ] Re-run post-merge CI to verify emulator boot, Compose UI tests and debug-APK upload; the previous run failed before UI tests because the emulator exited with `Software CPU emulation (-accel off) is not supported`.
+- [x] Emulator boot confirmed after enabling TCG software emulation; the next failure was an Android-test Kotlin compile error (`assertDoesNotExist` unresolved).
+- [ ] Re-run post-merge CI after replacing the unavailable assertion helper with a supported semantics-node count assertion.
 - [x] Reminder rescheduling and foreground-scoped media-session listener lifecycle safeguards are implemented.
 - [x] Feature, roadmap, architecture, setup and design documentation reconciled in the current implementation PR.
 
