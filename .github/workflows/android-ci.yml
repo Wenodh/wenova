@@ -70,6 +70,7 @@ jobs:
           emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
+            set +e
             set -uo pipefail
             gradle connectedDebugAndroidTest
             test_status=$?
