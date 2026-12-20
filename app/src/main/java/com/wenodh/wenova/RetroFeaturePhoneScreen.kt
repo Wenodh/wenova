@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wenodh.wenova.data.InstalledApp
+import com.wenodh.wenova.data.LauncherMode
 import com.wenodh.wenova.data.T9Engine
 import com.wenodh.wenova.data.rankAppSearch
 import kotlinx.coroutines.delay
@@ -93,7 +94,27 @@ fun RetroFeaturePhoneScreen(
     loading: Boolean,
     onLaunch: (InstalledApp) -> Unit,
     onToggleFavorite: (InstalledApp) -> Unit,
-    onOpenSettings: () -> Unit,
+    homeStyle: LauncherMode = LauncherMode.RETRO,
+    focusDelayEnabled: Boolean = false,
+    focusDelaySeconds: Int = 5,
+    focusDelayAppCount: Int = 0,
+    focusDelayAllowImmediateBypass: Boolean = true,
+    retroKeySoundsEnabled: Boolean = false,
+    retroKeyHapticsEnabled: Boolean = true,
+    hapticIntensity: Int = 255,
+    onHomeStyleChange: (LauncherMode) -> Unit = {},
+    onFocusDelayEnabledChange: (Boolean) -> Unit = {},
+    onFocusDelaySecondsChange: (Int) -> Unit = {},
+    onOpenFocusDelayApps: () -> Unit = {},
+    onFocusDelayBypassChange: (Boolean) -> Unit = {},
+    onKeySoundsChange: (Boolean) -> Unit = {},
+    onKeyHapticsChange: (Boolean) -> Unit = {},
+    onHapticIntensityChange: (Int) -> Unit = {},
+    onOpenAndroidHomeSettings: () -> Unit = {},
+    onOpenAppearanceSettings: () -> Unit = {},
+    onOpenProfiles: () -> Unit = {},
+    onOpenWidgets: () -> Unit = {},
+    onOpenMediaControls: () -> Unit = {},
     numberShortcuts: Map<String, String> = emptyMap(),
     keySoundsEnabled: Boolean = false,
     keyHapticsEnabled: Boolean = false,
@@ -204,7 +225,7 @@ fun RetroFeaturePhoneScreen(
         RetroPage.RECENTS -> recents.map(InstalledApp::label)
         RetroPage.SEARCH -> searchResults.map(InstalledApp::label)
         RetroPage.DIALER -> emptyList()
-        RetroPage.SETTINGS -> listOf("Launcher Settings")
+        RetroPage.SETTINGS -> emptyList()
         RetroPage.HOME, RetroPage.NOW_PLAYING -> emptyList()
     }
     val selectedApp = when (page) {
@@ -288,7 +309,7 @@ fun RetroFeaturePhoneScreen(
                 6 -> go(RetroPage.SETTINGS)
             }
             RetroPage.DIALER -> openSystemDialer()
-            RetroPage.SETTINGS -> if (selectedIndex == 0) onOpenSettings()
+            RetroPage.SETTINGS -> Unit
             RetroPage.SEARCH, RetroPage.ALL_APPS, RetroPage.FAVOURITES, RetroPage.RECENTS -> launchSelected(selectedApp)
             RetroPage.NOW_PLAYING -> Unit
         }
@@ -296,7 +317,7 @@ fun RetroFeaturePhoneScreen(
     fun moveSelection(delta: Int) {
         val count = when (page) {
             RetroPage.MENU -> 7
-            RetroPage.SETTINGS -> 1
+            RetroPage.SETTINGS -> 0
             RetroPage.DIALER -> 0
             RetroPage.ALL_APPS -> orderedApps.size
             RetroPage.FAVOURITES -> favoriteApps.size
@@ -397,15 +418,41 @@ fun RetroFeaturePhoneScreen(
                                 focusedColor = focusedColor, onFeedback = ::performKeyFeedback)
                         }
                     }
-                    RetroPage.MENU, RetroPage.SETTINGS -> {
-                        Text(if (page == RetroPage.MENU) "MAIN MENU" else "SETTINGS",
-                            fontSize = 19.sp, fontWeight = FontWeight.Bold,
+                    RetroPage.MENU -> {
+                        Text("MAIN MENU", fontSize = 19.sp, fontWeight = FontWeight.Bold,
                             fontFamily = FontFamily.Monospace, color = primaryText)
                         pageItems.forEachIndexed { index, label ->
                             RetroListRow(label, selectedIndex == index, "›",
                                 onClick = { selectedIndex = index; activate() }, accent = accent,
                                 primaryText = primaryText, mutedText = mutedText, focusedColor = focusedColor, onFeedback = ::performKeyFeedback)
                         }
+                    }
+                    RetroPage.SETTINGS -> {
+                        RetroSettingsContent(
+                            accent = accent, primaryText = primaryText, mutedText = mutedText,
+                            keyColor = keyColor, focusedColor = focusedColor,
+                            homeStyle = homeStyle,
+                            focusDelayEnabled = focusDelayEnabled,
+                            focusDelaySeconds = focusDelaySeconds,
+                            focusDelayAppCount = focusDelayAppCount,
+                            focusDelayAllowImmediateBypass = focusDelayAllowImmediateBypass,
+                            keySoundsEnabled = retroKeySoundsEnabled,
+                            keyHapticsEnabled = retroKeyHapticsEnabled,
+                            hapticIntensity = hapticIntensity,
+                            onHomeStyleChange = onHomeStyleChange,
+                            onFocusDelayEnabledChange = onFocusDelayEnabledChange,
+                            onFocusDelaySecondsChange = onFocusDelaySecondsChange,
+                            onOpenFocusDelayApps = onOpenFocusDelayApps,
+                            onFocusDelayBypassChange = onFocusDelayBypassChange,
+                            onKeySoundsChange = onKeySoundsChange,
+                            onKeyHapticsChange = onKeyHapticsChange,
+                            onHapticIntensityChange = onHapticIntensityChange,
+                            onOpenAndroidHomeSettings = onOpenAndroidHomeSettings,
+                            onOpenAppearanceSettings = onOpenAppearanceSettings,
+                            onOpenProfiles = onOpenProfiles,
+                            onOpenWidgets = onOpenWidgets,
+                            onOpenMediaControls = onOpenMediaControls
+                        )
                     }
                     RetroPage.ALL_APPS, RetroPage.FAVOURITES, RetroPage.RECENTS, RetroPage.SEARCH -> {
                         Text(when (page) {
@@ -671,6 +718,162 @@ private fun RetroDeckAction(
             Text(label, fontSize = 10.sp, fontWeight = FontWeight.Bold,
                 letterSpacing = 1.2.sp, fontFamily = FontFamily.Monospace)
         }
+    }
+}
+
+
+@Composable
+private fun RetroSettingsContent(
+    accent: Color,
+    primaryText: Color,
+    mutedText: Color,
+    keyColor: Color,
+    focusedColor: Color,
+    homeStyle: LauncherMode,
+    focusDelayEnabled: Boolean,
+    focusDelaySeconds: Int,
+    focusDelayAppCount: Int,
+    focusDelayAllowImmediateBypass: Boolean,
+    keySoundsEnabled: Boolean,
+    keyHapticsEnabled: Boolean,
+    hapticIntensity: Int,
+    onHomeStyleChange: (LauncherMode) -> Unit,
+    onFocusDelayEnabledChange: (Boolean) -> Unit,
+    onFocusDelaySecondsChange: (Int) -> Unit,
+    onOpenFocusDelayApps: () -> Unit,
+    onFocusDelayBypassChange: (Boolean) -> Unit,
+    onKeySoundsChange: (Boolean) -> Unit,
+    onKeyHapticsChange: (Boolean) -> Unit,
+    onHapticIntensityChange: (Int) -> Unit,
+    onOpenAndroidHomeSettings: () -> Unit,
+    onOpenAppearanceSettings: () -> Unit,
+    onOpenProfiles: () -> Unit,
+    onOpenWidgets: () -> Unit,
+    onOpenMediaControls: () -> Unit
+) {
+    var search by rememberSaveable { mutableStateOf("") }
+    val query = search.trim().lowercase()
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("SETTINGS", fontSize = 19.sp, fontWeight = FontWeight.Bold,
+            fontFamily = FontFamily.Monospace, color = primaryText)
+        OutlinedTextField(
+            value = search, onValueChange = { search = it },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true, label = { Text("Find a setting") },
+            placeholder = { Text("Search settings") }
+        )
+        if ("appearance theme style home".contains(query).not() && query.isNotEmpty()) {
+            Text("Matching settings update as you type.", fontSize = 10.sp, color = mutedText)
+        }
+        if (query.isEmpty() || listOf("home style", "mode", "minimal", "retro", "smart").any { it.contains(query) || query.contains(it) }) {
+            RetroSettingsSection("HOME STYLE", mutedText)
+            Text("Choose the WENOVA home experience.", fontSize = 11.sp, color = mutedText)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                LauncherMode.values().forEach { option ->
+                    TextButton(onClick = { onHomeStyleChange(option) }, modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 2.dp, vertical = 4.dp)) {
+                        Text(if (homeStyle == option) "✓ " + option.name.lowercase().replaceFirstChar { it.uppercase() }
+                            else option.name.lowercase().replaceFirstChar { it.uppercase() },
+                            fontSize = 10.sp, maxLines = 1)
+                    }
+                }
+            }
+        }
+        if (query.isEmpty() || listOf("focus", "delay", "pause", "apps", "countdown").any { it.contains(query) || query.contains(it) }) {
+            RetroSettingsSection("DIGITAL WELLBEING", mutedText)
+            RetroSettingsSwitch("Pause before selected apps", "Add a short pause before opening chosen apps.",
+                focusDelayEnabled, keyColor, primaryText, mutedText, onFocusDelayEnabledChange)
+            if (focusDelayEnabled) {
+                Text("DELAY DURATION", fontSize = 10.sp, color = mutedText)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    listOf(3, 5, 10, 15).forEach { seconds ->
+                        TextButton(onClick = { onFocusDelaySecondsChange(seconds) }, modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp)) {
+                            Text(if (focusDelaySeconds == seconds) "✓ ${seconds}s" else "${seconds}s", fontSize = 11.sp)
+                        }
+                    }
+                }
+                RetroSettingsAction("Choose apps", "$focusDelayAppCount selected", accent, primaryText, mutedText, onOpenFocusDelayApps)
+                RetroSettingsSwitch("Allow Open now", "Let me bypass the countdown immediately.",
+                    focusDelayAllowImmediateBypass, keyColor, primaryText, mutedText, onFocusDelayBypassChange)
+                Text("Only launches started inside WENOVA are delayed.", fontSize = 10.sp, color = mutedText)
+            }
+        }
+        if (query.isEmpty() || listOf("sound", "haptic", "vibration", "keypress", "feedback", "intensity").any { it.contains(query) || query.contains(it) }) {
+            RetroSettingsSection("SOUND & HAPTICS", mutedText)
+            RetroSettingsSwitch("Key sounds", "Use Android system click effects.",
+                keySoundsEnabled, keyColor, primaryText, mutedText, onKeySoundsChange)
+            RetroSettingsSwitch("Key vibration", "Tactile feedback for Retro controls.",
+                keyHapticsEnabled, keyColor, primaryText, mutedText, onKeyHapticsChange)
+            Text("VIBRATION INTENSITY", fontSize = 10.sp, color = mutedText)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf(120 to "Light", 190 to "Medium", 255 to "Strong").forEach { (value, label) ->
+                    TextButton(onClick = { onHapticIntensityChange(value) }, enabled = keyHapticsEnabled,
+                        modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp)) {
+                        Text(if (hapticIntensity == value) "✓ $label" else label, fontSize = 10.sp)
+                    }
+                }
+            }
+            Text("Your phone may limit the maximum vibration strength.", fontSize = 10.sp, color = mutedText)
+        }
+        if (query.isEmpty() || listOf("launcher", "default", "android", "home app").any { it.contains(query) || query.contains(it) }) {
+            RetroSettingsSection("ANDROID", mutedText)
+            RetroSettingsAction("Default launcher options", "Choose WENOVA as your Home app", accent, primaryText, mutedText, onOpenAndroidHomeSettings)
+        }
+        if (query.isEmpty() || listOf("appearance", "backup", "restore", "theme", "color").any { it.contains(query) || query.contains(it) }) {
+            RetroSettingsSection("PERSONALISATION", mutedText)
+            RetroSettingsAction("Appearance & backup", "Themes, backup and restore", accent, primaryText, mutedText, onOpenAppearanceSettings)
+        }
+        if (query.isEmpty() || listOf("profile", "profiles", "saved").any { it.contains(query) || query.contains(it) }) {
+            RetroSettingsAction("Profiles", "Save and apply launcher setups", accent, primaryText, mutedText, onOpenProfiles)
+        }
+        if (query.isEmpty() || listOf("widget", "widgets").any { it.contains(query) || query.contains(it) }) {
+            RetroSettingsAction("Widgets", "Manage Android widgets", accent, primaryText, mutedText, onOpenWidgets)
+        }
+        if (query.isEmpty() || listOf("media", "music", "player").any { it.contains(query) || query.contains(it) }) {
+            RetroSettingsAction("Media controls", "Configure music controls", accent, primaryText, mutedText, onOpenMediaControls)
+        }
+        if (query.isNotEmpty() && !listOf("home style","mode","minimal","retro","smart","focus","delay","pause","apps","countdown","sound","haptic","vibration","keypress","feedback","intensity","launcher","default","android","home app","appearance","backup","restore","theme","color","profile","profiles","saved","widget","widgets","media","music","player").any { it.contains(query) || query.contains(it) }) {
+            Text("No matching settings.", color = mutedText, fontSize = 12.sp)
+        }
+    }
+}
+
+@Composable
+private fun RetroSettingsSection(title: String, mutedText: Color) {
+    Spacer(Modifier.height(4.dp))
+    Text(title, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+        letterSpacing = 1.4.sp, color = mutedText, fontFamily = FontFamily.Monospace)
+}
+
+@Composable
+private fun RetroSettingsSwitch(
+    title: String, description: String, checked: Boolean, keyColor: Color,
+    primaryText: Color, mutedText: Color, onCheckedChange: (Boolean) -> Unit
+) {
+    Row(Modifier.fillMaxWidth().background(keyColor, RetroPixelShape).padding(horizontal = 10.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, color = primaryText, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Text(description, color = mutedText, fontSize = 10.sp)
+        }
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
+@Composable
+private fun RetroSettingsAction(
+    title: String, description: String, accent: Color, primaryText: Color,
+    mutedText: Color, onClick: () -> Unit
+) {
+    Row(Modifier.fillMaxWidth().background(Color.Transparent, RetroPixelShape)
+        .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, color = primaryText, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            Text(description, color = mutedText, fontSize = 10.sp)
+        }
+        Text("›", color = accent, fontSize = 20.sp)
     }
 }
 
