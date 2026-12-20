@@ -166,3 +166,19 @@ The LightOS-inspired experience is the design direction for **Minimal**. Minimal
 - [x] Collect connected-device state, Android properties and recent logcat output when UI tests fail.
 - [ ] Confirm a fresh post-merge run passes both jobs and retains the debug APK artifact.
 
+
+
+## Installable upgrades and native floating-window compatibility
+
+- [x] Keep the Android application ID stable as `com.wenodh.wenova`.
+- [x] Add Gradle-overridable versionCode/versionName values so CI can produce monotonically versioned APKs.
+- [x] Add optional release signing sourced only from external Gradle properties; do not store signing keys or passwords in the repository.
+- [x] Extend post-merge CI to publish versioned debug APKs and, when all four persistent signing secrets are configured, signed release APKs.
+- [x] Document the one-time signing-certificate comparison required before updating the APK currently installed on a device.
+- [x] Confirm all three launcher modes share the same ordinary Android package launch path; WENOVA does not add custom task/window flags or create floating overlays for launched apps.
+- [ ] Configure the persistent release keystore in GitHub Actions secrets.
+- [ ] Compare the currently installed APK certificate with the persistent release certificate before the first in-place update; if they differ, make a one-time migration with a WENOVA settings backup.
+- [ ] Validate signed APK replacement on Nothing Phone (2), confirming preferences, profiles and launcher mode remain intact.
+- [ ] Validate Nothing OS Pop-up View from apps launched through Minimal, Retro and Smart. This remains an OEM/device test; WENOVA cannot force unsupported apps into floating mode.
+
+**Important:** source changes alone cannot establish signing continuity with an APK already installed on a phone. Android requires the same package ID and signing certificate plus a higher versionCode for an in-place APK update. The persistent release key must be configured and compared before claiming the current installation can update without uninstalling.

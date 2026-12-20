@@ -32,6 +32,24 @@ The project intentionally remains a single application module until there is a c
 
 The exact settings screen can vary by Android version and device manufacturer.
 
+## App upgrades and release signing
+
+WENOVA keeps the stable application ID `com.wenodh.wenova`. Android can install a newer APK over an existing installation only when the package ID matches, the APK's `versionCode` is higher, and the signing certificate matches the installed app's certificate.
+
+- CI assigns a monotonically increasing version code from the GitHub Actions run number. The version name is generated as `0.1.<run-number>`.
+- Debug APKs remain available for development/testing. Their debug signing identity is not a reliable release identity and may differ between machines or CI runners.
+- Release APKs are produced only when the persistent release keystore is configured. The workflow expects these GitHub Actions repository secrets: `WENOVA_RELEASE_KEYSTORE_BASE64`, `WENOVA_RELEASE_STORE_PASSWORD`, `WENOVA_RELEASE_KEY_ALIAS` and `WENOVA_RELEASE_KEY_PASSWORD`.
+- The keystore must be backed up securely. Losing it prevents future APKs from updating installations signed with that key. Never commit the keystore or its passwords to Git.
+- Do not rotate the release key for ordinary updates. Play App Signing has a separate key-management process if Google Play distribution is chosen later.
+
+### Configure the release keystore
+
+Create a long-lived upload/release keystore in a secure local environment using `keytool`, then Base64-encode the resulting JKS file and add the four values above as repository Actions secrets. Keep an encrypted offline backup of the original keystore and its passwords. Do not paste the keystore or passwords into source files, issues or pull requests.
+
+Before the first update over the APK already installed on a phone, compare signing certificates. Use Android SDK Build Tools' `apksigner verify --print-certs <installed-or-downloaded.apk>` for both APKs. If the certificates differ, Android will reject the in-place update; a one-time uninstall/reinstall (after exporting WENOVA's settings backup) is required to move to the new signing identity. Once the new persistent key is in use, subsequent signed APK updates preserve app data.
+
+The current repository does not contain the signing identity of the APK previously installed on a user's device. Do not claim the first update will be seamless until the existing APK certificate has been compared with the configured release key.
+
 ## Current implementation
 
 - Android HOME/DEFAULT and regular LAUNCHER intent filters.
@@ -47,20 +65,20 @@ The exact settings screen can vary by Android version and device manufacturer.
 - Versioned JSON backup/restore for launcher preferences using Android's system document picker; restore confirms before replacing settings.
 - Material You wallpaper-derived colors on Android 12+ when Follow device is selected; forced Light and Dark brand palettes are available from Appearance in Settings.
 - Package-added, package-removed, package-replaced and package-changed refresh handling while the Home screen is active.
-- JVM unit tests and a GitHub Actions debug APK build workflow.
+- JVM unit tests and a GitHub Actions APK build workflow.
 - Initial large-text support: long settings dialogs scroll, app-grid labels wrap without a fixed line limit, the A–Z rail uses larger touch targets with spoken labels, and focus presets can scroll horizontally.
 
 ## Build and CI
 
-The workflow at `.github/workflows/android-ci.yml` runs on pull-request **closed** events targeting `main`, and the build job runs only when `github.event.pull_request.merged == true`. It does not run Android build/test jobs for opened, synchronized or unmerged pull requests. On merge it checks out the merge commit, runs unit tests, assembles the debug APK and uploads the artifact. This intentionally trades pre-merge CI feedback for merge-only runner usage.
+The workflow at `.github/workflows/android-ci.yml` runs on pull-request **closed** events targeting `main`, and jobs run only when `github.event.pull_request.merged == true`. It checks out the merge commit, runs unit tests, assembles a versioned debug APK and uploads the artifact. If the persistent release-signing secrets are configured, it also builds and uploads a signed release APK. This intentionally trades pre-merge CI feedback for merge-only runner usage.
 
 1. Checks out the source.
 2. Sets up JDK 17 and Gradle 8.9.
-3. Runs `gradle testDebugUnitTest`.
-4. Runs `gradle assembleDebug`.
-5. Uploads `app/build/outputs/apk/debug/app-debug.apk` as the `wenova-debug-apk` artifact.
+3. Runs JVM unit tests and assembles the versioned debug APK.
+4. Uploads `wenova-debug-apk`.
+5. If all four release secrets are configured, assembles and uploads `wenova-release-apk`.
 
-The generated debug APK is suitable for development testing, not production distribution. No release-signing configuration is currently provided.
+The debug APK is for development testing. Use the signed release APK for repeatable in-place upgrades after verifying its signing certificate matches the installed app.
 
 ## Known MVP boundaries
 
@@ -114,6 +132,11 @@ The generated debug APK is suitable for development testing, not production dist
 - [ ] Check portrait, landscape, gesture navigation and three-button navigation.
 - [ ] Switch back to the existing launcher.
 
+## Native floating-window compatibility
+
+App launching is delegated to Android's standard package launch intent (`PackageManager.getLaunchIntentForPackage`) and WENOVA does not add custom task/window flags, overlay windows or gesture interception to launched third-party apps. The same shared launch function is used by Minimal, Retro and Smart, including apps routed through Focus Delay. Nothing OS Pop-up View remains an OS-owned capability; WENOVA cannot force an app into floating mode or override apps/OEM builds that do not support it.
+
+On Nothing Phone (2), test the same compatible app launched from each WENOVA mode and from the Nothing launcher. With gesture navigation enabled, perform Nothing OS's documented Pop-up View gesture while the app is foregrounded. Record whether the system prompt appears, whether the app can enter/exit Pop-up View, and whether Home/Back/Recents remain normal. If the gesture works from Nothing launcher but not WENOVA, capture OS version, app name and exact steps before changing launch behavior. Do not add overlay permission or custom floating windows as a workaround.
 
 ## Responsive layout validation
 

@@ -45,7 +45,7 @@ The current Android app includes:
 - Initial accessibility improvements for large text, scrollable settings dialogs, larger A–Z navigation targets and spoken alphabet-rail labels.
 - Global Appearance setting with Follow device, Light and Dark choices; Android 12+ uses wallpaper-derived Material You colors in Follow device mode.
 - First-run setup introduces all three modes, lets users choose their starting experience and links directly to Android's default Home app settings.
-- GitHub Actions workflow for JVM unit tests, debug APK assembly and artifact upload.
+- GitHub Actions workflow for JVM unit tests, versioned debug APKs and optional persistently signed release APKs.
 
 The app catalogue is refreshed on launcher screen entry and after supported package broadcasts. The broadcast receiver is scoped to the active Home screen; WENOVA does not run a permanent background service for this.
 
@@ -65,7 +65,7 @@ Retro now includes persistent long-press number shortcuts (1–9), contextual ap
 
 See [Android development setup](docs/ANDROID_SETUP.md) for requirements, Android Studio setup, Home selection and device validation.
 
-The GitHub Actions workflow runs only after a pull request targeting `main` is closed as merged. It runs JVM unit tests, assembles `app-debug.apk`, and uploads it as the `wenova-debug-apk` artifact. There are intentionally no pre-merge Android CI checks. The debug APK is for testing and is not a release-ready Play Store package.
+The GitHub Actions workflow runs only after a pull request targeting `main` is closed as merged. It runs JVM unit tests, assembles a versioned debug APK and uploads it as `wenova-debug-apk`. When persistent release-signing secrets are configured, it also assembles and uploads a signed release APK as `wenova-release-apk`. See [Android setup](docs/ANDROID_SETUP.md) for signing and in-place upgrade requirements. There are intentionally no pre-merge Android CI checks.
 
 ## Product principles
 
